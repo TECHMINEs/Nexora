@@ -1,12 +1,12 @@
 'use client';
 
 import React, { useEffect, useMemo, useState } from 'react';
-import { Download, Printer } from 'lucide-react';
+import { Download, Link2, Printer } from 'lucide-react';
 import { CheckField, LevelField, NumberField } from '@/components/assess/Fields';
 import { BandBadge } from '@/components/common/BandBadge';
 import { LossBar } from '@/components/home/LossBar';
 import { Input } from '@/components/ui/input';
-import { assess, BLANK_INPUT, EXAMPLE_INPUT, HAZARD_LABEL, sanitizeInput, type AssessmentInput } from '@/lib/engines/assessment';
+import { assess, bestPlan, BLANK_INPUT, EXAMPLE_INPUT, HAZARD_LABEL, sanitizeInput, type AssessmentInput } from '@/lib/engines/assessment';
 import { formatINR } from '@/lib/format';
 
 const KEY = 'nexora-assessment-v1';
@@ -28,11 +28,23 @@ export default function AssessPage(): JSX.Element {
   const [input, setInput] = useState<AssessmentInput>(EXAMPLE_INPUT);
   const [isExample, setIsExample] = useState(true);
   const [loaded, setLoaded] = useState(false);
+  const [costs, setCosts] = useState<Record<string, number>>({});
+  const [budget, setBudget] = useState(0);
+  const [planNote, setPlanNote] = useState('');
+  const [note, setNote] = useState('');
   const [applied, setApplied] = useState<string[]>([]);
 
   useEffect(() => {
     try {
-      const saved = localStorage.getItem(KEY);
+      let saved: string | null = null;
+      try { saved = localStorage.getItem(KEY); } catch {}
+      // Shared answers travel after the #, which browsers never send to the server.
+      const shared = window.location.hash.startsWith('#a=') ? decodeURIComponent(window.location.hash.slice(3)) : null;
+      if (shared) {
+        window.history.replaceState(null, '', window.location.pathname);
+        JSON.parse(shared);
+        if (!saved || saved === shared || window.confirm('Open the shared answers? They will replace yours.')) saved = shared;
+      }
       if (saved) {
         setInput(sanitizeInput(JSON.parse(saved)));
         setIsExample(false);
@@ -58,6 +70,8 @@ export default function AssessPage(): JSX.Element {
 
   const set = <K extends keyof AssessmentInput>(key: K) => (value: AssessmentInput[K]) => {
     setIsExample(false);
+    setPlanNote('');
+    setNote('');
     setInput((p) => ({ ...p, [key]: value }));
   };
   const num = (key: keyof AssessmentInput & string, label: string, unit: string, max?: number) => (
@@ -68,6 +82,25 @@ export default function AssessPage(): JSX.Element {
     setInput(next);
     setIsExample(example);
     setApplied([]);
+    setCosts({});
+    setPlanNote('');
+  };
+
+  const share = async () => {
+    const url = `${window.location.origin}${window.location.pathname}#a=${encodeURIComponent(JSON.stringify(input))}`;
+    try {
+      await navigator.clipboard.writeText(url);
+      setNote('Link copied. Anyone with it can see your figures.');
+    } catch {
+      window.prompt('Copy this link. Anyone with it can see your figures.', url);
+    }
+  };
+  const plan = () => {
+    const ids = bestPlan(input, now.fixes, costs, budget);
+    setApplied(ids);
+    const spend = ids.reduce((s, id) => s + costs[id], 0);
+    setNote('');
+    setPlanNote(ids.length ? `Best plan ticked above: ${ids.length} ${ids.length === 1 ? 'fix' : 'fixes'} for ₹${spend} lakh.` : 'No priced fix fits that budget.');
   };
 
   const download = () => {
@@ -181,6 +214,18 @@ export default function AssessPage(): JSX.Element {
                       </li>
                     ))}
                   </ol>
+                  <details className="no-print mt-4">
+                    <summary className="cursor-pointer font-medium text-white hover:text-brand-500">Plan with a budget</summary>
+                    <p className="mt-2 text-sm text-dim">Enter your budget and what each fix would cost. Fixes left at 0 are skipped.</p>
+                    <div className="mt-3 grid gap-4 sm:grid-cols-2">
+                      <NumberField label="Your budget" unit="₹ lakh" value={budget} onChange={(v) => { setBudget(v); setPlanNote(''); }} />
+                      {now.fixes.map((f) => (
+                        <NumberField key={f.id} label={f.title} unit="₹ lakh" value={costs[f.id] ?? 0} onChange={(v) => { setCosts((p) => ({ ...p, [f.id]: v })); setPlanNote(''); }} />
+                      ))}
+                    </div>
+                    <button type="button" className="tm-btn tm-btn--solid mt-4" disabled={budget <= 0} onClick={plan}>Find the best plan</button>
+                    <p className="mt-3 text-base text-white" aria-live="polite">{planNote}</p>
+                  </details>
                 </section>
               )}
 
@@ -208,6 +253,8 @@ export default function AssessPage(): JSX.Element {
               <div className="no-print flex flex-wrap gap-2">
                 <button type="button" onClick={() => window.print()} className="inline-flex min-h-11 items-center gap-2 border border-stroke px-4 text-sm font-bold text-white hover:border-white"><Printer className="h-4 w-4" aria-hidden /> Print or save PDF</button>
                 <button type="button" onClick={download} className="inline-flex min-h-11 items-center gap-2 border border-stroke px-4 text-sm font-bold text-white hover:border-white"><Download className="h-4 w-4" aria-hidden /> Download data</button>
+                <button type="button" onClick={share} className="inline-flex min-h-11 items-center gap-2 border border-stroke px-4 text-sm font-bold text-white hover:border-white"><Link2 className="h-4 w-4" aria-hidden /> Copy share link</button>
+                <p className="w-full text-sm text-body" aria-live="polite">{note}</p>
               </div>
               <p className="text-sm leading-relaxed text-dim">
                 A planning estimate built on simplified, uncalibrated damage assumptions. It is not a forecast, and it is not insurance advice. Check your policy with a licensed adviser.

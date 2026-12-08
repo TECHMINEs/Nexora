@@ -7,7 +7,7 @@ import { foldReplay, modeForState } from '../lib/engines/stateMachine';
 import { formatINR } from '../lib/format';
 import { buildFacilityModel } from '../lib/model';
 import { demoReducer, initialDemoState, parseSavedState } from '../lib/store';
-import { assess, BLANK_INPUT, EXAMPLE_INPUT, sanitizeInput } from '../lib/engines/assessment';
+import { assess, bestPlan, BLANK_INPUT, EXAMPLE_INPUT, sanitizeInput } from '../lib/engines/assessment';
 
 let passed = 0;
 let failed = 0;
@@ -834,6 +834,10 @@ approxRupees('E-IX-6-res', sb1_ix6.residual.total.value, 2_38_50_000);
     approxRupees(`OWN-cover-${o.hazard}`, o.insured + o.uninsured, o.loss);
   }
   for (const f of ex.fixes) assert(`OWN-fix-${f.id}`, f.lossCut >= -1 && Math.max(f.lossCut, f.uninsuredCut) > 0);
+  const price = { raise: 12, drain: 6, stfi: 3 };
+  assert('OWN-plan-zero', bestPlan(EXAMPLE_INPUT, ex.fixes, price, 0).length === 0);
+  assert('OWN-plan-cheap', bestPlan(EXAMPLE_INPUT, ex.fixes, price, 3).join() === 'stfi');
+  assert('OWN-plan-priced-only', bestPlan(EXAMPLE_INPUT, ex.fixes, price, 999).every((id) => id in price));
   assert('OWN-blank', assess(BLANK_INPUT).outcomes.length === 0 && assess(BLANK_INPUT).fixes.length === 0);
   const bad = sanitizeInput({ building: -5, marginPct: 900, stock: 'x', flood: 'zzz', name: 7 });
   assert('OWN-sanitize', bad.building === 0 && bad.marginPct === 100 && bad.stock === 0 && bad.flood === 'none' && bad.name === '');

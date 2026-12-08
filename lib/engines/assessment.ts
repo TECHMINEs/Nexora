@@ -226,3 +226,21 @@ export function assess(raw: AssessmentInput): AssessmentResult {
   fixes.sort((a, b) => Math.max(b.lossCut, b.uninsuredCut) - Math.max(a.lossCut, a.uninsuredCut));
   return { outcomes, fixes };
 }
+
+/** The affordable set of fixes that leaves the least uninsured loss, added up across all events. */
+export function bestPlan(input: AssessmentInput, fixes: readonly AssessmentFix[], costs: Record<string, number>, budget: number): string[] {
+  const priced = fixes.filter((f) => costs[f.id] > 0);
+  let best: string[] = [];
+  let bestKey = [Infinity, Infinity];
+  for (let m = 0; m < 1 << priced.length; m++) {
+    const set = priced.filter((_, n) => m & (1 << n));
+    const cost = set.reduce((s, f) => s + costs[f.id], 0);
+    if (cost > budget) continue;
+    const left = outcomesFor(sanitizeInput(Object.assign({}, input, ...set.map((f) => f.patch)))).reduce((s, o) => s + o.uninsured, 0);
+    if (left < bestKey[0] || (left === bestKey[0] && cost < bestKey[1])) {
+      bestKey = [left, cost];
+      best = set.map((f) => f.id);
+    }
+  }
+  return best;
+}
