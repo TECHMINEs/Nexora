@@ -278,5 +278,26 @@ body::after {
   body::after { display: none; }
   .no-print { display: none !important; }
   .demo-banner { display: block !important; }
+  /* The theme is white-on-black; paper needs the reverse. Chart bars keep their own fills. */
+  html:root { color-scheme: light; }
+  html, html:root, body { background: #fff !important; }
+  body *:not(svg):not(svg *):not(.print-fill) {
+    color: #000 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    border-color: #bbb !important;
+  }
+  svg text { fill: #000 !important; }
+  .print-fill { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+  .print-fill.bg-white { background: #bbb !important; }
+  .print-fill.bg-brand-500 { background: #d11 !important; }
+  main button { display: none !important; }
+  /* Wide tables scroll on screen; on paper they must shrink and wrap instead. */
+  main .overflow-x-auto, main .overflow-auto { overflow: visible !important; }
+  main table { min-width: 0 !important; width: 100% !important; font-size: 8px !important; }
+  main table * { font-size: 8px !important; white-space: normal !important; }
+  main th, main td { padding: 3px 4px !important; height: auto !important; }
+  main tr { break-inside: avoid; }
+  .tm-brandbar, details > summary { display: none !important; }
   @page { margin: 14mm; }
 }

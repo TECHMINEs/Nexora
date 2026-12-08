@@ -24,7 +24,7 @@ export function FacilityHeader({ facility }: FacilityHeaderProps): JSX.Element {
           size="sm"
           onClick={() => resetDemo()}
           className="text-xs h-8 text-muted-foreground hover:text-ink flex items-center gap-1.5"
-          title="Reset in-memory scenario overrides and ledger changes"
+          title="Undo your scenario and action changes"
         >
           <RotateCcw className="w-3.5 h-3.5" />
           <span>Reset demo</span>

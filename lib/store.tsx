@@ -1,6 +1,6 @@
 'use client';
 
-import React, { createContext, useContext, useMemo, useReducer } from 'react';
+import React, { createContext, useContext, useEffect, useMemo, useReducer, useState } from 'react';
 import { FACILITY_IDS, getFacility, getReplayCase, ledgerSeed } from '@/data';
 import { DEMO_NOW } from '@/lib/constants';
 import { applyTransition, canTransition } from '@/lib/engines/ledger';
@@ -159,6 +159,10 @@ export function demoReducer(state: DemoState, action: DemoAction): DemoState {
       };
     }
 
+    case 'demo/hydrate': {
+      return action.state;
+    }
+
     case 'demo/reset': {
       return initialDemoState();
     }
@@ -168,10 +172,50 @@ export function demoReducer(state: DemoState, action: DemoAction): DemoState {
   }
 }
 
+const STORAGE_KEY = 'nexora-demo-v1';
+
+/** Returns saved progress, or null when it is missing, damaged or from a different dataset. */
+export function parseSavedState(json: string | null): DemoState | null {
+  if (!json) return null;
+  try {
+    const saved = JSON.parse(json) as DemoState;
+    const ids = saved.ledger.map((e) => e.id).join();
+    if (ids !== ledgerSeed.map((e) => e.id).join()) return null;
+    const replayCase = getReplayCase(saved.replay.caseId);
+    const stepIndex = Math.max(-1, Math.min(replayCase.steps.length - 1, saved.replay.stepIndex));
+    const restored: DemoState = {
+      ...initialDemoState(),
+      ...saved,
+      replay: { caseId: saved.replay.caseId, stepIndex, ...foldReplay(replayCase, stepIndex) },
+    };
+    FACILITY_IDS.forEach((id) => buildFacilityModel(id, restored));
+    return restored;
+  } catch {
+    return null;
+  }
+}
+
 const DemoContext = createContext<DemoStore | null>(null);
 
 export function DemoStoreProvider({ children }: { children: React.ReactNode }): JSX.Element {
   const [state, dispatch] = useReducer(demoReducer, undefined, initialDemoState);
+  const [loaded, setLoaded] = useState(false);
+
+  // Storage can throw when it is blocked; the app then simply runs without saving.
+  useEffect(() => {
+    try {
+      const saved = parseSavedState(localStorage.getItem(STORAGE_KEY));
+      if (saved) dispatch({ type: 'demo/hydrate', state: saved });
+    } catch {}
+    setLoaded(true);
+  }, []);
+
+  useEffect(() => {
+    if (!loaded) return;
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    } catch {}
+  }, [loaded, state]);
 
   const store: DemoStore = useMemo(
     () => ({

@@ -12,6 +12,7 @@ import { EmptyState } from '@/components/common/EmptyState';
 import { Button } from '@/components/ui/button';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { ResponsiveContainer, BarChart, Bar, XAxis, YAxis, Tooltip, Cell } from 'recharts';
+import { HomeHero } from '@/components/home/HomeHero';
 import { formatINR } from '@/lib/format';
 import { RotateCcw } from 'lucide-react';
 import Link from 'next/link';
@@ -29,32 +30,39 @@ export default function PortfolioPage(): JSX.Element {
   }));
 
   return (
-    <div className="space-y-6">
-      <section className="border border-line bg-card p-5 sm:p-7">
-        <p className="font-mono text-xs font-bold uppercase tracking-widest text-brand-400">Illustrative factory walkthrough</p>
-        <h1 className="mt-2 max-w-3xl font-display text-2xl font-bold leading-tight text-ink sm:text-3xl">Explore disaster risks, likely losses, and actions that could reduce them.</h1>
-        <p className="mt-3 max-w-3xl text-sm leading-relaxed text-muted-foreground">
-          Choose one of two fictional factories. Nexora calculates how hazards could affect its assets and operations, lets you change a loss scenario, and shows which controls or actions may help. Values are planning illustrations, not predictions for a real site.
-        </p>
-      </section>
+    <div className="space-y-12">
+      <HomeHero />
 
-      <section aria-labelledby="choose-facility" className="space-y-3">
-        <div><h2 id="choose-facility" className="font-display text-xl font-bold text-ink">Choose a facility</h2><p className="text-sm text-muted-foreground">Start with either sample factory. You can switch later.</p></div>
+      <section aria-labelledby="choose-facility" className="scroll-mt-16 space-y-4">
+        <div><h2 id="choose-facility" className="scroll-mt-20 font-display text-2xl font-bold text-ink">Explore a sample factory</h2><p className="text-base text-body">Two fictional plants, worked through from risk to report.</p></div>
         <div className="grid gap-4 md:grid-cols-2">
           {summary.rows.map((row) => (
             <div key={row.facilityId} className="flex min-w-0 flex-col border border-line bg-card p-5">
               <h3 className="font-display text-lg font-bold text-ink">{row.name}</h3>
-              <p className="mt-2 text-sm text-muted-foreground">Leading modelled hazard: <strong className="text-ink">{row.topRisk.label}</strong></p>
-              <p className="mt-1 text-sm text-muted-foreground">Potential protection gap: <strong className="text-ink">{formatINR(row.maxExposureGap.value)}</strong></p>
-              <p className="mt-2 text-xs leading-relaxed text-muted-foreground">A protection gap compares estimated exposure with policy terms. It is not an insurance advice or coverage decision.</p>
-              <Link href={`/facility/${row.facilityId}`} className="mt-5 inline-flex min-h-11 items-center justify-center border border-brand-500 bg-brand-500 px-4 py-2 font-display text-sm font-bold uppercase text-black hover:bg-white">Explore this facility →</Link>
+              <p className="mt-2 text-sm text-muted-foreground">Biggest risk: <strong className="text-ink">{row.topRisk.label}</strong></p>
+              <p className="mt-1 text-sm text-muted-foreground">Insurance shortfall, worst case: <strong className="text-ink">{formatINR(row.maxExposureGap.value)}</strong></p>
+              <p className="mt-2 text-xs leading-relaxed text-muted-foreground">Compares the most it could lose with what its policy would pay. Not insurance advice.</p>
+              <Link href={`/facility/${row.facilityId}`} className="mt-5 inline-flex min-h-11 items-center justify-center border border-brand-500 bg-brand-500 px-4 py-2 font-display text-sm font-bold text-black hover:bg-white">Open this factory</Link>
             </div>
           ))}
         </div>
       </section>
 
+      <section className="grid gap-x-8 gap-y-6 border-y border-line py-8 md:grid-cols-3">
+        {[
+          { href: '/replay', title: 'Replay a real disaster', body: 'Step through Cyclone Amphan or the 2020 Visakhapatnam gas release, hour by hour.' },
+          { href: '/lifecycle', title: 'Run the response plan', body: 'See who takes charge and what changes as a warning becomes an incident.' },
+          { href: '/methodology', title: 'Check the working', body: 'Read how each estimate is made, what it assumes and where it stops.' },
+        ].map((item) => (
+          <Link key={item.href} href={item.href} className="group block">
+            <h2 className="font-display text-lg font-bold text-white group-hover:text-brand-500">{item.title}</h2>
+            <p className="mt-1 text-base leading-relaxed text-body">{item.body}</p>
+          </Link>
+        ))}
+      </section>
+
       <details className="border border-line bg-card p-4 sm:p-5">
-        <summary className="cursor-pointer font-display text-base font-bold text-ink">Explore portfolio totals and comparisons</summary>
+        <summary className="cursor-pointer font-display text-base font-bold text-ink">Compare both sample factories</summary>
         <div className="mt-5 space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div className="space-y-1">

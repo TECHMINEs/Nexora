@@ -12,7 +12,7 @@
 ![React](https://img.shields.io/badge/React-18-61DAFB?logo=react&logoColor=black)
 ![Tailwind CSS](https://img.shields.io/badge/Tailwind-3-06B6D4?logo=tailwindcss&logoColor=white)
 ![Radix UI](https://img.shields.io/badge/Radix_UI-primitives-161618?logo=radixui)
-![Golden tests](https://img.shields.io/badge/golden_tests-377%2F377-39FF14)
+![Golden tests](https://img.shields.io/badge/golden_tests-404%2F404-39FF14)
 
 </div>
 
@@ -40,7 +40,7 @@ flowchart LR
 
     Store["DemoStore<br/>React context + reducer"]
     UI["App Router pages<br/>Portfolio · Risk · Scenarios · Ledger<br/>Insurance · Monitoring · Replay · Report"]
-    Verify["scripts/verify.ts<br/>377 golden assertions"]
+    Verify["scripts/verify.ts<br/>404 golden assertions"]
 
     Data --> Engines --> Store --> UI
     Data --> Verify
@@ -69,13 +69,14 @@ npm run dev          # http://localhost:3000
 
 | Command | Purpose |
 |---|---|
-| `npm run verify` | Run the 377 golden-value engine assertions |
+| `npm run verify` | Run the 404 golden-value engine assertions |
 | `npm run typecheck` | Strict TypeScript check |
 | `npm run lint` | ESLint (`next/core-web-vitals` and `next/typescript`) |
 | `npm run build && npm start` | Production build and server |
 
 ## Key Features
 
+- **Assess your own factory:** enter asset values, hazards, readiness and cover at `/assess`. The same engines estimate losses, the uninsured share and the value of each fix. Answers stay in the browser.
 - **Portfolio intelligence:** a multi-facility roll-up of total protection gap, open critical actions, evidence-backed rate and mean preparedness.
 - **Risk explorer:** hazard × asset exposure and vulnerability with Low/Medium/High bands, adjusted for verified mitigations.
 - **Cascade engine:** enumerates dependency chains (for example utility → equipment → production line) and flags single points of failure.
@@ -91,13 +92,14 @@ npm run dev          # http://localhost:3000
 
 - **Provenance as a type.** Computed values are `Tracked<T>`, carrying their source IDs, assumption IDs and a confidence score derived from each source's authority and licence. The UI renders these as confidence chips and source badges, so no number appears without its lineage.
 - **Pure, deterministic engines.** There are 16 side-effect-free modules (risk, cascade, scenario, insurance, ledger, priority and more). They are trivially testable and shared by the UI and the verification suite.
-- **Golden-value regression suite.** `scripts/verify.ts` asserts 377 expected outputs across every engine. A change to any formula, threshold or dataset fails loudly.
+- **Golden-value regression suite.** `scripts/verify.ts` asserts 404 expected outputs across every engine. A change to any formula, threshold or dataset fails loudly.
 - **Graph analysis on dependency networks.** Chain enumeration and single-point-of-failure detection run over the facility dependency graph to explain *why* a scenario cascades.
 - **Event-sourced state machine.** Historical replay folds an ordered event stream through `nextEventState`, so any timeline step can be reconstructed exactly.
 
 ## Known Limitations
 
-- **No persistence:** synthetic data only, and the demo state resets on reload (by design).
+- **Browser-only storage:** changes are saved on the device with `localStorage`; there are no accounts or sync.
+- **Uncalibrated assessment:** the own-factory damage assumptions are simplified and have not been fitted to claims data.
 - **Indicative outputs:** the risk model is not certified actuarial advice. The insurance view repeats this in the UI.
 
 ---

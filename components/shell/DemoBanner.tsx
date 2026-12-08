@@ -1,15 +1,17 @@
 'use client';
 
 import React from 'react';
+import { usePathname } from 'next/navigation';
 import { BANNER_TEXT } from '@/lib/constants';
 
 export function DemoBanner(): JSX.Element {
+  const own = usePathname().startsWith('/assess');
   return (
     <aside
-      aria-label="Demo notice"
-      className="demo-banner w-full bg-white text-black font-bold font-mono px-4 py-1 text-center text-xs tracking-wider uppercase select-none border-b border-stroke print:bg-transparent print:text-black print:border-b print:border-black print:py-0.5 print:text-[10px]"
+      aria-label="Data notice"
+      className="demo-banner w-full select-none border-b border-stroke bg-white px-4 py-1 text-center text-xs font-semibold text-black"
     >
-      {BANNER_TEXT}
+      {own ? 'Planning estimate. Your figures stay in this browser.' : BANNER_TEXT}
     </aside>
   );
 }

@@ -24,8 +24,8 @@ const fontMono = localFont({ src: [
 const fontVariables = `${fontDisplay.variable} ${fontBody.variable} ${fontMono.variable}`;
 
 export const metadata: Metadata = {
-  title: 'NEXORA — Resilience Intelligence Infrastructure',
-  description: 'Explore illustrative factory disaster risks, likely losses, and actions that could reduce them.',
+  title: 'Nexora: know what a disaster would cost your factory',
+  description: 'Estimate factory disaster losses, find what insurance would not pay, and rank the fixes that save the most.',
   icons: {
     icon: [
       { url: '/Nexora/techmines-logo.jpg?v=20261115', type: 'image/jpeg' },

@@ -1,0 +1,228 @@
+// Own-factory assessment: turns a short questionnaire into the inputs the existing
+// risk, loss and insurance engines already accept. Pure; no storage or UI.
+import type {
+  Asset, Band, CoverageClass, Facility, FacilityId, HazardProfile, HazardType, LossComponents,
+  Peril, PolicySchedule, Rupees, Scenario, VulnerabilityDriver,
+} from '@/lib/types';
+import { scenarioGap } from './insurance';
+import { computeRisk } from './risk';
+import { computeScenarioLoss, effectiveScenario } from './scenario';
+
+export type ExposureLevel = 'none' | 'low' | 'medium' | 'high';
+export type AssessedHazard = Extract<HazardType, 'flood' | 'cyclone' | 'power' | 'fire'>;
+
+export interface AssessmentInput {
+  name: string;
+  // Values in lakh rupees
+  building: number; machinery: number; stock: number; revenuePerDay: number;
+  marginPct: number;
+  flood: ExposureLevel; cyclone: ExposureLevel; power: ExposureLevel; fire: ExposureLevel;
+  equipmentOnGround: boolean; waterlogging: boolean; weakRoof: boolean; fireTested: boolean;
+  backupHours: number; supplierSharePct: number; supplierBufferDays: number;
+  insuredBuilding: number; insuredMachinery: number; insuredStock: number; insuredBi: number;
+  deductible: number; biExcessDays: number; stfiCovered: boolean;
+}
+
+export interface HazardOutcome {
+  hazard: AssessedHazard; label: string; score: number; band: Band; downtimeDays: number;
+  loss: Rupees; insured: Rupees; uninsured: Rupees; perilCovered: boolean;
+  components: LossComponents<Rupees>;
+}
+export interface AssessmentFix {
+  id: string; title: string; detail: string; hazard: AssessedHazard;
+  lossCut: Rupees; uninsuredCut: Rupees; patch: Partial<AssessmentInput>;
+}
+export interface AssessmentResult { outcomes: HazardOutcome[]; fixes: AssessmentFix[] }
+
+export const EXAMPLE_INPUT: AssessmentInput = {
+  name: 'Example workshop',
+  building: 400, machinery: 250, stock: 90, revenuePerDay: 8, marginPct: 30,
+  flood: 'high', cyclone: 'medium', power: 'medium', fire: 'low',
+  equipmentOnGround: true, waterlogging: true, weakRoof: true, fireTested: false,
+  backupHours: 8, supplierSharePct: 60, supplierBufferDays: 5,
+  insuredBuilding: 300, insuredMachinery: 180, insuredStock: 50, insuredBi: 40,
+  deductible: 2, biExcessDays: 3, stfiCovered: false,
+};
+
+export const BLANK_INPUT: AssessmentInput = {
+  name: '', building: 0, machinery: 0, stock: 0, revenuePerDay: 0, marginPct: 0,
+  flood: 'none', cyclone: 'none', power: 'none', fire: 'none',
+  equipmentOnGround: false, waterlogging: false, weakRoof: false, fireTested: false,
+  backupHours: 0, supplierSharePct: 0, supplierBufferDays: 0,
+  insuredBuilding: 0, insuredMachinery: 0, insuredStock: 0, insuredBi: 0,
+  deductible: 0, biExcessDays: 0, stfiCovered: false,
+};
+
+const LEVELS: readonly ExposureLevel[] = ['none', 'low', 'medium', 'high'];
+export const INTENSITY: Record<ExposureLevel, number> = { none: 0, low: 0.3, medium: 0.55, high: 0.8 };
+export const HAZARD_LABEL: Record<AssessedHazard, string> = {
+  flood: 'Flood', cyclone: 'Cyclone', power: 'Power outage', fire: 'Fire',
+};
+const PERIL: Record<AssessedHazard, Peril> = {
+  flood: 'stfi', cyclone: 'stfi', power: 'utility_failure', fire: 'fire_explosion',
+};
+const HAZARDS: AssessedHazard[] = ['flood', 'cyclone', 'power', 'fire'];
+const ID = 'own-factory' as FacilityId; // not a seeded facility; the engines only compare ids
+const SRC = ['S-ASSUMPTION'];
+const SECTION = 'Own-factory assessment';
+const LAKH = 100_000;
+
+/** Repairs anything read back from storage, or half-typed, into safe engine inputs. */
+export function sanitizeInput(raw: unknown): AssessmentInput {
+  const src = (raw && typeof raw === 'object' ? raw : {}) as Record<string, unknown>;
+  const out: Record<string, unknown> = { ...BLANK_INPUT };
+  for (const key of Object.keys(BLANK_INPUT) as (keyof AssessmentInput)[]) {
+    const base = BLANK_INPUT[key];
+    const v = src[key];
+    if (typeof base === 'number') {
+      const max = key === 'marginPct' || key === 'supplierSharePct' ? 100 : 10_000_000;
+      out[key] = typeof v === 'number' && Number.isFinite(v) ? Math.min(max, Math.max(0, v)) : base;
+    } else if (typeof base === 'boolean') {
+      out[key] = v === true;
+    } else if (key === 'name') {
+      out[key] = typeof v === 'string' ? v.slice(0, 80) : '';
+    } else {
+      out[key] = LEVELS.includes(v as ExposureLevel) ? v : base;
+    }
+  }
+  return out as unknown as AssessmentInput;
+}
+
+function buildFacility(i: AssessmentInput): Facility {
+  // Only the fields the loss engine reads; the rest of Facility describes the sample dossiers.
+  return {
+    id: ID, revenuePerDay: i.revenuePerDay * LAKH, contributionMargin: i.marginPct / 100,
+    criticalSupplier: { dependencyShare: i.supplierSharePct / 100, bufferDays: i.supplierBufferDays },
+    sourceIds: SRC, assumptionIds: [], section: SECTION,
+  } as unknown as Facility;
+}
+
+function buildAssets(i: AssessmentInput): Asset[] {
+  const make = (id: string, category: Asset['category'], coverageClass: Asset['coverageClass'], lakh: number, exposedTo: HazardType[]): Asset => ({
+    id, facilityId: ID, name: id, category, coverageClass, valueRupees: Math.round(lakh * LAKH), criticality: 5,
+    zone: '', elevationM: 0, exposedTo, replacementLeadTimeDays: 0, sourceId: SRC[0], section: SECTION,
+  });
+  return [
+    make('building', 'building', 'building', i.building, ['flood', 'cyclone', 'fire']),
+    make('machinery', 'machinery', 'machinery', i.machinery, i.equipmentOnGround ? ['flood', 'power', 'fire'] : ['power', 'fire']),
+    make('stock', 'inventory', 'stock', i.stock, ['flood', 'cyclone', 'fire']),
+  ];
+}
+
+function buildProfile(h: AssessedHazard, i: AssessmentInput): HazardProfile {
+  const d = (variable: string, conditionScore: number): VulnerabilityDriver => ({
+    id: `${h}-${variable}`, variable, failureCondition: variable, weightLabel: 'High', conditionScore,
+    evidenceSource: 'Visitor', section: SECTION,
+  });
+  const drivers: Record<AssessedHazard, VulnerabilityDriver[]> = {
+    flood: [d('Equipment height', i.equipmentOnGround ? 1 : 0.2), d('Drainage', i.waterlogging ? 1 : 0.3)],
+    cyclone: [d('Roof', i.weakRoof ? 1 : 0.3)],
+    power: [d('Backup', 1 - Math.min(1, i.backupHours / 72))],
+    fire: [d('Detection and suppression', i.fireTested ? 0.2 : 1)],
+  };
+  return {
+    facilityId: ID, hazard: h, label: HAZARD_LABEL[h],
+    hazardClass: h === 'power' ? 'infrastructure' : h === 'fire' ? 'chemical_industrial' : 'hydromet',
+    intensity: INTENSITY[i[h]], intensityBasis: 'Visitor rating', criticality: 5,
+    drivers: drivers[h], sourceIds: SRC, assumptionIds: [], section: SECTION,
+  };
+}
+
+function buildScenario(h: AssessedHazard, i: AssessmentInput): Scenario {
+  const x = INTENSITY[i[h]];
+  let b = 0, m = 0, stock = 0, downtime = 0, supplier = 0;
+  if (h === 'flood') {
+    const water = i.waterlogging ? 1.3 : 1;
+    b = 0.04 * x; m = (i.equipmentOnGround ? 0.2 : 0.03) * x; stock = 0.4 * x * water;
+    downtime = (i.equipmentOnGround ? 12 : 6) * x * water;
+  } else if (h === 'cyclone') {
+    b = 0.06 * x * (i.weakRoof ? 1.6 : 1); m = 0.03 * x; stock = 0.15 * x * (i.weakRoof ? 1.6 : 1);
+    downtime = 8 * x; supplier = Math.round(18 * x);
+  } else if (h === 'power') {
+    downtime = Math.max(0, 72 * x - i.backupHours) / 24;
+  } else {
+    const spread = i.fireTested ? 0.35 : 1;
+    b = 0.3 * x * spread; m = 0.4 * x * spread; stock = 0.5 * x * spread; downtime = 45 * x * spread;
+  }
+  const damage = (b * i.building + m * i.machinery) * LAKH;
+  return {
+    id: h, facilityId: ID, name: HAZARD_LABEL[h], hazard: h, peril: PERIL[h], description: '',
+    damageRatios: [{ assetId: 'building', ratio: b }, { assetId: 'machinery', ratio: m }],
+    inventory: { assetIds: ['stock'], lossFraction: stock }, downtimeDays: downtime, biBasis: 'contribution',
+    extraExpense: Math.round(0.1 * i.revenuePerDay * LAKH * downtime), recovery: Math.round(0.1 * damage),
+    supplierInterruptionDays: supplier, replayCaseId: null, sourceIds: SRC, assumptionIds: [], section: SECTION,
+  };
+}
+
+function buildPolicy(i: AssessmentInput): PolicySchedule {
+  const s = (coverageClass: CoverageClass, lakh: number) => ({
+    coverageClass, covered: lakh > 0, sumInsured: Math.round(lakh * LAKH),
+    deductible: coverageClass === 'bi' ? 0 : i.deductible * LAKH, perilSublimits: [],
+    biTimeExcessDays: coverageClass === 'bi' ? i.biExcessDays : null, biIndemnityMonths: null,
+    biBasisPerDay: coverageClass === 'bi' ? (i.revenuePerDay * LAKH * i.marginPct) / 100 : null,
+  });
+  return {
+    id: 'own-policy', facilityId: ID, insurerLabel: '', policyType: '', renewalDate: '', exclusions: [],
+    perilsCovered: i.stfiCovered ? ['fire_explosion', 'stfi'] : ['fire_explosion'],
+    sections: [s('building', i.insuredBuilding), s('machinery', i.insuredMachinery), s('stock', i.insuredStock), s('bi', i.insuredBi)],
+    extractionConfidence: 0, requiresAdviserReview: true, sourceId: SRC[0], assumptionIds: [], section: SECTION,
+  };
+}
+
+function outcomesFor(i: AssessmentInput): HazardOutcome[] {
+  const facility = buildFacility(i);
+  const assets = buildAssets(i);
+  const policy = buildPolicy(i);
+  return HAZARDS.filter((h) => i[h] !== 'none').map((h) => {
+    const risk = computeRisk(buildProfile(h, i), assets, []);
+    const loss = computeScenarioLoss(facility, assets, effectiveScenario(buildScenario(h, i), facility, [], 'gross', null));
+    const gap = scenarioGap(policy, loss);
+    const c = loss.components;
+    return {
+      hazard: h, label: HAZARD_LABEL[h], score: risk.Rnorm.value, band: risk.band,
+      downtimeDays: loss.effective.downtimeDays, loss: loss.total.value,
+      insured: gap.totals.protection.value, uninsured: gap.totals.gap.value, perilCovered: gap.perilCovered,
+      components: {
+        physical: c.physical.value, inventory: c.inventory.value, bi: c.bi.value,
+        extraExpense: c.extraExpense.value, recovery: c.recovery.value, supplyChain: c.supplyChain.value,
+      },
+    };
+  }).sort((a, b) => b.loss - a.loss);
+}
+
+type Candidate = Pick<AssessmentFix, 'id' | 'title' | 'detail' | 'patch'> & { when: boolean };
+
+function candidates(i: AssessmentInput): Candidate[] {
+  return [
+    { id: 'raise', title: 'Raise critical equipment', detail: 'Move panels and machines above flood level.', when: i.equipmentOnGround, patch: { equipmentOnGround: false } },
+    { id: 'drain', title: 'Fix site drainage', detail: 'Clear drains and add a tested pump.', when: i.waterlogging, patch: { waterlogging: false } },
+    { id: 'roof', title: 'Strengthen the roof', detail: 'Secure sheets and fixings before cyclone season.', when: i.weakRoof, patch: { weakRoof: false } },
+    { id: 'backup', title: 'Extend backup power to 48 hours', detail: 'Hold enough fuel to run through a two-day outage.', when: i.backupHours < 48, patch: { backupHours: 48 } },
+    { id: 'fire', title: 'Test fire detection and suppression', detail: 'Prove that alarms, hydrants and extinguishers work.', when: !i.fireTested, patch: { fireTested: true } },
+    { id: 'buffer', title: 'Hold 14 days of critical supplies', detail: 'Keep running while supply routes are closed.', when: i.supplierBufferDays < 14, patch: { supplierBufferDays: 14 } },
+    { id: 'stfi', title: 'Ask about storm and flood cover', detail: 'Your answers say storm and flood are not insured.', when: !i.stfiCovered, patch: { stfiCovered: true } },
+  ];
+}
+
+export function assess(raw: AssessmentInput): AssessmentResult {
+  const input = sanitizeInput(raw);
+  const outcomes = outcomesFor(input);
+  const fixes: AssessmentFix[] = [];
+  // Each fix is priced by re-running the whole model with that one answer changed.
+  for (const c of candidates(input)) {
+    if (!c.when) continue;
+    const after = outcomesFor({ ...input, ...c.patch });
+    let best: AssessmentFix | null = null;
+    for (const o of outcomes) {
+      const n = after.find((a) => a.hazard === o.hazard)!;
+      const lossCut = o.loss - n.loss;
+      const uninsuredCut = o.uninsured - n.uninsured;
+      if (Math.max(lossCut, uninsuredCut) > Math.max(0, best?.lossCut ?? 0, best?.uninsuredCut ?? 0)) {
+        best = { id: c.id, title: c.title, detail: c.detail, patch: c.patch, hazard: o.hazard, lossCut, uninsuredCut };
+      }
+    }
+    if (best) fixes.push(best);
+  }
+  fixes.sort((a, b) => Math.max(b.lossCut, b.uninsuredCut) - Math.max(a.lossCut, a.uninsuredCut));
+  return { outcomes, fixes };
+}

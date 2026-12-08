@@ -1,10 +1,17 @@
+const isDev = process.env.NODE_ENV === 'development';
+
 /** @type {import('next').NextConfig} */
 const nextConfig = {
-  output: 'export',
   basePath: '/Nexora',
-  images: {
-    unoptimized: true,
-  },
+  images: { unoptimized: true },
+  // The static export rejects client-rendered dynamic routes in `next dev`, so only builds use it.
+  ...(isDev
+    ? {
+        async redirects() {
+          return [{ source: '/', destination: '/Nexora', basePath: false, permanent: false }];
+        },
+      }
+    : { output: 'export' }),
 };
 
 export default nextConfig;

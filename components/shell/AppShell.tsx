@@ -1,12 +1,12 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { usePathname } from 'next/navigation';
 import { DemoBanner } from './DemoBanner';
 import { SideNav } from './SideNav';
 import { FacilitySwitcher } from './FacilitySwitcher';
 import { GuidedPath } from './GuidedPath';
-import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet';
+import { Sheet, SheetContent, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
 import { Button } from '@/components/ui/button';
 import { Menu } from 'lucide-react';
 import BrandFooter from '@/components/brand/BrandFooter';
@@ -15,6 +15,8 @@ import type { AppShellProps, FacilityId } from '@/lib/types';
 export function AppShell({ children }: AppShellProps): JSX.Element {
   const pathname = usePathname();
   const [mobileOpen, setMobileOpen] = useState(false);
+
+  useEffect(() => setMobileOpen(false), [pathname]);
 
   const match = pathname.match(/^\/facility\/([^/]+)/);
   const activeFacilityId = (match && (match[1] === 'fac-wb-metal' || match[1] === 'fac-vz-polymer'))
@@ -30,11 +32,12 @@ export function AppShell({ children }: AppShellProps): JSX.Element {
         <div className="flex items-center gap-2 shrink-0">
           <Sheet open={mobileOpen} onOpenChange={setMobileOpen}>
             <SheetTrigger asChild>
-              <Button variant="ghost" size="icon" className="h-8 w-8 text-neutral-400 hover:text-white">
+              <Button variant="ghost" size="icon" aria-label="Open menu" className="h-10 w-10 text-neutral-400 hover:text-white">
                 <Menu className="w-4 h-4" />
               </Button>
             </SheetTrigger>
-            <SheetContent side="left" className="p-0 w-64 bg-black border-r border-line">
+            <SheetContent side="left" aria-describedby={undefined} className="w-72 overflow-y-auto border-r border-line bg-black p-0 pt-8">
+              <SheetTitle className="sr-only">Menu</SheetTitle>
               <SideNav activeFacilityId={activeFacilityId} />
             </SheetContent>
           </Sheet>
@@ -57,13 +60,13 @@ export function AppShell({ children }: AppShellProps): JSX.Element {
           </div>
         </div>
         <div className="min-w-0 flex-1 flex justify-end">
-          <FacilitySwitcher currentId={activeFacilityId} />
+          {match && <FacilitySwitcher currentId={activeFacilityId} />}
         </div>
       </header>
 
       <div className="flex-1 flex">
         {/* Keep the navigation drawer on medium screens so analysis panels have room. */}
-        <aside className="hidden lg:flex flex-col sticky top-11 h-[calc(100dvh-2.75rem)] w-[260px] shrink-0 bg-black/80 backdrop-blur-xl border-r border-line no-print">
+        <aside aria-label="Main menu" className="hidden lg:flex flex-col sticky top-11 h-[calc(100dvh-2.75rem)] w-[260px] shrink-0 bg-black/80 backdrop-blur-xl border-r border-line no-print">
           <div className="p-4 border-b border-line flex items-center gap-3">
             <img
               src="/Nexora/logo-mark.svg"

@@ -1,0 +1,221 @@
+'use client';
+
+import React, { useEffect, useMemo, useState } from 'react';
+import { Download, Printer } from 'lucide-react';
+import { CheckField, LevelField, NumberField } from '@/components/assess/Fields';
+import { BandBadge } from '@/components/common/BandBadge';
+import { LossBar } from '@/components/home/LossBar';
+import { Input } from '@/components/ui/input';
+import { assess, BLANK_INPUT, EXAMPLE_INPUT, HAZARD_LABEL, sanitizeInput, type AssessmentInput } from '@/lib/engines/assessment';
+import { formatINR } from '@/lib/format';
+
+const KEY = 'nexora-assessment-v1';
+const PARTS = [
+  ['physical', 'Building and machines'], ['inventory', 'Stock'], ['bi', 'Lost earnings'],
+  ['extraExpense', 'Extra running costs'], ['recovery', 'Clean-up and restart'], ['supplyChain', 'Supplier delays'],
+] as const;
+
+function Group({ title, children }: { title: string; children: React.ReactNode }): JSX.Element {
+  return (
+    <section className="border border-line bg-card p-5">
+      <h2 className="font-display text-lg font-bold text-white">{title}</h2>
+      <div className="mt-4 grid gap-4 sm:grid-cols-2">{children}</div>
+    </section>
+  );
+}
+
+export default function AssessPage(): JSX.Element {
+  const [input, setInput] = useState<AssessmentInput>(EXAMPLE_INPUT);
+  const [isExample, setIsExample] = useState(true);
+  const [loaded, setLoaded] = useState(false);
+  const [applied, setApplied] = useState<string[]>([]);
+
+  useEffect(() => {
+    try {
+      const saved = localStorage.getItem(KEY);
+      if (saved) {
+        setInput(sanitizeInput(JSON.parse(saved)));
+        setIsExample(false);
+      }
+    } catch {}
+    setLoaded(true);
+  }, []);
+
+  useEffect(() => {
+    if (!loaded) return;
+    try {
+      if (isExample) localStorage.removeItem(KEY);
+      else localStorage.setItem(KEY, JSON.stringify(input));
+    } catch {}
+  }, [loaded, isExample, input]);
+
+  const now = useMemo(() => assess(input), [input]);
+  const active = now.fixes.filter((f) => applied.includes(f.id));
+  const then = useMemo(
+    () => assess(Object.assign({}, input, ...now.fixes.filter((f) => applied.includes(f.id)).map((f) => f.patch))),
+    [input, now, applied],
+  );
+
+  const set = <K extends keyof AssessmentInput>(key: K) => (value: AssessmentInput[K]) => {
+    setIsExample(false);
+    setInput((p) => ({ ...p, [key]: value }));
+  };
+  const num = (key: keyof AssessmentInput & string, label: string, unit: string, max?: number) => (
+    <NumberField label={label} unit={unit} max={max} value={input[key] as number} onChange={set(key) as (v: number) => void} />
+  );
+  const start = (next: AssessmentInput, example: boolean) => {
+    if (!isExample && !window.confirm('Replace the answers you have entered?')) return;
+    setInput(next);
+    setIsExample(example);
+    setApplied([]);
+  };
+
+  const download = () => {
+    const url = URL.createObjectURL(new Blob([JSON.stringify({ input, today: now, appliedFixes: active.map((f) => f.title), afterFixes: then.outcomes }, null, 2)], { type: 'application/json' }));
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'nexora-assessment.json';
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+
+  const worst = now.outcomes[0];
+  const worstThen = then.outcomes[0];
+  const max = Math.max(1, ...now.outcomes.map((o) => o.loss));
+  const hasLoss = !!worst && worst.loss > 0;
+
+  return (
+    <div className="space-y-6">
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <h1 className="font-display text-3xl font-bold text-white">{input.name && !isExample ? input.name : 'Assess your factory'}</h1>
+          <p className="mt-2 max-w-2xl text-base text-body">
+            {isExample ? 'These are example figures. Change any of them, or clear the form and enter your own.' : 'Results update as you type, and your answers are saved in this browser.'}
+          </p>
+        </div>
+        <div className="no-print flex flex-wrap gap-2">
+          <button type="button" onClick={() => start(BLANK_INPUT, false)} className="min-h-11 border border-stroke px-4 text-sm font-bold text-white hover:border-white">Clear form</button>
+          {!isExample && <button type="button" onClick={() => start(EXAMPLE_INPUT, true)} className="min-h-11 border border-stroke px-4 text-sm font-bold text-white hover:border-white">Load example</button>}
+        </div>
+      </div>
+
+      <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)]">
+        <form className="no-print space-y-4" onSubmit={(e) => e.preventDefault()}>
+          <Group title="What you have">
+            <div className="sm:col-span-2">
+              <label htmlFor="factory-name" className="block text-sm font-medium text-body">Factory name</label>
+              <Input id="factory-name" maxLength={80} value={input.name} onChange={(e) => set('name')(e.target.value)} className="mt-1.5 h-11 bg-black text-base" />
+            </div>
+            {num('building', 'Building value', '₹ lakh')}
+            {num('machinery', 'Machinery value', '₹ lakh')}
+            {num('stock', 'Stock value', '₹ lakh')}
+            {num('revenuePerDay', 'Sales per day', '₹ lakh')}
+            {num('marginPct', 'Margin after variable costs', '%', 100)}
+          </Group>
+          <Group title="What could hit you">
+            <LevelField label="Flood" value={input.flood} onChange={set('flood')} />
+            <LevelField label="Cyclone" value={input.cyclone} onChange={set('cyclone')} />
+            <LevelField label="Long power outage" value={input.power} onChange={set('power')} />
+            <LevelField label="Fire" value={input.fire} onChange={set('fire')} />
+          </Group>
+          <Group title="How ready you are">
+            <CheckField label="Key machines sit at ground level" value={input.equipmentOnGround} onChange={set('equipmentOnGround')} />
+            <CheckField label="The site waterlogs in heavy rain" value={input.waterlogging} onChange={set('waterlogging')} />
+            <CheckField label="The roof is old or metal sheet" value={input.weakRoof} onChange={set('weakRoof')} />
+            <CheckField label="Fire systems tested this year" value={input.fireTested} onChange={set('fireTested')} />
+            {num('backupHours', 'Backup power', 'hours')}
+            {num('supplierBufferDays', 'Critical supplies in stock', 'days')}
+            {num('supplierSharePct', 'Output relying on one supplier', '%', 100)}
+          </Group>
+          <Group title="What your insurance pays up to">
+            {num('insuredBuilding', 'Building', '₹ lakh')}
+            {num('insuredMachinery', 'Machinery', '₹ lakh')}
+            {num('insuredStock', 'Stock', '₹ lakh')}
+            {num('insuredBi', 'Lost earnings', '₹ lakh')}
+            {num('deductible', 'You pay first, per item', '₹ lakh')}
+            {num('biExcessDays', 'Waiting days for lost earnings', 'days')}
+            <div className="sm:col-span-2"><CheckField label="Storm and flood are covered" value={input.stfiCovered} onChange={set('stfiCovered')} /></div>
+          </Group>
+        </form>
+
+        <div className="space-y-4">
+          {!hasLoss ? (
+            <section className="border border-line bg-card p-6">
+              <h2 className="font-display text-xl font-bold text-white">Your results will show here</h2>
+              <p className="mt-2 text-base text-body">Enter what your factory is worth and pick at least one hazard.</p>
+            </section>
+          ) : (
+            <>
+              <section className="border border-brand-500 bg-card p-5 sm:p-6" aria-live="polite">
+                <p className="text-base text-body">Your costliest event is <strong className="text-white">{worst.label.toLowerCase()}</strong>, at about</p>
+                <p className="mt-1 font-display text-4xl font-bold tabular-nums text-white sm:text-5xl">{formatINR(worst.loss)}</p>
+                <p className="mt-2 text-base text-body">
+                  You would pay <strong className="text-brand-500">{formatINR(worst.uninsured)}</strong> of it yourself and shut for about {worst.downtimeDays.toFixed(1)} days.
+                </p>
+                {active.length > 0 && worstThen && (
+                  <p className="mt-4 border-t border-line pt-4 text-base text-body">
+                    With the fixes you ticked, the costliest event becomes {worstThen.label.toLowerCase()} at <strong className="text-white">{formatINR(worstThen.loss)}</strong>, with {formatINR(worstThen.uninsured)} uninsured.
+                  </p>
+                )}
+              </section>
+
+              {now.fixes.length > 0 && (
+                <section className="border border-line bg-card p-5 sm:p-6">
+                  <h2 className="font-display text-lg font-bold text-white">What to fix first</h2>
+                  <p className="mt-1 text-sm text-dim">Tick a fix to see the results change. Savings overlap, so they do not add up.</p>
+                  <ol className="mt-4 divide-y divide-line border-y border-line">
+                    {now.fixes.map((f) => (
+                      <li key={f.id}>
+                        <label className="flex cursor-pointer items-start gap-3 py-3">
+                          <input type="checkbox" className="mt-1 h-4 w-4 shrink-0 accent-[#FF2626]" checked={applied.includes(f.id)}
+                            onChange={(e) => setApplied((p) => (e.target.checked ? [...p, f.id] : p.filter((x) => x !== f.id)))} />
+                          <span className="min-w-0 flex-1">
+                            <span className="block font-medium text-white">{f.title}</span>
+                            <span className="block text-sm text-dim">{f.detail}</span>
+                          </span>
+                          <span className="shrink-0 text-right">
+                            <span className="block font-display font-bold tabular-nums text-white">{formatINR(Math.max(f.lossCut, f.uninsuredCut))}</span>
+                            <span className="block text-xs text-dim">{f.lossCut >= f.uninsuredCut ? 'less loss' : 'more insured'}, {HAZARD_LABEL[f.hazard].toLowerCase()}</span>
+                          </span>
+                        </label>
+                      </li>
+                    ))}
+                  </ol>
+                </section>
+              )}
+
+              <section className="border border-line bg-card p-5 sm:p-6">
+                <h2 className="font-display text-lg font-bold text-white">Loss by event{active.length > 0 ? ', with your fixes' : ''}</h2>
+                <div className="mt-4 space-y-5">
+                  {then.outcomes.map((o) => (
+                    <div key={o.hazard}>
+                      <LossBar label={o.label} insured={o.insured} uninsured={o.uninsured} max={max} />
+                      <details className="mt-1 text-sm">
+                        <summary className="cursor-pointer text-dim hover:text-white">What makes up this loss</summary>
+                        <dl className="mt-2 grid grid-cols-[1fr_auto] gap-x-4 gap-y-1 text-body">
+                          {PARTS.filter(([k]) => o.components[k] > 0).map(([k, label]) => (
+                            <React.Fragment key={k}><dt>{label}</dt><dd className="text-right tabular-nums">{formatINR(o.components[k])}</dd></React.Fragment>
+                          ))}
+                          <dt>Risk level</dt><dd className="text-right"><BandBadge band={o.band} /></dd>
+                        </dl>
+                        {!o.perilCovered && <p className="mt-2 text-dim">{o.hazard === 'power' ? 'Standard policies rarely pay for an outage without physical damage, so this counts as uninsured.' : 'You said storm and flood are not covered, so all of this is uninsured.'}</p>}
+                      </details>
+                    </div>
+                  ))}
+                </div>
+              </section>
+
+              <div className="no-print flex flex-wrap gap-2">
+                <button type="button" onClick={() => window.print()} className="inline-flex min-h-11 items-center gap-2 border border-stroke px-4 text-sm font-bold text-white hover:border-white"><Printer className="h-4 w-4" aria-hidden /> Print or save PDF</button>
+                <button type="button" onClick={download} className="inline-flex min-h-11 items-center gap-2 border border-stroke px-4 text-sm font-bold text-white hover:border-white"><Download className="h-4 w-4" aria-hidden /> Download data</button>
+              </div>
+              <p className="text-sm leading-relaxed text-dim">
+                A planning estimate built on simplified, uncalibrated damage assumptions. It is not a forecast, and it is not insurance advice. Check your policy with a licensed adviser.
+              </p>
+            </>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}

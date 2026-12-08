@@ -1,29 +1,20 @@
-'use client';
-
 import React from 'react';
-import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import type { ScenarioPickerProps } from '@/lib/types';
 
-export function ScenarioPicker({
-  scenarios,
-  selectedId,
-  onSelect,
-}: ScenarioPickerProps): JSX.Element {
+export function ScenarioPicker({ scenarios, selectedId, onSelect }: ScenarioPickerProps): JSX.Element {
   return (
-    <div className="w-full">
-      <Tabs value={selectedId} onValueChange={onSelect} className="w-full">
-        <TabsList className="bg-muted/50 p-1 flex flex-wrap h-auto gap-1">
-          {scenarios.map((s) => (
-            <TabsTrigger
-              key={s.id}
-              value={s.id}
-              className="min-h-11 text-sm data-[state=active]:bg-card data-[state=active]:font-semibold"
-            >
-              <span className="text-left">{s.name}</span>
-            </TabsTrigger>
-          ))}
-        </TabsList>
-      </Tabs>
+    <div className="grid border border-line md:grid-cols-3" role="group" aria-label="Choose a disruption">
+      {scenarios.map((s) => (
+        <button
+          key={s.id}
+          type="button"
+          aria-pressed={selectedId === s.id}
+          onClick={() => onSelect(s.id)}
+          className={`min-h-12 px-4 py-2 text-left text-sm font-bold ${selectedId === s.id ? 'bg-brand-500 text-black' : 'bg-black text-dim hover:text-white'}`}
+        >
+          {s.name}
+        </button>
+      ))}
     </div>
   );
 }

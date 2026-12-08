@@ -6,7 +6,8 @@ import { provenanceScore } from '../lib/engines/provenance';
 import { foldReplay, modeForState } from '../lib/engines/stateMachine';
 import { formatINR } from '../lib/format';
 import { buildFacilityModel } from '../lib/model';
-import { initialDemoState } from '../lib/store';
+import { demoReducer, initialDemoState, parseSavedState } from '../lib/store';
+import { assess, BLANK_INPUT, EXAMPLE_INPUT, sanitizeInput } from '../lib/engines/assessment';
 
 let passed = 0;
 let failed = 0;
@@ -815,6 +816,39 @@ approx('E-IX-6-Rnorm', rkToxic_ix6.Rnorm.value, 0.271543);
 assert('E-IX-6-Band', rkToxic_ix6.band === 'Medium');
 const sb1_ix6 = modelB_ix6.scenarios.find((s) => s.scenario.id === 'sb1-release')!;
 approxRupees('E-IX-6-res', sb1_ix6.residual.total.value, 2_38_50_000);
+
+// Own-factory assessment
+{
+  // 72 h x 0.8 - 12 h backup = 45.6 h = 1.9 days; 1.9 x (3 L margin + 1 L extra expense) = 7.6 L
+  const power = assess({ ...BLANK_INPUT, revenuePerDay: 10, marginPct: 30, power: 'high', backupHours: 12, insuredBi: 50 });
+  assert('OWN-one-hazard', power.outcomes.length === 1);
+  approxRupees('OWN-power-loss', power.outcomes[0].loss, 7_60_000);
+  approxRupees('OWN-power-uninsured', power.outcomes[0].uninsured, 7_60_000);
+  assert('OWN-power-not-covered', !power.outcomes[0].perilCovered);
+  assert('OWN-power-fix', power.fixes.some((f) => f.id === 'backup' && f.lossCut > 0));
+
+  const ex = assess(EXAMPLE_INPUT);
+  assert('OWN-sorted', ex.outcomes.every((o, n) => n === 0 || ex.outcomes[n - 1].loss >= o.loss));
+  for (const o of ex.outcomes) {
+    approxRupees(`OWN-parts-${o.hazard}`, Object.values(o.components).reduce((a, b) => a + b, 0), o.loss);
+    approxRupees(`OWN-cover-${o.hazard}`, o.insured + o.uninsured, o.loss);
+  }
+  for (const f of ex.fixes) assert(`OWN-fix-${f.id}`, f.lossCut >= -1 && Math.max(f.lossCut, f.uninsuredCut) > 0);
+  assert('OWN-blank', assess(BLANK_INPUT).outcomes.length === 0 && assess(BLANK_INPUT).fixes.length === 0);
+  const bad = sanitizeInput({ building: -5, marginPct: 900, stock: 'x', flood: 'zzz', name: 7 });
+  assert('OWN-sanitize', bad.building === 0 && bad.marginPct === 100 && bad.stock === 0 && bad.flood === 'none' && bad.name === '');
+  assert('OWN-sanitize-null', sanitizeInput(null).building === 0);
+}
+
+// Saved progress
+{
+  let s = demoReducer(initialDemoState(), { type: 'scenario/override', scenarioId: 'sa1-rainfall', patch: { downtimeDays: 20 } });
+  s = demoReducer(s, { type: 'replay/step', direction: 1 });
+  const back = parseSavedState(JSON.stringify(s));
+  assert('SAVE-roundtrip', JSON.stringify(back) === JSON.stringify(s));
+  assert('SAVE-damaged', parseSavedState('{oops') === null && parseSavedState('{}') === null && parseSavedState(null) === null);
+  assert('SAVE-other-data', parseSavedState(JSON.stringify({ ...s, ledger: [] })) === null);
+}
 
 console.log(`\nPassed: ${passed}, failed: ${failed}`);
 if (failed > 0) {

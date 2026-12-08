@@ -360,6 +360,7 @@ export type DemoAction =
   | { type: 'replay/case'; caseId: ReplayCaseId }
   | { type: 'replay/step'; direction: 1 | -1 }
   | { type: 'replay/reset' }
+  | { type: 'demo/hydrate'; state: DemoState }
   | { type: 'demo/reset' };
 export interface DemoStore {
   state: DemoState;
