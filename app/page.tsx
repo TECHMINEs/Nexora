@@ -12,6 +12,7 @@ import { EmptyState } from '@/components/common/EmptyState';
 import { Button } from '@/components/ui/button';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { ResponsiveContainer, BarChart, Bar, XAxis, YAxis, Tooltip, Cell } from 'recharts';
+import { StormToy } from '@/components/home/StormToy';
 import { HomeHero } from '@/components/home/HomeHero';
 import { formatINR } from '@/lib/format';
 import { RotateCcw } from 'lucide-react';
@@ -33,6 +34,8 @@ export default function PortfolioPage(): JSX.Element {
     <div className="space-y-12">
       <HomeHero />
 
+      <StormToy />
+
       <section aria-labelledby="choose-facility" className="scroll-mt-16 space-y-4">
         <div><h2 id="choose-facility" className="scroll-mt-20 font-display text-2xl font-bold text-ink">Explore a sample factory</h2><p className="text-base text-body">Two fictional plants, worked through from risk to report.</p></div>
         <div className="grid gap-4 md:grid-cols-2">
@@ -48,8 +51,9 @@ export default function PortfolioPage(): JSX.Element {
         </div>
       </section>
 
-      <section className="grid gap-x-8 gap-y-6 border-y border-line py-8 md:grid-cols-3">
+      <section aria-label="More tools" className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
         {[
+          { href: '/assess', title: 'Assess your own factory', body: 'Enter your numbers and see your loss, your insurance gap and what to fix first.' },
           { href: '/plan', title: 'Make an emergency plan', body: 'Get a checklist for your factory to print and put on the wall.' },
           { href: '/drill', title: 'Play the disaster drill', body: 'Spend ₹20 lakh on protection, then face a disaster you did not see coming.' },
           { href: '/weather', title: 'Watch the live weather', body: 'See whether this week brings dangerous rain or wind to your city.' },
@@ -57,7 +61,7 @@ export default function PortfolioPage(): JSX.Element {
           { href: '/lifecycle', title: 'Run the response plan', body: 'See who takes charge and what changes as a warning becomes an incident.' },
           { href: '/methodology', title: 'Check the working', body: 'Read how each estimate is made, what it assumes and where it stops.' },
         ].map((item) => (
-          <Link key={item.href} href={item.href} className="group block">
+          <Link key={item.href} href={item.href} className="tm-card group block p-5">
             <h2 className="font-display text-lg font-bold text-white group-hover:text-brand-500">{item.title}</h2>
             <p className="mt-1 text-base leading-relaxed text-body">{item.body}</p>
           </Link>
