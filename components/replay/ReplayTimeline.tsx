@@ -23,11 +23,11 @@ export function ReplayTimeline({
         <div className="space-y-0.5">
           <div className="flex items-center gap-2">
             <span className="font-bold text-ink">Replay Timeline Controls</span>
-            <Badge variant="outline" className="font-mono text-[10px]">
+            <Badge variant="outline" className="font-mono text-xs">
               Step {stepIndex + 1} of {steps.length}
             </Badge>
           </div>
-          <p className="text-[11px] text-muted-foreground">
+          <p className="text-xs text-muted-foreground">
             Deterministic state-machine playback: step forward, backward, or reset to baseline T&minus;7d.
           </p>
         </div>
@@ -85,17 +85,17 @@ export function ReplayTimeline({
                   : 'border-line/70 bg-canvas opacity-70'
               )}
             >
-              <div className="font-mono font-bold text-[11px] text-ink">
+              <div className="font-mono font-bold text-xs text-ink">
                 {formatOffsetHours(st.offsetHours)}
               </div>
-              <div className="font-mono text-[9px] text-muted-foreground block truncate">
+              <div className="font-mono text-xs text-muted-foreground block truncate">
                 {st.window}
               </div>
               {logEntry ? (
                 <Badge
                   variant="outline"
                   className={cn(
-                    'text-[9px] px-1 py-0 font-mono font-semibold',
+                    'text-xs px-1 py-0 font-mono font-semibold',
                     logEntry.to === 'INCIDENT'
                       ? 'border-red-400 bg-red-950/40 text-red-400'
                       : logEntry.to === 'ALERT'
@@ -106,7 +106,7 @@ export function ReplayTimeline({
                   {logEntry.to}
                 </Badge>
               ) : (
-                <span className="text-[10px] text-muted-foreground italic">—</span>
+                <span className="text-xs text-muted-foreground italic">—</span>
               )}
             </div>
           );
@@ -120,11 +120,11 @@ export function ReplayTimeline({
             <span className="font-bold text-ink">
               {formatOffsetHours(steps[stepIndex].offsetHours)}: {steps[stepIndex].label}
             </span>
-            <span className="font-mono text-[10px] text-muted-foreground">
+            <span className="font-mono text-xs text-muted-foreground">
               Official: {steps[stepIndex].officialSource}
             </span>
           </div>
-          <p className="text-muted-foreground text-[11px]">{steps[stepIndex].note}</p>
+          <p className="text-muted-foreground text-xs">{steps[stepIndex].note}</p>
         </div>
       )}
     </div>

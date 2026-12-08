@@ -54,11 +54,11 @@ export function LedgerTable({
                   isSelected ? 'bg-brand-50/80 font-medium' : 'hover:bg-muted/40'
                 )}
               >
-                <TableCell className="font-mono text-[11px] font-semibold text-brand-900">
+                <TableCell className="font-mono text-xs font-semibold text-brand-900">
                   {e.id}
                 </TableCell>
                 <TableCell>
-                  <Badge variant="outline" className="text-[10px] uppercase font-mono">
+                  <Badge variant="outline" className="text-xs uppercase font-mono">
                     {e.kind}
                   </Badge>
                 </TableCell>
@@ -67,7 +67,7 @@ export function LedgerTable({
                 <TableCell>
                   <span
                     className={cn(
-                      'inline-flex items-center px-2 py-0.5 rounded text-[11px] font-semibold border capitalize',
+                      'inline-flex items-center px-2 py-0.5 rounded text-xs font-semibold border capitalize',
                       stateColors[e.state]
                     )}
                   >
@@ -75,7 +75,7 @@ export function LedgerTable({
                   </span>
                 </TableCell>
                 <TableCell className="text-muted-foreground">{e.owner}</TableCell>
-                <TableCell className="font-mono text-[11px] text-muted-foreground">
+                <TableCell className="font-mono text-xs text-muted-foreground">
                   {e.dueDate}
                 </TableCell>
                 <TableCell className="text-center font-mono font-medium">

@@ -178,11 +178,11 @@ function LedgerContent({ facilityId }: { facilityId: FacilityId }): JSX.Element 
                       >
                         <div className="flex items-center justify-between">
                           <span className="font-mono font-bold text-brand-900">{ev.id}</span>
-                          <span className="text-[10px] text-muted-foreground">{formatDateIST(ev.timestamp)}</span>
+                          <span className="text-xs text-muted-foreground">{formatDateIST(ev.timestamp)}</span>
                         </div>
                         <p className="text-ink font-medium">{ev.description}</p>
-                        <div className="flex items-center justify-between text-[11px] text-muted-foreground pt-1 border-t border-line/60">
-                          <span>Method: <Badge variant="outline" className="text-[10px] font-mono capitalize">{ev.method.replace('_', ' ')}</Badge></span>
+                        <div className="flex items-center justify-between text-xs text-muted-foreground pt-1 border-t border-line/60">
+                          <span>Method: <Badge variant="outline" className="text-xs font-mono capitalize">{ev.method.replace('_', ' ')}</Badge></span>
                           <span>Verifier: {ev.verifier ?? 'Self-declared'}</span>
                         </div>
                       </div>

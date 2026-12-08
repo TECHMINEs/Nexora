@@ -74,12 +74,12 @@ export function ChecklistTable({
                     {link ? (
                       <Link
                         href={link}
-                        className="text-brand-700 hover:text-brand-900 font-medium hover:underline text-[11px]"
+                        className="text-brand-700 hover:text-brand-900 font-medium hover:underline text-xs"
                       >
                         Inspect
                       </Link>
                     ) : (
-                      <span className="text-muted-foreground text-[10px]">—</span>
+                      <span className="text-muted-foreground text-xs">—</span>
                     )}
                   </TableCell>
                 </TableRow>

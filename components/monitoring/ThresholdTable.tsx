@@ -70,7 +70,7 @@ export function ThresholdTable({
                       {reading.value} {reading.unit}
                     </Badge>
                   ) : (
-                    <span className="text-muted-foreground text-[10px] font-normal italic">
+                    <span className="text-muted-foreground text-xs font-normal italic">
                       Armed (No reading)
                     </span>
                   )}

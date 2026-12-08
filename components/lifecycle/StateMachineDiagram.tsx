@@ -14,7 +14,7 @@ export function StateMachineDiagram({
     <div className="space-y-3 text-xs">
       <div className="flex items-center justify-between text-muted-foreground font-semibold pb-1">
         <span>Operational event states</span>
-        <span className="font-mono text-[10px]">7 Discrete Command Transitions</span>
+        <span className="font-mono text-xs">7 Discrete Command Transitions</span>
       </div>
 
       <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2">
@@ -35,7 +35,7 @@ export function StateMachineDiagram({
               )}
             >
               <div className="flex items-center justify-between">
-                <span className="font-mono text-[10px] text-muted-foreground">0{idx + 1}</span>
+                <span className="font-mono text-xs text-muted-foreground">0{idx + 1}</span>
                 {isVisited && <ShieldCheck className="w-3 h-3 text-green-600" />}
               </div>
 
@@ -43,7 +43,7 @@ export function StateMachineDiagram({
                 {st}
               </div>
 
-              <div className="pt-1 border-t border-line/50 text-[10px] text-muted-foreground truncate" title={OWNER_BY_STATE[st]}>
+              <div className="pt-1 border-t border-line/50 text-xs text-muted-foreground truncate" title={OWNER_BY_STATE[st]}>
                 {OWNER_BY_STATE[st]}
               </div>
             </div>

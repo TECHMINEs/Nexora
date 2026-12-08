@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import localFont from 'next/font/local';
 import './globals.css';
 import { DemoStoreProvider } from '@/lib/store';
+import { LangProvider } from '@/lib/i18n';
 import { AppShell } from '@/components/shell/AppShell';
 import BrandBar from '@/components/brand/BrandBar';
 
@@ -47,7 +48,7 @@ export default function RootLayout({
         <BrandBar project="Nexora — Resilience Intelligence" />
 
         <DemoStoreProvider>
-          <AppShell>{children}</AppShell>
+          <LangProvider><AppShell>{children}</AppShell></LangProvider>
         </DemoStoreProvider>
       </body>
     </html>

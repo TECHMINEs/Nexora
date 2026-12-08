@@ -1,5 +1,6 @@
 'use client';
 
+import { useTr } from '@/lib/i18n';
 import React from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
@@ -23,6 +24,7 @@ import {
 } from 'lucide-react';
 
 export function SideNav({ activeFacilityId }: SideNavProps): JSX.Element {
+  const tr = useTr();
   const pathname = usePathname();
 
   const facilityLinks = [
@@ -51,7 +53,7 @@ export function SideNav({ activeFacilityId }: SideNavProps): JSX.Element {
   return (
     <nav className="w-full flex flex-col gap-6 p-4" aria-label="Nexora sections">
       <div className="space-y-1">
-        <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground px-2">
+        <span className="text-xs font-bold uppercase tracking-wider text-muted-foreground px-2">
           Nexora
         </span>
         <div className="flex flex-col gap-0.5">
@@ -70,7 +72,7 @@ export function SideNav({ activeFacilityId }: SideNavProps): JSX.Element {
                 )}
               >
                 <Icon className={cn('w-4 h-4 shrink-0', active ? 'text-black' : 'text-muted-foreground')} />
-                <span>{item.label}</span>
+                <span>{tr(item.label)}</span>
               </Link>
             );
           })}
@@ -78,8 +80,8 @@ export function SideNav({ activeFacilityId }: SideNavProps): JSX.Element {
       </div>
 
       <div className="space-y-1">
-        <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground px-2">
-          Sample factory
+        <span className="text-xs font-bold uppercase tracking-wider text-muted-foreground px-2">
+          {tr('Sample factory')}
         </span>
         <div className="flex flex-col gap-0.5">
           {facilityLinks.map((item) => {
@@ -97,7 +99,7 @@ export function SideNav({ activeFacilityId }: SideNavProps): JSX.Element {
                 )}
               >
                 <Icon className={cn('w-4 h-4 shrink-0', active ? 'text-black' : 'text-muted-foreground')} />
-                <span>{item.label}</span>
+                <span>{tr(item.label)}</span>
               </Link>
             );
           })}

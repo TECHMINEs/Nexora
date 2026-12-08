@@ -43,7 +43,7 @@ export function AdvisoryList({
                     }`}
                   >
                     <div className="flex items-center justify-between">
-                      <div className="flex items-center gap-1.5 font-mono text-[11px]">
+                      <div className="flex items-center gap-1.5 font-mono text-xs">
                         {isFired ? (
                           <BellRing className="w-3.5 h-3.5 text-white animate-pulse" />
                         ) : (
@@ -53,7 +53,7 @@ export function AdvisoryList({
                       </div>
                       <Badge
                         variant="outline"
-                        className={`text-[10px] uppercase font-mono ${
+                        className={`text-xs uppercase font-mono ${
                           isFired
                             ? 'border-stroke bg-panel-2 text-white font-bold'
                             : 'border-line text-muted-foreground'
@@ -66,7 +66,7 @@ export function AdvisoryList({
                     <p className="text-ink font-medium leading-relaxed">{adv.text}</p>
 
                     {adv.ledgerEntryIds.length > 0 && (
-                      <div className="flex flex-wrap items-center gap-1.5 pt-1 border-t border-line/40 text-[10px]">
+                      <div className="flex flex-wrap items-center gap-1.5 pt-1 border-t border-line/40 text-xs">
                         <span className="text-muted-foreground">Action Triggers:</span>
                         {adv.ledgerEntryIds.map((lid) => (
                           <span

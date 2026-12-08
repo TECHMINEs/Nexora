@@ -28,7 +28,7 @@ export function IncidentSelector({
           </Select>
         </div>
 
-        <span className="text-[11px] text-muted-foreground">
+        <span className="text-xs text-muted-foreground">
           Selection matches the required response capabilities
         </span>
       </div>
@@ -45,13 +45,13 @@ export function IncidentSelector({
             <span className="font-bold text-ink">
               {selection.selectedResourceId ?? 'None Available'}
             </span>
-            <span className="text-[11px] text-muted-foreground ml-2">
+            <span className="text-xs text-muted-foreground ml-2">
               (Nearest base: {selection.nearestResourceId})
             </span>
           </div>
         </div>
 
-        <Badge variant="outline" className="text-[10px] bg-card self-start sm:self-auto font-normal">
+        <Badge variant="outline" className="text-xs bg-card self-start sm:self-auto font-normal">
           {selection.reason}
         </Badge>
       </div>

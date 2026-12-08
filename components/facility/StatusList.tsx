@@ -56,11 +56,11 @@ export function StatusList({ model }: StatusListProps): JSX.Element {
             <div className="flex items-center justify-between">
               <span className="text-muted-foreground">Insurance Protection</span>
               {hasGap ? (
-                <Badge variant="outline" className="border-band-high text-band-high bg-red-950/40 text-[11px]">
+                <Badge variant="outline" className="border-band-high text-band-high bg-red-950/40 text-xs">
                   Potential Gap
                 </Badge>
               ) : (
-                <Badge variant="outline" className="border-band-low text-band-low bg-green-950/40 text-[11px]">
+                <Badge variant="outline" className="border-band-low text-band-low bg-green-950/40 text-xs">
                   Adequate
                 </Badge>
               )}

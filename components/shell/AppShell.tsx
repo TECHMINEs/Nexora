@@ -5,6 +5,7 @@ import { usePathname } from 'next/navigation';
 import { DemoBanner } from './DemoBanner';
 import { SideNav } from './SideNav';
 import { FacilitySwitcher } from './FacilitySwitcher';
+import { LangToggle } from '@/lib/i18n';
 import { GuidedPath } from './GuidedPath';
 import { Sheet, SheetContent, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
 import { Button } from '@/components/ui/button';
@@ -60,7 +61,7 @@ export function AppShell({ children }: AppShellProps): JSX.Element {
           </div>
         </div>
         <div className="min-w-0 flex-1 flex justify-end">
-          {match && <FacilitySwitcher currentId={activeFacilityId} />}
+          {match ? <FacilitySwitcher currentId={activeFacilityId} /> : <LangToggle />}
         </div>
       </header>
 
@@ -84,16 +85,17 @@ export function AppShell({ children }: AppShellProps): JSX.Element {
               <span className="font-display font-bold text-xl tracking-[0.03em] text-white uppercase">
                 Nex<span className="text-[#FF2626]">ora</span>
               </span>
-              <span className="mt-1 text-[10px] font-mono font-bold tracking-[0.22em] text-[#FF2626] uppercase">
+              <span className="mt-1 text-xs font-mono font-bold tracking-[0.22em] text-[#FF2626] uppercase">
                 By TECHMINES
               </span>
             </div>
           </div>
+          <div className="border-b border-line p-4"><LangToggle /></div>
           <div className="flex-1 overflow-y-auto">
             <SideNav activeFacilityId={activeFacilityId} />
           </div>
 
-          <div className="p-2 border-t border-neutral-900 text-[10px] text-neutral-500 font-mono flex justify-between bg-black">
+          <div className="p-2 border-t border-neutral-900 text-xs text-neutral-500 font-mono flex justify-between bg-black">
             <span>Synthetic facilities</span>
             <span className="text-white">risk-v0.3.1</span>
           </div>

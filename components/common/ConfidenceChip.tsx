@@ -28,14 +28,14 @@ export function ConfidenceChip({
     <span
       title={`Data confidence: ${formatted} (${tier})`}
       className={cn(
-        'inline-flex items-center gap-1 rounded border px-1.5 py-0.5 font-mono text-[11px] font-medium leading-none select-none',
+        'inline-flex items-center gap-1 rounded border px-1.5 py-0.5 font-mono text-xs font-medium leading-none select-none',
         tierClasses,
         className
       )}
     >
       <span>Confidence {Math.round(confidence * 100)}%</span>
       {showLabel && (
-        <span className="text-[10px] uppercase tracking-wider opacity-80">
+        <span className="text-xs uppercase tracking-wider opacity-80">
           {tier}
         </span>
       )}

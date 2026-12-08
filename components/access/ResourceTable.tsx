@@ -28,12 +28,12 @@ export function ResourceTable({ stats }: ResourceTableProps): JSX.Element {
             <TableRow key={st.resource.id}>
               <TableCell className="font-semibold text-ink">
                 <div>{st.resource.label}</div>
-                <span className="font-mono text-[10px] text-muted-foreground">{st.resource.id}</span>
+                <span className="font-mono text-xs text-muted-foreground">{st.resource.id}</span>
               </TableCell>
               <TableCell>
                 <div className="flex flex-wrap gap-1">
                   {st.resource.capabilities.map((c) => (
-                    <Badge key={c} variant="outline" className="text-[10px] font-mono">
+                    <Badge key={c} variant="outline" className="text-xs font-mono">
                       {c}
                     </Badge>
                   ))}
@@ -55,14 +55,14 @@ export function ResourceTable({ stats }: ResourceTableProps): JSX.Element {
                 {st.totalP90 !== null ? (
                   `${st.totalP90.toFixed(2)} min`
                 ) : (
-                  <span className="text-white text-[10px] italic">Insufficient (n &lt; 6)</span>
+                  <span className="text-white text-xs italic">Insufficient (n &lt; 6)</span>
                 )}
               </TableCell>
               <TableCell className="font-mono text-ink">
                 {st.totalP95 !== null ? (
                   `${st.totalP95.toFixed(2)} min`
                 ) : (
-                  <span className="text-white text-[10px] italic">Insufficient (n &lt; 10)</span>
+                  <span className="text-white text-xs italic">Insufficient (n &lt; 10)</span>
                 )}
               </TableCell>
               <TableCell className="text-right">

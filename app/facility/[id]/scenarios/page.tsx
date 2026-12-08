@@ -135,7 +135,7 @@ export default function ScenarioStudioPage({
 
       {/* Loss Breakdown Columns */}
       <SectionCard
-        title="Three-State Loss Decomposition"
+        title="Loss, with and without protection"
 
         description="Gross vulnerability exposure vs residual (verified controls) vs fully implemented mitigation plan."
       >
@@ -145,7 +145,7 @@ export default function ScenarioStudioPage({
       {/* Sensitivity Tornado & Cascade Pathways */}
       <div className="grid grid-cols-1 2xl:grid-cols-2 gap-6">
         <SectionCard
-          title="Sensitivity Tornado Analysis"
+          title="What changes the loss most"
 
           description="Driver elasticity ranking: downtime vs inventory damage vs external supplier dependencies."
         >
@@ -153,7 +153,7 @@ export default function ScenarioStudioPage({
         </SectionCard>
 
         <SectionCard
-          title="Dependency Cascade & SPOFs"
+          title="How damage spreads"
 
           description="Topological propagation from initiating hazard through utility nodes to critical financial contribution."
         >

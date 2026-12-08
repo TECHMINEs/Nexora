@@ -16,7 +16,7 @@ export function ResponseDecomposition({ stats }: ResponseDecompositionProps): JS
     <div className="space-y-2">
       <div className="flex items-center justify-between text-xs font-semibold text-muted-foreground pb-1">
         <span>Mean response time by stage</span>
-        <span className="font-mono text-[10px]">Dispatch + Mobilisation + Transit</span>
+        <span className="font-mono text-xs">Dispatch + Mobilisation + Transit</span>
       </div>
 
       <div className="w-full overflow-x-auto" role="region" aria-label="Response time chart, scroll horizontally on small screens">

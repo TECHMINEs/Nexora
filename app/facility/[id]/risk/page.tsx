@@ -67,7 +67,7 @@ export default function RiskExplorerPage({
       {/* Formula Strip Card */}
       <div className="p-3.5 bg-card border border-line rounded-lg shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-3">
         <div className="space-y-0.5">
-          <span className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
+          <span className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
             Active Hazard Formulation ({selectedRisk.label})
           </span>
           <div className="flex flex-wrap items-center gap-1.5 text-xs font-mono">
@@ -89,7 +89,7 @@ export default function RiskExplorerPage({
 
         <div className="flex items-center gap-2 border-t md:border-t-0 md:border-l border-line/60 pt-2 md:pt-0 md:pl-4">
           <div className="space-y-0.5">
-            <span className="text-[10px] uppercase font-bold text-muted-foreground block">
+            <span className="text-xs uppercase font-bold text-muted-foreground block">
               Normalised (R &divide; 5)
             </span>
             <TrackedCell tracked={selectedRisk.Rnorm} kind="score100" facilityId={facilityId} />
@@ -109,7 +109,7 @@ export default function RiskExplorerPage({
 
       {/* Multi-hazard Comparison Table */}
       <SectionCard
-        title="Modelled Per-Hazard Decomposition"
+        title="Risk by hazard"
 
         description="Click a row to select and filter spatial footprint and driver contributions."
       >

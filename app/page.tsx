@@ -1,5 +1,6 @@
 'use client';
 
+import { useTr } from '@/lib/i18n';
 import React from 'react';
 import { useRouter } from 'next/navigation';
 import { usePortfolio, useDemoStore } from '@/lib/store';
@@ -19,6 +20,7 @@ import { RotateCcw } from 'lucide-react';
 import Link from 'next/link';
 
 export default function PortfolioPage(): JSX.Element {
+  const tr = useTr();
   const router = useRouter();
   const summary = usePortfolio();
   const { resetDemo } = useDemoStore();
@@ -37,7 +39,7 @@ export default function PortfolioPage(): JSX.Element {
       <StormToy />
 
       <section aria-labelledby="choose-facility" className="scroll-mt-16 space-y-4">
-        <div><h2 id="choose-facility" className="scroll-mt-20 font-display text-2xl font-bold text-ink">Explore a sample factory</h2><p className="text-base text-body">Two fictional plants, worked through from risk to report.</p></div>
+        <div><h2 id="choose-facility" className="scroll-mt-20 font-display text-2xl font-bold text-ink">{tr('Explore a sample factory')}</h2><p className="text-base text-body">{tr('Two fictional plants, worked through from risk to report.')}</p></div>
         <div className="grid gap-4 md:grid-cols-2">
           {summary.rows.map((row) => (
             <div key={row.facilityId} className="flex min-w-0 flex-col border border-line bg-card p-5">
@@ -45,7 +47,7 @@ export default function PortfolioPage(): JSX.Element {
               <p className="mt-2 text-sm text-muted-foreground">Biggest risk: <strong className="text-ink">{row.topRisk.label}</strong></p>
               <p className="mt-1 text-sm text-muted-foreground">Insurance shortfall, worst case: <strong className="text-ink">{formatINR(row.maxExposureGap.value)}</strong></p>
               <p className="mt-2 text-xs leading-relaxed text-muted-foreground">Compares the most it could lose with what its policy would pay. Not insurance advice.</p>
-              <Link href={`/facility/${row.facilityId}`} className="mt-5 inline-flex min-h-11 items-center justify-center border border-brand-500 bg-brand-500 px-4 py-2 font-display text-sm font-bold text-black hover:bg-white">Open this factory</Link>
+              <Link href={`/facility/${row.facilityId}`} className="mt-5 inline-flex min-h-11 items-center justify-center border border-brand-500 bg-brand-500 px-4 py-2 font-display text-sm font-bold text-black hover:bg-white">{tr('Open this factory')}</Link>
             </div>
           ))}
         </div>
@@ -62,8 +64,8 @@ export default function PortfolioPage(): JSX.Element {
           { href: '/methodology', title: 'Check the working', body: 'Read how each estimate is made, what it assumes and where it stops.' },
         ].map((item) => (
           <Link key={item.href} href={item.href} className="tm-card group block p-5">
-            <h2 className="font-display text-lg font-bold text-white group-hover:text-brand-500">{item.title}</h2>
-            <p className="mt-1 text-base leading-relaxed text-body">{item.body}</p>
+            <h2 className="font-display text-lg font-bold text-white group-hover:text-brand-500">{tr(item.title)}</h2>
+            <p className="mt-1 text-base leading-relaxed text-body">{tr(item.body)}</p>
           </Link>
         ))}
       </section>
@@ -88,7 +90,7 @@ export default function PortfolioPage(): JSX.Element {
           className="text-xs h-8 text-muted-foreground hover:text-ink flex items-center gap-1.5 self-start sm:self-auto"
         >
           <RotateCcw className="w-3.5 h-3.5" />
-          <span>Reset demo</span>
+          <span>Reset changes</span>
         </Button>
       </div>
 
@@ -166,7 +168,7 @@ export default function PortfolioPage(): JSX.Element {
                 >
                   <TableCell className="font-semibold text-xs text-brand-900">
                     <div>{row.name}</div>
-                    <div className="font-mono text-[10px] text-muted-foreground">{row.facilityId}</div>
+                    <div className="font-mono text-xs text-muted-foreground">{row.facilityId}</div>
                   </TableCell>
                   <TableCell>
                     <div className="flex items-center gap-1.5">
@@ -188,7 +190,7 @@ export default function PortfolioPage(): JSX.Element {
                         <TrackedCell tracked={row.accessibility} kind="score100" facilityId={row.facilityId} />
                       </div>
                       {row.accessPartial && (
-                        <span className="text-[10px] text-white font-medium">
+                        <span className="text-xs text-white font-medium">
                           Partial: reliability needs n ≥ 6
                         </span>
                       )}
@@ -202,7 +204,7 @@ export default function PortfolioPage(): JSX.Element {
                   </TableCell>
                   <TableCell>
                     <div className="text-xs">
-                      <span className="font-mono text-[10px] text-muted-foreground block">
+                      <span className="font-mono text-xs text-muted-foreground block">
                         {row.largestResidual.scenarioId}
                       </span>
                       <TrackedCell tracked={row.largestResidual.loss} kind="inr" facilityId={row.facilityId} />

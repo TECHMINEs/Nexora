@@ -56,7 +56,7 @@ export default function MonitoringPage({
       {/* Replay State Chip Header */}
       <div className="p-3 bg-card border border-line rounded-lg shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
         <div className="flex items-center gap-2">
-          <span className="font-semibold text-muted-foreground uppercase text-[10px] tracking-wider">
+          <span className="font-semibold text-muted-foreground uppercase text-xs tracking-wider">
             Replay Engine State:
           </span>
           <Badge className="bg-brand-500 text-black font-mono text-xs">
@@ -66,7 +66,7 @@ export default function MonitoringPage({
             &bull; Active Case: <span className="font-bold text-ink">{replayCase.title}</span>
           </span>
         </div>
-        <div className="text-[11px] font-mono text-muted-foreground">
+        <div className="text-xs font-mono text-muted-foreground">
           {replayStatus.active ? 'Armed & Synchronised' : 'Idle (Run Replay to advance)'}
         </div>
       </div>

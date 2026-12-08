@@ -27,7 +27,7 @@ export function FacilityHeader({ facility }: FacilityHeaderProps): JSX.Element {
           title="Undo your scenario and action changes"
         >
           <RotateCcw className="w-3.5 h-3.5" />
-          <span>Reset demo</span>
+          <span>Reset changes</span>
         </Button>
       </div>
     </div>

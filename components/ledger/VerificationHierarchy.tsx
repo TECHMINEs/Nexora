@@ -21,7 +21,7 @@ export function VerificationHierarchy({ highlight }: VerificationHierarchyProps)
     <div className="space-y-2 text-xs">
       <div className="flex items-center justify-between text-muted-foreground font-semibold">
         <span>Evidence verification methods</span>
-        <span className="font-mono text-[10px]">Confidence Scale</span>
+        <span className="font-mono text-xs">Confidence Scale</span>
       </div>
 
       <div className="border border-line rounded-md overflow-hidden bg-card">
@@ -45,7 +45,7 @@ export function VerificationHierarchy({ highlight }: VerificationHierarchyProps)
                     isHighlighted ? 'bg-brand-50 font-semibold' : ''
                   )}
                 >
-                  <TableCell className="font-mono text-[11px] text-muted-foreground">
+                  <TableCell className="font-mono text-xs text-muted-foreground">
                     Level {idx + 1}
                   </TableCell>
                   <TableCell className="font-medium text-ink">{methodLabel(m)}</TableCell>

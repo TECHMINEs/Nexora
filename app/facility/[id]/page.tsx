@@ -53,7 +53,7 @@ export default function FacilityOverviewPage({
           kind="pct"
           size="md"
           facilityId={facilityId}
-          caption="17 Appendix A domains"
+          caption="17 areas checked"
         />
         <Metric
           label="Controls Preparedness"
@@ -72,7 +72,7 @@ export default function FacilityOverviewPage({
           caption={`${(facility.contributionMargin * 100).toFixed(0)}% contribution margin`}
         />
         <Metric
-          label="Top Risk Norm"
+          label="Top risk score"
           tracked={topRisk.Rnorm}
           kind="score100"
           band={topRisk.band}
@@ -100,7 +100,7 @@ export default function FacilityOverviewPage({
           </SectionCard>
 
           <SectionCard
-            title="Appendix A Onboarding Checklist"
+            title="Data checklist"
 
             description="Operational data readiness across physical, operational and financial domains."
           >

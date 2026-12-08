@@ -1,3 +1,6 @@
+'use client';
+
+import { useTr } from '@/lib/i18n';
 import React from 'react';
 import { formatINR } from '@/lib/format';
 
@@ -5,11 +8,12 @@ import { formatINR } from '@/lib/format';
 export function LossBar({ label, insured, uninsured, max }: {
   label: string; insured: number; uninsured: number; max: number;
 }): JSX.Element {
+  const tr = useTr();
   const w = (v: number) => `${max > 0 ? (v / max) * 100 : 0}%`;
   return (
     <div>
       <div className="flex flex-wrap items-baseline justify-between gap-x-4">
-        <span className="text-sm text-body">{label}</span>
+        <span className="text-sm text-body">{tr(label)}</span>
         <span className="font-display text-lg font-bold tabular-nums text-white">{formatINR(insured + uninsured)}</span>
       </div>
       <div className="mt-1.5 flex h-5 bg-panel-2" aria-hidden>
@@ -17,7 +21,7 @@ export function LossBar({ label, insured, uninsured, max }: {
         <div className="print-fill bg-white transition-[width] duration-500 motion-reduce:transition-none" style={{ width: w(insured) }} />
       </div>
       <p className="mt-1 text-xs text-dim">
-        {formatINR(uninsured)} uninsured, {formatINR(insured)} insured
+        {tr('{a} uninsured, {b} insured', { a: formatINR(uninsured), b: formatINR(insured) })}
       </p>
     </div>
   );

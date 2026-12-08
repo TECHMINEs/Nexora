@@ -78,14 +78,14 @@ export function RiskTable({
                           key={id}
                           href={`/facility/${facilityId}/ledger?entry=${id}`}
                           onClick={(e) => e.stopPropagation()}
-                          className="font-mono text-[10px] text-brand-700 bg-brand-50 hover:bg-brand-100 border border-brand-300 rounded px-1.5 py-0.5"
+                          className="font-mono text-xs text-brand-700 bg-brand-50 hover:bg-brand-100 border border-brand-300 rounded px-1.5 py-0.5"
                         >
                           {id}
                         </Link>
                       ))}
                     </div>
                   ) : (
-                    <span className="text-muted-foreground text-[10px]">None</span>
+                    <span className="text-muted-foreground text-xs">None</span>
                   )}
                 </TableCell>
               </TableRow>

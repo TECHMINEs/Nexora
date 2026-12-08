@@ -27,7 +27,7 @@ export function SensitivityTornado({ result }: SensitivityTornadoProps): JSX.Ele
     <div className="space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-semibold text-muted-foreground pb-1">
         <span>Loss swing by input driver</span>
-        <span className="font-mono text-[11px] text-ink">
+        <span className="font-mono text-xs text-ink">
           Loss Envelope: {formatINR(result.envelope.min)} &minus; {formatINR(result.envelope.max)}
         </span>
       </div>
@@ -71,13 +71,13 @@ export function SensitivityTornado({ result }: SensitivityTornadoProps): JSX.Ele
       </div>
       </div>
 
-      <div className="space-y-1 text-[11px] text-muted-foreground bg-canvas p-2 rounded border border-line">
+      <div className="space-y-1 text-xs text-muted-foreground bg-canvas p-2 rounded border border-line">
         <div className="font-semibold text-ink">Driver Dominance Hierarchy:</div>
-        <div className="font-mono text-[10px]">
+        <div className="font-mono text-xs">
           {result.ranking.map((r, i) => `${i + 1}. ${driverLabels[r]}`).join(' > ')}
         </div>
         {chartData.some((d) => d.outside) && (
-          <p className="text-white text-[10px] pt-1">
+          <p className="text-white text-xs pt-1">
             Red drivers contain baseline scenario values outside the standard sensitivity test bounds.
           </p>
         )}

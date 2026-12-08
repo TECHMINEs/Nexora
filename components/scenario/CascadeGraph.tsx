@@ -62,11 +62,11 @@ export function CascadeGraph({ cascade }: CascadeGraphProps): JSX.Element {
                 <span className="font-semibold text-ink">Pathway #{idx + 1}</span>
                 <div className="flex items-center gap-1.5 font-mono">
                   {c.compound && (
-                    <Badge variant="outline" className="border-stroke text-white bg-panel-2 text-[10px]">
+                    <Badge variant="outline" className="border-stroke text-white bg-panel-2 text-xs">
                       Compound utility path
                     </Badge>
                   )}
-                  <span className="font-bold text-brand-900 bg-canvas px-1.5 py-0.5 rounded border text-[11px]">
+                  <span className="font-bold text-brand-900 bg-canvas px-1.5 py-0.5 rounded border text-xs">
                     Path weight: {c.score.toFixed(3)}
                   </span>
                 </div>

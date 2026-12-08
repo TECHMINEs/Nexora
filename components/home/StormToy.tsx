@@ -1,5 +1,6 @@
 'use client';
 
+import { useTr } from '@/lib/i18n';
 import React, { useEffect, useRef, useState } from 'react';
 import { assess, EXAMPLE_INPUT, type ExposureLevel } from '@/lib/engines/assessment';
 import { formatINR } from '@/lib/format';
@@ -12,6 +13,7 @@ const GROUND = 296;
 
 /** Drag a storm cloud over a factory: rain floods it and the loss comes from the real model. */
 export function StormToy(): JSX.Element {
+  const tr = useTr();
   const ref = useRef<HTMLCanvasElement>(null);
   const [level, setLevel] = useState(0);
 
@@ -117,7 +119,7 @@ export function StormToy(): JSX.Element {
       g.fillStyle = grad; g.beginPath();
       [[-42, 8, 24], [-18, -10, 30], [16, -14, 33], [44, 6, 25], [4, 12, 24]].forEach(([x, y, r]) => { g.moveTo(x + r, y); g.arc(x, y, r, 0, Math.PI * 2); });
       g.fill(); g.restore();
-      if (document.activeElement === canvas || held) { g.strokeStyle = '#FF2626'; g.lineWidth = 2; g.strokeRect(cloud.x - 76, cloud.y - 54, 152, 96); }
+      if (canvas.matches(':focus-visible') && !held) { g.strokeStyle = '#FF2626'; g.lineWidth = 2; g.strokeRect(cloud.x - 76, cloud.y - 54, 152, 96); }
       frame = requestAnimationFrame(draw);
     };
 
@@ -167,17 +169,17 @@ export function StormToy(): JSX.Element {
     <section className="overflow-hidden border border-line bg-card" aria-labelledby="storm-title">
       <div className="flex flex-wrap items-end justify-between gap-4 p-5 pb-0 sm:p-6 sm:pb-0">
         <div>
-          <h2 id="storm-title" className="font-display text-2xl font-bold text-white">Bring the storm</h2>
-          <p className="mt-1 text-base text-body" aria-live="polite">{TEXT[level]}</p>
+          <h2 id="storm-title" className="font-display text-2xl font-bold text-white">{tr('Bring the storm')}</h2>
+          <p className="mt-1 text-base text-body" aria-live="polite">{tr(TEXT[level])}</p>
         </div>
         <p className="text-right">
           <span className="block font-display text-4xl font-bold tabular-nums text-brand-500">{formatINR(LOSS[level])}</span>
-          <span className="text-sm text-dim">flood loss, example factory</span>
+          <span className="text-sm text-dim">{tr('flood loss, example factory')}</span>
         </p>
       </div>
       <canvas ref={ref} tabIndex={0} role="application" aria-label="Storm cloud toy. Arrow keys move the cloud, space makes lightning."
         className="block w-full select-none outline-none" style={{ height: H, touchAction: 'pan-y' }} />
-      <p className="border-t border-line px-5 py-3 text-sm text-dim sm:px-6">Shake the cloud for lightning. Move it away and the water drains.</p>
+      <p className="border-t border-line px-5 py-3 text-sm text-dim sm:px-6">{tr('Shake the cloud for lightning. Move it away and the water drains.')}</p>
     </section>
   );
 }

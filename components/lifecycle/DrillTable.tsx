@@ -26,7 +26,7 @@ export function DrillTable({ drills, facilityId }: DrillTableProps): JSX.Element
             <TableRow key={d.drill.id}>
               <TableCell className="font-semibold text-ink">
                 <div>{d.drill.type}</div>
-                <span className="font-mono text-[10px] text-muted-foreground">{d.drill.id}</span>
+                <span className="font-mono text-xs text-muted-foreground">{d.drill.id}</span>
               </TableCell>
               <TableCell className="font-mono text-muted-foreground">
                 {d.drill.intervalDays} days
@@ -39,11 +39,11 @@ export function DrillTable({ drills, facilityId }: DrillTableProps): JSX.Element
               </TableCell>
               <TableCell>
                 {d.overdue ? (
-                  <Badge variant="outline" className="border-red-400 bg-red-950/40 text-red-400 font-bold text-[10px]">
+                  <Badge variant="outline" className="border-red-400 bg-red-950/40 text-red-400 font-bold text-xs">
                     Overdue
                   </Badge>
                 ) : (
-                  <Badge variant="outline" className="border-green-500/40 bg-green-950/40 text-green-400 text-[10px]">
+                  <Badge variant="outline" className="border-green-500/40 bg-green-950/40 text-green-400 text-xs">
                     Current
                   </Badge>
                 )}
@@ -52,10 +52,10 @@ export function DrillTable({ drills, facilityId }: DrillTableProps): JSX.Element
                 {d.effectiveness ? (
                   <TrackedCell tracked={d.effectiveness} kind="pct" facilityId={facilityId} />
                 ) : (
-                  <span className="text-muted-foreground text-[10px] italic">Insufficient data</span>
+                  <span className="text-muted-foreground text-xs italic">Insufficient data</span>
                 )}
               </TableCell>
-              <TableCell className="text-muted-foreground text-[11px] max-w-xs truncate" title={d.drill.gaps.join(', ')}>
+              <TableCell className="text-muted-foreground text-xs max-w-xs truncate" title={d.drill.gaps.join(', ')}>
                 {d.drill.gaps.join('; ')}
               </TableCell>
             </TableRow>

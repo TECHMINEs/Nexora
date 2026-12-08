@@ -15,9 +15,9 @@ export function LedgerHistory({ entry }: LedgerHistoryProps): JSX.Element {
               <span className="font-mono font-semibold text-brand-900">
                 {ev.from ? `${ev.from} -> ${ev.to}` : `Initial: ${ev.to}`}
               </span>
-              <span className="text-[10px] text-muted-foreground">{formatDateIST(ev.at)}</span>
+              <span className="text-xs text-muted-foreground">{formatDateIST(ev.at)}</span>
             </div>
-            <div className="text-[11px] text-muted-foreground">
+            <div className="text-xs text-muted-foreground">
               <span className="font-medium text-ink">{ev.actor}: </span>
               {ev.note}
             </div>

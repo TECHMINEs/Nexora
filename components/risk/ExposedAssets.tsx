@@ -15,7 +15,7 @@ export function ExposedAssets({
     <div className="space-y-2">
       <div className="flex items-center justify-between text-xs font-semibold text-muted-foreground pb-1">
         <span>Exposed Physical Assets ({exposedList.length} of {assets.length})</span>
-        <span className="font-mono text-[11px] text-ink">
+        <span className="font-mono text-xs text-ink">
           Exposed Value: {formatINR(exposure.exposedValue)} / {formatINR(exposure.totalValue)}
         </span>
       </div>
@@ -36,11 +36,11 @@ export function ExposedAssets({
               <TableRow key={asset.id} className="text-xs">
                 <TableCell className="font-medium text-ink">
                   <div>{asset.name}</div>
-                  <span className="font-mono text-[10px] text-muted-foreground">{asset.id}</span>
+                  <span className="font-mono text-xs text-muted-foreground">{asset.id}</span>
                 </TableCell>
                 <TableCell className="capitalize text-muted-foreground">{asset.category}</TableCell>
                 <TableCell className="text-muted-foreground">{asset.zone}</TableCell>
-                <TableCell className="font-mono text-[11px] text-muted-foreground">
+                <TableCell className="font-mono text-xs text-muted-foreground">
                   {asset.elevationM.toFixed(1)} m
                 </TableCell>
                 <TableCell className="text-right font-mono font-medium text-ink tabular-nums">

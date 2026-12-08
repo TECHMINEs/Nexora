@@ -48,14 +48,14 @@ export default function MitigationPlanPage({
       {/* Formula Strip Card */}
       <div className="p-3 bg-card border border-line rounded-lg shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-2 text-xs">
         <div className="flex items-center gap-2">
-          <span className="font-bold text-muted-foreground uppercase text-[10px] tracking-wider">
+          <span className="font-bold text-muted-foreground uppercase text-xs tracking-wider">
             Optimiser Formula:
           </span>
           <span className="font-mono text-ink font-semibold">
             Priority = (Impact &times; Likelihood &times; Urgency &times; Feasibility) &divide; 625
           </span>
         </div>
-        <span className="text-[11px] text-muted-foreground">
+        <span className="text-xs text-muted-foreground">
           Critical Threshold &ge; 40.0 &bull; Scale [0 - 100]
         </span>
       </div>

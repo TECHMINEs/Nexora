@@ -212,7 +212,7 @@ export function LedgerTransitionDialog({
                 />
               </div>
               {targetState === 'verified' && (
-                <div className="text-[11px] text-muted-foreground italic">
+                <div className="text-xs text-muted-foreground italic">
                   Required methods: {entry.verificationRequired.map((m) => methodLabel(m)).join(', ')}
                 </div>
               )}

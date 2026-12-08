@@ -46,7 +46,7 @@ export default function EvidenceReportPage({
         <div className="space-y-1">
           <div className="flex flex-wrap items-center gap-2">
             <h1 className="text-2xl font-bold font-display text-ink">
-              Facility Resilience Dossier & Audit Report
+              Factory resilience report
             </h1>
 
             <Badge variant="outline" className="font-mono text-xs">
@@ -56,7 +56,7 @@ export default function EvidenceReportPage({
           <p className="text-xs text-muted-foreground">
             {facility.name} &bull; {facility.district}, {facility.state} &bull; Built {facility.yearBuilt}
           </p>
-          <div className="flex items-center gap-3 pt-1 text-[11px] font-mono text-muted-foreground">
+          <div className="flex items-center gap-3 pt-1 text-xs font-mono text-muted-foreground">
             <span>Model Engine: {MODEL_VERSION}</span>
             <span>&bull;</span>
             <span>Frozen Clock: {formatDateIST(DEMO_NOW)}</span>
@@ -76,26 +76,26 @@ export default function EvidenceReportPage({
       <ReportSection id="executive-summary" title="1. Executive Resilience Summary">
         <div className="grid grid-cols-2 md:grid-cols-4 gap-3 p-4 bg-canvas rounded-lg border border-line text-xs">
           <div>
-            <span className="text-muted-foreground text-[11px] block">Preparedness Score</span>
+            <span className="text-muted-foreground text-xs block">Preparedness Score</span>
             <TrackedCell tracked={preparedness} kind="score100" facilityId={facilityId} />
           </div>
           <div>
-            <span className="text-muted-foreground text-[11px] block">Max-Exposure Gap</span>
+            <span className="text-muted-foreground text-xs block">Max-Exposure Gap</span>
             <TrackedCell tracked={insurance.maxExposure.totals.gap} kind="inr" facilityId={facilityId} />
           </div>
           <div>
-            <span className="text-muted-foreground text-[11px] block">Accessibility Score</span>
+            <span className="text-muted-foreground text-xs block">Accessibility Score</span>
             <TrackedCell tracked={accessibility.score} kind="score100" facilityId={facilityId} />
           </div>
           <div>
-            <span className="text-muted-foreground text-[11px] block">Selected Scenario Loss</span>
+            <span className="text-muted-foreground text-xs block">Selected Scenario Loss</span>
             <TrackedCell tracked={currentScenario.residual.total} kind="inr" facilityId={facilityId} />
           </div>
         </div>
       </ReportSection>
 
       {/* Section 2: Hazard Decomposition */}
-      <ReportSection id="hazard-risk" title="2. Modelled Per-Hazard Decomposition">
+      <ReportSection id="hazard-risk" title="2. Risk by hazard">
         <RiskTable
           risks={risks}
           selectedHazard={risks[0]?.hazard ?? 'flood'}
@@ -112,15 +112,15 @@ export default function EvidenceReportPage({
           </div>
           <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 p-3 bg-canvas rounded-lg border border-line">
             <div>
-              <span className="text-muted-foreground block text-[11px]">Gross Exposure:</span>
+              <span className="text-muted-foreground block text-xs">Gross Exposure:</span>
               <TrackedCell tracked={currentScenario.gross.total} kind="inr" facilityId={facilityId} />
             </div>
             <div>
-              <span className="text-muted-foreground block text-[11px]">Residual Loss (Verified):</span>
+              <span className="text-muted-foreground block text-xs">Residual Loss (Verified):</span>
               <TrackedCell tracked={currentScenario.residual.total} kind="inr" facilityId={facilityId} />
             </div>
             <div>
-              <span className="text-muted-foreground block text-[11px]">If Committed Verified:</span>
+              <span className="text-muted-foreground block text-xs">If Committed Verified:</span>
               <TrackedCell tracked={currentScenario.committed.total} kind="inr" facilityId={facilityId} />
             </div>
           </div>
@@ -153,11 +153,11 @@ export default function EvidenceReportPage({
                     <td className="p-2.5 font-mono font-bold text-brand-900">{c.id}</td>
                     <td className="p-2.5 font-medium text-ink">{c.title}</td>
                     <td className="p-2.5 capitalize">{c.state.replace('_', ' ')}</td>
-                    <td className="p-2.5 font-mono text-[11px]">
+                    <td className="p-2.5 font-mono text-xs">
                       {c.evidence[0]?.method.replace('_', ' ') ?? 'None'}
                     </td>
                     <td className="p-2.5 text-muted-foreground">{c.evidence[0]?.verifier ?? 'Self'}</td>
-                    <td className="p-2.5 text-muted-foreground text-[11px]">{c.evidence[0]?.description ?? '—'}</td>
+                    <td className="p-2.5 text-muted-foreground text-xs">{c.evidence[0]?.description ?? '—'}</td>
                   </tr>
                 ))}
               </tbody>
@@ -188,24 +188,24 @@ export default function EvidenceReportPage({
 
           <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
             <div>
-              <span className="text-muted-foreground text-[11px] block">Model Predicted</span>
+              <span className="text-muted-foreground text-xs block">Model Predicted</span>
               <TrackedCell tracked={outcome.predicted} kind="inr" facilityId={facilityId} />
             </div>
             <div>
-              <span className="text-muted-foreground text-[11px] block">Observed Loss</span>
+              <span className="text-muted-foreground text-xs block">Observed Loss</span>
               <TrackedCell tracked={outcome.observed} kind="inr" facilityId={facilityId} />
             </div>
             <div>
-              <span className="text-muted-foreground text-[11px] block">Model Variance</span>
+              <span className="text-muted-foreground text-xs block">Model Variance</span>
               <span className="font-mono font-bold text-band-high">
                 {(outcome.error * 100).toFixed(1)}%
               </span>
             </div>
             <div>
-              <span className="text-muted-foreground text-[11px] block">Post-Disaster Recalibrated</span>
+              <span className="text-muted-foreground text-xs block">Post-Disaster Recalibrated</span>
               <div className="flex items-center gap-1">
                 <TrackedCell tracked={outcome.recalibrated} kind="inr" facilityId={facilityId} />
-                <span className="font-mono text-[10px] text-green-400">
+                <span className="font-mono text-xs text-green-400">
                   ({(outcome.recalibratedError * 100).toFixed(1)}%)
                 </span>
               </div>

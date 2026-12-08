@@ -76,6 +76,7 @@ npm run dev          # http://localhost:3000
 
 ## Key Features
 
+- **Hindi:** the menu, home page, assessment and emergency plan switch between English and Hindi.
 - **Emergency plan:** a tickable, printable checklist for each disaster, tailored to the factory's answers.
 - **Budget planner:** price each fix, set a budget, and get the combination that leaves the least uninsured loss. Results can be shared as a link.
 - **Disaster drill:** spend a budget on protection, then face a random animated disaster and get scored against the best possible plan.

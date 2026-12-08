@@ -9,7 +9,7 @@ export function DriverList({ risk }: DriverListProps): JSX.Element {
     <div className="space-y-2">
       <div className="text-xs font-semibold text-muted-foreground flex items-center justify-between">
         <span>Vulnerability Drivers ({risk.label})</span>
-        <span className="font-mono text-[10px]">Weight share</span>
+        <span className="font-mono text-xs">Weight share</span>
       </div>
 
       <div className="border border-line rounded-md overflow-x-auto bg-card" role="region" aria-label="Risk drivers, scroll horizontally on small screens">
@@ -28,7 +28,7 @@ export function DriverList({ risk }: DriverListProps): JSX.Element {
               <TableRow key={d.driver.id} className="text-xs">
                 <TableCell className="font-medium text-ink">{d.driver.variable}</TableCell>
                 <TableCell className="text-muted-foreground">{d.driver.failureCondition}</TableCell>
-                <TableCell className="font-mono text-[11px] text-muted-foreground">
+                <TableCell className="font-mono text-xs text-muted-foreground">
                   {d.driver.weightLabel}
                 </TableCell>
                 <TableCell className="text-right font-mono tabular-nums">

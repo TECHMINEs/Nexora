@@ -30,7 +30,7 @@ export function AccessibilityScoreCard({
             </span>
             <BandBadge band={result.band} />
             {result.partial && (
-              <Badge variant="outline" className="border-stroke text-white bg-panel-2 text-[10px]">
+              <Badge variant="outline" className="border-stroke text-white bg-panel-2 text-xs">
                 Partial: reliability excluded
               </Badge>
             )}
@@ -63,7 +63,7 @@ export function AccessibilityScoreCard({
                 <TableCell className="text-right font-mono font-bold text-brand-900">
                   {sub.value !== null ? sub.value.toFixed(3) : 'Insufficient data'}
                 </TableCell>
-                <TableCell className="text-muted-foreground text-[11px]">{sub.note}</TableCell>
+                <TableCell className="text-muted-foreground text-xs">{sub.note}</TableCell>
               </TableRow>
             ))}
           </TableBody>

@@ -36,24 +36,24 @@ export function OutcomePanel({
           <div className="space-y-4">
             <div className="grid grid-cols-2 md:grid-cols-4 gap-3 p-3 bg-canvas rounded-lg border border-line">
               <div>
-                <span className="text-muted-foreground text-[11px] block">Modelled Predicted</span>
+                <span className="text-muted-foreground text-xs block">Modelled Predicted</span>
                 <TrackedCell tracked={outcome.predicted} kind="inr" facilityId={replayCase.facilityId} />
               </div>
               <div>
-                <span className="text-muted-foreground text-[11px] block">Observed Field Loss</span>
+                <span className="text-muted-foreground text-xs block">Observed Field Loss</span>
                 <TrackedCell tracked={outcome.observed} kind="inr" facilityId={replayCase.facilityId} />
               </div>
               <div>
-                <span className="text-muted-foreground text-[11px] block">Initial Error</span>
+                <span className="text-muted-foreground text-xs block">Initial Error</span>
                 <span className="font-mono font-bold text-band-high">
                   {(outcome.error * 100).toFixed(1)}%
                 </span>
               </div>
               <div>
-                <span className="text-muted-foreground text-[11px] block">Post-Event Recalibrated</span>
+                <span className="text-muted-foreground text-xs block">Post-Event Recalibrated</span>
                 <div className="flex items-center gap-1">
                   <TrackedCell tracked={outcome.recalibrated} kind="inr" facilityId={replayCase.facilityId} />
-                  <span className="font-mono text-[10px] text-green-400">
+                  <span className="font-mono text-xs text-green-400">
                     ({(outcome.recalibratedError * 100).toFixed(1)}%)
                   </span>
                 </div>
@@ -63,7 +63,7 @@ export function OutcomePanel({
             {/* Unmodelled Consequence Observations */}
             <div className="space-y-1.5">
               <span className="font-semibold text-ink block">Unmodelled Secondary Losses Discovered:</span>
-              <ul className="list-disc pl-4 space-y-1 text-muted-foreground text-[11px]">
+              <ul className="list-disc pl-4 space-y-1 text-muted-foreground text-xs">
                 {outcome.unmodelled.map((un, idx) => (
                   <li key={idx}>{un}</li>
                 ))}

@@ -19,9 +19,9 @@ export function ScenarioControls({
     <div className="p-4 bg-card border border-line rounded-lg space-y-4 text-xs">
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2">
-          <span className="font-semibold text-ink">Stress Testing Sliders</span>
+          <span className="font-semibold text-ink">Change the inputs</span>
           {override && (
-            <Badge variant="outline" className="border-accent-500 text-accent-700 bg-panel-2 font-mono text-[10px]">
+            <Badge variant="outline" className="border-accent-500 text-accent-700 bg-panel-2 font-mono text-xs">
               Override Active
             </Badge>
           )}
@@ -53,7 +53,7 @@ export function ScenarioControls({
             onValueChange={(val) => onChange({ downtimeDays: val[0] })}
             className="w-full"
           />
-          <span className="text-[10px] text-muted-foreground block text-right">0 - 90 days</span>
+          <span className="text-xs text-muted-foreground block text-right">0 - 90 days</span>
         </div>
 
         {/* Inventory Loss Slider */}
@@ -70,7 +70,7 @@ export function ScenarioControls({
             onValueChange={(val) => onChange({ inventoryLossFraction: val[0] / 100 })}
             className="w-full"
           />
-          <span className="text-[10px] text-muted-foreground block text-right">0% - 100%</span>
+          <span className="text-xs text-muted-foreground block text-right">0% - 100%</span>
         </div>
 
         {/* Supplier Interruption Slider */}
@@ -87,7 +87,7 @@ export function ScenarioControls({
             onValueChange={(val) => onChange({ supplierInterruptionDays: val[0] })}
             className="w-full"
           />
-          <span className="text-[10px] text-muted-foreground block text-right">0 - 60 days</span>
+          <span className="text-xs text-muted-foreground block text-right">0 - 60 days</span>
         </div>
       </div>
     </div>

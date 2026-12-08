@@ -38,11 +38,11 @@ export function GapTable({ gap, facilityId }: GapTableProps): JSX.Element {
               </TableCell>
               <TableCell>
                 {row.covered ? (
-                  <Badge variant="outline" className="border-green-500/40 text-green-400 bg-green-950/40 text-[10px]">
+                  <Badge variant="outline" className="border-green-500/40 text-green-400 bg-green-950/40 text-xs">
                     Covered
                   </Badge>
                 ) : (
-                  <Badge variant="outline" className="border-red-500/40 text-red-400 bg-red-950/40 text-[10px]">
+                  <Badge variant="outline" className="border-red-500/40 text-red-400 bg-red-950/40 text-xs">
                     Not Covered
                   </Badge>
                 )}
@@ -63,7 +63,7 @@ export function GapTable({ gap, facilityId }: GapTableProps): JSX.Element {
             <TableCell className="font-bold text-band-high">
               <TrackedCell tracked={gap.totals.gap} kind="inr" facilityId={facilityId} />
             </TableCell>
-            <TableCell colSpan={2} className="text-muted-foreground font-normal text-[11px]">
+            <TableCell colSpan={2} className="text-muted-foreground font-normal text-xs">
               Adviser review required
             </TableCell>
           </TableRow>

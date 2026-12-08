@@ -1,5 +1,6 @@
 'use client';
 
+import { useTr } from '@/lib/i18n';
 import React, { useEffect, useId, useState } from 'react';
 import { Input } from '@/components/ui/input';
 import type { ExposureLevel } from '@/lib/engines/assessment';
@@ -7,6 +8,7 @@ import type { ExposureLevel } from '@/lib/engines/assessment';
 export function NumberField({ label, unit, value, max, onChange }: {
   label: string; unit: string; value: number; max?: number; onChange: (v: number) => void;
 }): JSX.Element {
+  const tr = useTr();
   const id = useId();
   const [text, setText] = useState(value === 0 ? '' : String(value));
 
@@ -17,7 +19,7 @@ export function NumberField({ label, unit, value, max, onChange }: {
 
   return (
     <div className="min-w-0">
-      <label htmlFor={id} className="block text-sm font-medium text-body">{label}</label>
+      <label htmlFor={id} className="block text-sm font-medium text-body">{tr(label)}</label>
       <div className="relative mt-1.5">
         <Input
           id={id} type="number" inputMode="decimal" min={0} max={max} step="any" placeholder="0" value={text}
@@ -29,7 +31,7 @@ export function NumberField({ label, unit, value, max, onChange }: {
           }}
           onBlur={() => setText(value === 0 ? '' : String(value))}
         />
-        <span className="pointer-events-none absolute inset-y-0 right-8 flex items-center text-sm text-dim">{unit}</span>
+        <span className="pointer-events-none absolute inset-y-0 right-8 flex items-center text-sm text-dim">{tr(unit)}</span>
       </div>
     </div>
   );
@@ -42,15 +44,16 @@ const LEVELS: { id: ExposureLevel; label: string }[] = [
 export function LevelField({ label, value, onChange }: {
   label: string; value: ExposureLevel; onChange: (v: ExposureLevel) => void;
 }): JSX.Element {
+  const tr = useTr();
   const name = useId();
   return (
     <fieldset className="min-w-0">
-      <legend className="text-sm font-medium text-body">{label}</legend>
+      <legend className="text-sm font-medium text-body">{tr(label)}</legend>
       <div className="mt-1.5 grid grid-cols-4 border border-line">
         {LEVELS.map((l) => (
           <label key={l.id} className={`flex min-h-11 cursor-pointer items-center justify-center text-sm font-medium has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-white ${value === l.id ? 'bg-brand-500 text-black' : 'bg-black text-dim hover:text-white'}`}>
             <input type="radio" name={name} className="sr-only" checked={value === l.id} onChange={() => onChange(l.id)} />
-            {l.label}
+            {tr(l.label)}
           </label>
         ))}
       </div>
@@ -61,10 +64,11 @@ export function LevelField({ label, value, onChange }: {
 export function CheckField({ label, value, onChange }: {
   label: string; value: boolean; onChange: (v: boolean) => void;
 }): JSX.Element {
+  const tr = useTr();
   return (
     <label className="flex min-h-11 cursor-pointer items-center gap-3 border border-line bg-black px-3 py-2 text-sm text-body hover:border-stroke">
       <input type="checkbox" className="h-4 w-4 shrink-0 accent-[#FF2626]" checked={value} onChange={(e) => onChange(e.target.checked)} />
-      {label}
+      {tr(label)}
     </label>
   );
 }

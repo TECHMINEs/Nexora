@@ -48,13 +48,13 @@ export function PriorityQueue({
                 </TableCell>
                 <TableCell className="font-semibold text-ink">
                   <div>{item.title}</div>
-                  <span className="font-mono text-[10px] text-muted-foreground">{item.entryId}</span>
+                  <span className="font-mono text-xs text-muted-foreground">{item.entryId}</span>
                 </TableCell>
                 <TableCell className="capitalize font-medium text-muted-foreground">
                   {item.target}
                 </TableCell>
                 <TableCell>
-                  <Badge variant="outline" className="text-[10px] capitalize font-mono">
+                  <Badge variant="outline" className="text-xs capitalize font-mono">
                     {item.state.replace('_', ' ')}
                   </Badge>
                 </TableCell>
@@ -72,18 +72,18 @@ export function PriorityQueue({
                   {item.avoidedLoss.value > 0 ? (
                     <TrackedCell tracked={item.avoidedLoss} kind="inr" facilityId={facilityId} />
                   ) : (
-                    <span className="text-muted-foreground text-[11px] italic">
+                    <span className="text-muted-foreground text-xs italic">
                       Benefit not monetised in current scenarios
                     </span>
                   )}
                 </TableCell>
-                <TableCell className="font-mono text-[11px] text-muted-foreground">
+                <TableCell className="font-mono text-xs text-muted-foreground">
                   {costText}
                 </TableCell>
                 <TableCell className="text-right">
                   <Link
                     href={`/facility/${facilityId}/ledger?entry=${item.entryId}`}
-                    className="text-brand-700 hover:text-brand-900 font-medium hover:underline text-[11px]"
+                    className="text-brand-700 hover:text-brand-900 font-medium hover:underline text-xs"
                   >
                     Open
                   </Link>

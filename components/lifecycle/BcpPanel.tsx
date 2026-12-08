@@ -60,22 +60,22 @@ export function BcpPanel({ bcp }: BcpPanelProps): JSX.Element {
                   <TableCell className="text-muted-foreground">{r.shift}</TableCell>
                   <TableCell className="text-center">
                     {r.assigned ? (
-                      <Badge variant="outline" className="border-green-500/40 text-green-400 bg-green-950/40 text-[10px]">
+                      <Badge variant="outline" className="border-green-500/40 text-green-400 bg-green-950/40 text-xs">
                         Assigned
                       </Badge>
                     ) : (
-                      <Badge variant="outline" className="border-red-400 text-red-400 bg-red-950/40 font-bold text-[10px]">
+                      <Badge variant="outline" className="border-red-400 text-red-400 bg-red-950/40 font-bold text-xs">
                         Unassigned (Gap)
                       </Badge>
                     )}
                   </TableCell>
                   <TableCell className="text-center">
                     {r.trained ? (
-                      <Badge variant="outline" className="border-green-500/40 text-green-400 bg-green-950/40 text-[10px]">
+                      <Badge variant="outline" className="border-green-500/40 text-green-400 bg-green-950/40 text-xs">
                         Trained
                       </Badge>
                     ) : (
-                      <Badge variant="outline" className="border-stroke text-white bg-panel-2 text-[10px]">
+                      <Badge variant="outline" className="border-stroke text-white bg-panel-2 text-xs">
                         Pending Training
                       </Badge>
                     )}
@@ -90,14 +90,14 @@ export function BcpPanel({ bcp }: BcpPanelProps): JSX.Element {
       {/* Contact Tree & Alternate Site */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-3 p-3 bg-canvas border rounded-lg">
         <div>
-          <span className="text-muted-foreground block text-[11px]">Contact Tree Architecture</span>
+          <span className="text-muted-foreground block text-xs">Contact Tree Architecture</span>
           <span className="font-semibold text-ink">{bcp.contactTreeLevels} Escalation Levels Declared</span>
-          <p className="text-muted-foreground text-[11px] mt-0.5">{bcp.communicationPlan}</p>
+          <p className="text-muted-foreground text-xs mt-0.5">{bcp.communicationPlan}</p>
         </div>
         <div>
-          <span className="text-muted-foreground block text-[11px]">Designated Alternate Facility</span>
+          <span className="text-muted-foreground block text-xs">Designated Alternate Facility</span>
           <span className="font-semibold text-ink">{bcp.alternateSite}</span>
-          <p className="text-muted-foreground text-[11px] mt-0.5">Last formal review: {bcp.lastReviewed}</p>
+          <p className="text-muted-foreground text-xs mt-0.5">Last formal review: {bcp.lastReviewed}</p>
         </div>
       </div>
     </div>

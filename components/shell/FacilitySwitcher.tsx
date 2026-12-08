@@ -38,7 +38,7 @@ export function FacilitySwitcher({ currentId }: FacilitySwitcherProps): JSX.Elem
             return (
               <SelectItem key={fid} value={fid} className="text-xs">
                 <span className="font-semibold">{fac?.name}</span>
-                <span className="text-[10px] text-muted-foreground block">{fid}</span>
+                <span className="text-xs text-muted-foreground block">{fid}</span>
               </SelectItem>
             );
           })}
