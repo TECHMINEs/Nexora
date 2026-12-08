@@ -7,6 +7,7 @@ import { foldReplay, modeForState } from '../lib/engines/stateMachine';
 import { formatINR } from '../lib/format';
 import { buildFacilityModel } from '../lib/model';
 import { demoReducer, initialDemoState, parseSavedState } from '../lib/store';
+import { emergencyPlan } from '../lib/engines/emergencyPlan';
 import { assess, bestPlan, BLANK_INPUT, EXAMPLE_INPUT, sanitizeInput } from '../lib/engines/assessment';
 
 let passed = 0;
@@ -843,6 +844,14 @@ approxRupees('E-IX-6-res', sb1_ix6.residual.total.value, 2_38_50_000);
   assert('OWN-sanitize', bad.building === 0 && bad.marginPct === 100 && bad.stock === 0 && bad.flood === 'none' && bad.name === '');
   assert('OWN-sanitize-null', sanitizeInput(null).building === 0);
 }
+
+// Emergency plan
+for (const h of ['flood', 'cyclone', 'fire', 'power'] as const) {
+  const tasks = emergencyPlan(h, EXAMPLE_INPUT);
+  assert(`PLAN-unique-${h}`, new Set(tasks.map((t) => t.id)).size === tasks.length);
+  assert(`PLAN-stages-${h}`, ['now', 'before', 'during', 'after'].every((s) => tasks.some((t) => t.stage === s)));
+}
+assert('PLAN-tailored', emergencyPlan('flood', EXAMPLE_INPUT).some((t) => t.id === 'fl-drain') && !emergencyPlan('flood', { ...EXAMPLE_INPUT, waterlogging: false }).some((t) => t.id === 'fl-drain'));
 
 // Saved progress
 {

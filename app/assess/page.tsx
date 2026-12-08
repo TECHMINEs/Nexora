@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useEffect, useMemo, useState } from 'react';
+import Link from 'next/link';
 import { Download, Link2, Printer } from 'lucide-react';
 import { CheckField, LevelField, NumberField } from '@/components/assess/Fields';
 import { BandBadge } from '@/components/common/BandBadge';
@@ -254,6 +255,7 @@ export default function AssessPage(): JSX.Element {
                 <button type="button" onClick={() => window.print()} className="inline-flex min-h-11 items-center gap-2 border border-stroke px-4 text-sm font-bold text-white hover:border-white"><Printer className="h-4 w-4" aria-hidden /> Print or save PDF</button>
                 <button type="button" onClick={download} className="inline-flex min-h-11 items-center gap-2 border border-stroke px-4 text-sm font-bold text-white hover:border-white"><Download className="h-4 w-4" aria-hidden /> Download data</button>
                 <button type="button" onClick={share} className="inline-flex min-h-11 items-center gap-2 border border-stroke px-4 text-sm font-bold text-white hover:border-white"><Link2 className="h-4 w-4" aria-hidden /> Copy share link</button>
+                <Link href="/plan" className="inline-flex min-h-11 items-center border border-stroke px-4 font-display text-sm font-bold text-white hover:border-white">Make an emergency plan</Link>
                 <p className="w-full text-sm text-body" aria-live="polite">{note}</p>
               </div>
               <p className="text-sm leading-relaxed text-dim">

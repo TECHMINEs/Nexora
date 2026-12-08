@@ -7,7 +7,7 @@ import { BANNER_TEXT } from '@/lib/constants';
 export function DemoBanner(): JSX.Element {
   const path = usePathname();
   const own = path.startsWith('/assess');
-  if (path.startsWith('/weather')) return <></>;
+  if (path.startsWith('/weather') || path.startsWith('/plan')) return <></>;
   return (
     <aside
       aria-label="Data notice"
