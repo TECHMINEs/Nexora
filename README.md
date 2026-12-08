@@ -76,6 +76,8 @@ npm run dev          # http://localhost:3000
 
 ## Key Features
 
+- **Disaster drill:** spend a budget on protection, then face a random animated disaster and get scored against the best possible plan.
+- **Live weather watch:** a real 7-day Open-Meteo forecast for ten Indian cities, checked against the alert limits.
 - **Assess your own factory:** enter asset values, hazards, readiness and cover at `/assess`. The same engines estimate losses, the uninsured share and the value of each fix. Answers stay in the browser.
 - **Portfolio intelligence:** a multi-facility roll-up of total protection gap, open critical actions, evidence-backed rate and mean preparedness.
 - **Risk explorer:** hazard × asset exposure and vulnerability with Low/Medium/High bands, adjusted for verified mitigations.

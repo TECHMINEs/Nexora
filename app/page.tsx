@@ -50,6 +50,8 @@ export default function PortfolioPage(): JSX.Element {
 
       <section className="grid gap-x-8 gap-y-6 border-y border-line py-8 md:grid-cols-3">
         {[
+          { href: '/drill', title: 'Play the disaster drill', body: 'Spend ₹20 lakh on protection, then face a disaster you did not see coming.' },
+          { href: '/weather', title: 'Watch the live weather', body: 'See whether this week brings dangerous rain or wind to your city.' },
           { href: '/replay', title: 'Replay a real disaster', body: 'Step through Cyclone Amphan or the 2020 Visakhapatnam gas release, hour by hour.' },
           { href: '/lifecycle', title: 'Run the response plan', body: 'See who takes charge and what changes as a warning becomes an incident.' },
           { href: '/methodology', title: 'Check the working', body: 'Read how each estimate is made, what it assumes and where it stops.' },

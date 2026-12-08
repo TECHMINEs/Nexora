@@ -5,7 +5,9 @@ import { usePathname } from 'next/navigation';
 import { BANNER_TEXT } from '@/lib/constants';
 
 export function DemoBanner(): JSX.Element {
-  const own = usePathname().startsWith('/assess');
+  const path = usePathname();
+  const own = path.startsWith('/assess');
+  if (path.startsWith('/weather')) return <></>;
   return (
     <aside
       aria-label="Data notice"
