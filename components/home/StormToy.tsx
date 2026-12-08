@@ -20,7 +20,7 @@ export function StormToy(): JSX.Element {
     const g = canvas.getContext('2d')!;
     const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     let W = 0, frame = 0, last = 0, seen = -1, water = 0, held = false, flash = 0, lastBolt = -9999, bolt: number[][] = [];
-    const cloud = { x: 90, y: 70, vx: 0, vy: 0, tx: 90, ty: 70 };
+    const cloud = { x: 60, y: 70, vx: 0, vy: 0, tx: 60, ty: 70 };
     let drops: { x: number; y: number; v: number }[] = [];
     let puffs: { x: number; y: number; a: number }[] = [];
     const fw = () => Math.min(330, W * 0.62);
