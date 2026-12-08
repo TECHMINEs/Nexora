@@ -7,6 +7,8 @@ import { foldReplay, modeForState } from '../lib/engines/stateMachine';
 import { formatINR } from '../lib/format';
 import { buildFacilityModel } from '../lib/model';
 import { demoReducer, initialDemoState, parseSavedState } from '../lib/store';
+import { dependencyEdges, dependencyNodes } from '../data';
+import { dominoChances, dominoRows } from '../lib/engines/domino';
 import { emergencyPlan } from '../lib/engines/emergencyPlan';
 import { assess, bestPlan, BLANK_INPUT, EXAMPLE_INPUT, sanitizeInput } from '../lib/engines/assessment';
 
@@ -843,6 +845,19 @@ approxRupees('E-IX-6-res', sb1_ix6.residual.total.value, 2_38_50_000);
   const bad = sanitizeInput({ building: -5, marginPct: 900, stock: 'x', flood: 'zzz', name: 7 });
   assert('OWN-sanitize', bad.building === 0 && bad.marginPct === 100 && bad.stock === 0 && bad.flood === 'none' && bad.name === '');
   assert('OWN-sanitize-null', sanitizeInput(null).building === 0);
+}
+
+// Domino effect
+{
+  const es = dependencyEdges.filter((e) => e.facilityId === 'fac-wb-metal');
+  const ids = dependencyNodes.filter((n) => n.facilityId === 'fac-wb-metal').map((n) => n.id);
+  // Road: straight to the machines (0.3), or through the supplier (0.6 x 0.7): 1 - 0.7 x 0.58
+  approx('DOM-road', dominoChances(es, 'i-road', [])['p-cnc'], 0.594);
+  approx('DOM-shield', dominoChances(es, 'i-road', ['s-supplier'])['p-cnc'], 0.3);
+  approx('DOM-start', dominoChances(es, 'h-rain', [])['h-rain'], 1);
+  assert('DOM-blocked', dominoChances(es, 'h-rain', ['p-cnc'])['f-revenue'] === undefined);
+  const rows = dominoRows(ids, es);
+  assert('DOM-rows', rows.flat().length === ids.length && rows.length === 5);
 }
 
 // Emergency plan

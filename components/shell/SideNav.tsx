@@ -21,6 +21,7 @@ import {
   GitFork,
   BookOpen,
   ClipboardCheck,
+  Network,
 } from 'lucide-react';
 
 export function SideNav({ activeFacilityId }: SideNavProps): JSX.Element {
@@ -44,6 +45,7 @@ export function SideNav({ activeFacilityId }: SideNavProps): JSX.Element {
     { label: 'Assess your factory', href: '/assess', icon: ClipboardCheck },
     { label: 'Emergency plan', href: '/plan', icon: FileCheck2 },
     { label: 'Disaster drill', href: '/drill', icon: PlaySquare },
+    { label: 'Domino effect', href: '/domino', icon: Network },
     { label: 'Live weather', href: '/weather', icon: Radio },
     { label: 'Replay Console', href: '/replay', icon: RotateCw },
     { label: 'Lifecycle & BCP', href: '/lifecycle', icon: GitFork },

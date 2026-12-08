@@ -57,6 +57,7 @@ export default function PortfolioPage(): JSX.Element {
         {[
           { href: '/assess', title: 'Assess your own factory', body: 'Enter your numbers and see your loss, your insurance gap and what to fix first.' },
           { href: '/plan', title: 'Make an emergency plan', body: 'Get a checklist for your factory to print and put on the wall.' },
+          { href: '/domino', title: 'Start a domino effect', body: 'Break one thing in a factory and try to stop the damage spreading.' },
           { href: '/drill', title: 'Play the disaster drill', body: 'Spend ₹20 lakh on protection, then face a disaster you did not see coming.' },
           { href: '/weather', title: 'Watch the live weather', body: 'See whether this week brings dangerous rain or wind to your city.' },
           { href: '/replay', title: 'Replay a real disaster', body: 'Step through Cyclone Amphan or the 2020 Visakhapatnam gas release, hour by hour.' },
