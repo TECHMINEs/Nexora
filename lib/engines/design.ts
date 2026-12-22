@@ -447,6 +447,8 @@ const DEFAULTS: Record<BuildingUse, { floors: number; floorH: number; units: num
 };
 const NO_OWN: OwnRules = { front: 0, rear: 0, side1: 0, side2: 0, far: 0, coverage: 0, height: 0 };
 
+const fitStairs = (d: Design): Design => ({ ...d, stairW: Math.max(d.stairW, bookById(d.bookId).parts.stair(queryOf(d))) });
+
 export interface Start { use: BuildingUse; bookId: string; zone: Zone; zoneFrom: string; wind: number | null; plotW: number; plotD: number; road: number }
 /** A first design: the biggest footprint the loaded gaps allow, with a suggested layout. */
 export function newDesign(s: Start): Design {
@@ -468,7 +470,12 @@ export function newDesign(s: Start): Design {
     const left = Math.max(g.left, Math.min(1, g.left + spare)), right = Math.max(g.right, s.plotW >= 9 ? Math.min(1, g.right + spare - (left - g.left)) : 0);
     best = { ...best, gaps: { ...g, left, right } };
   }
-  best = suggestAll(slim(best));
+  best = slim(best);
+  // A slimmer building may be allowed more floors than the wide one it came from.
+  const limits = ['front', 'rear', 'left', 'right', 'far', 'height', 'coverage', 'setbacks'];
+  const broken = (x: Design) => checkDesign(x).filter((c) => limits.includes(c.id) && c.state !== 'ok').length;
+  for (let n = best.floors + 1; n <= base.floors; n++) { const x = { ...best, floors: n }; if (broken(x) <= broken(best)) best = x; }
+  best = suggestAll(fitStairs(best));
   if (s.use === 'apartments') best = { ...best, units: Math.max(1, best.plans.U.filter((x) => x.kind === 'living').length * best.floors) };
   while (best.exits < 4 && (longestWalk(best, best.stilt ? 'S' : 'G') ?? 0) > bookById(best.bookId).parts.travel(best.use)) best = { ...best, exits: best.exits + 1 };
   return best;

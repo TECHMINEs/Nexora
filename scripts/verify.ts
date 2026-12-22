@@ -1006,6 +1006,7 @@ assert('PLAN-tailored', emergencyPlan('flood', EXAMPLE_INPUT).some((t) => t.id =
   approx('DES-value', toInput(d).building, Math.round(buildW(d) * buildD(d) * d.floors * 20000 / 1e5));
   const wide = newDesign({ use: 'hotel', bookId: 'kl', zone: 'III', zoneFrom: 'x', wind: 39, plotW: 25, plotD: 35, road: 15 });
   assert('DES-coverage', checkDesign(wide).find((c) => c.id === 'coverage')!.state === 'ok');
+  assert('DES-floors', newDesign({ use: 'school', bookId: 'up', zone: 'III', zoneFrom: 'x', wind: 47, plotW: 40, plotD: 50, road: 12 }).floors === 3);
   const campus = newDesign({ use: 'school', bookId: 'in', zone: 'III', zoneFrom: 'x', wind: 39, plotW: 60, plotD: 90, road: 15 });
   assert('DES-daylight', Math.min(buildW(campus), buildD(campus)) <= 17.05 && !checkDesign(campus).some((c) => c.id === 'light'));
   const typed = fitToRules({ ...d, bookId: 'in', floors: 5, own: { ...d.own, far: 1.2, height: 9 } });
