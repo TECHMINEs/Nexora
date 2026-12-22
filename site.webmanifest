@@ -1,13 +1,13 @@
 {
-  "name": "Nexora by TECHMINES",
+  "name": "Nexora",
   "short_name": "Nexora",
   "start_url": "/Nexora/",
   "scope": "/Nexora/",
   "display": "standalone",
-  "background_color": "#000000",
-  "theme_color": "#000000",
+  "background_color": "#f5f6f8",
+  "theme_color": "#ffffff",
   "icons": [
-    { "src": "/Nexora/techmines-logo-192.png", "sizes": "192x192", "type": "image/png" },
-    { "src": "/Nexora/techmines-logo-512.png", "sizes": "512x512", "type": "image/png" }
+    { "src": "/Nexora/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/Nexora/icon-512.png", "sizes": "512x512", "type": "image/png" }
   ]
 }
