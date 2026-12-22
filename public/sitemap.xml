@@ -1,7 +1,10 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>https://techmines.github.io/Nexora/</loc></url>
+  <url><loc>https://techmines.github.io/Nexora/design</loc></url>
+  <url><loc>https://techmines.github.io/Nexora/rules</loc></url>
   <url><loc>https://techmines.github.io/Nexora/assess</loc></url>
+  <url><loc>https://techmines.github.io/Nexora/learn</loc></url>
   <url><loc>https://techmines.github.io/Nexora/actions</loc></url>
   <url><loc>https://techmines.github.io/Nexora/plan</loc></url>
   <url><loc>https://techmines.github.io/Nexora/weather</loc></url>

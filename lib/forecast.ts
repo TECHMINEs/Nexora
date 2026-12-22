@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import { weatherLevel, type WeatherLevel } from './engines/climate';
-import type { Place } from './factory';
+import type { Place } from './buildings';
 
 export interface ForecastDay { date: string; rain: number; wind: number }
 

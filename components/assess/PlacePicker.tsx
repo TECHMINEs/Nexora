@@ -3,12 +3,12 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Input } from '@/components/ui/input';
 import { useTr } from '@/lib/i18n';
-import type { Place } from '@/lib/factory';
+import type { Place } from '@/lib/buildings';
 
 interface Hit { id: number; name: string; admin1?: string; admin2?: string; latitude: number; longitude: number }
 
 /** Finds an Indian town. Only the typed name leaves the browser. */
-export function PlacePicker({ place, onPick }: { place: Place | null; onPick: (p: Place) => void }): JSX.Element {
+export function PlacePicker({ place, onPick, label }: { place: Place | null; onPick: (p: Place) => void; label?: string }): JSX.Element {
   const tr = useTr();
   const [text, setText] = useState('');
   const [hits, setHits] = useState<Hit[] | null>(null);
@@ -39,7 +39,7 @@ export function PlacePicker({ place, onPick }: { place: Place | null; onPick: (p
     <div>
       {/* Not a form of its own: this sits inside the questionnaire's form. */}
       <div role="search" className="flex flex-wrap items-end gap-2">
-        <label className="min-w-[12rem] flex-1 text-sm font-medium text-body">{tr(place ? 'Change town' : 'Town or city')}
+        <label className="min-w-[12rem] flex-1 text-sm font-medium text-body">{tr(label ?? (place ? 'Change town' : 'Town or city'))}
           <Input className="mt-1.5 h-11 bg-black text-base" maxLength={60} value={text} onChange={(e) => setText(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); void search(); } }} placeholder={tr('For example, Howrah')} />
         </label>
         <button type="button" onClick={() => void search()} disabled={state === 'busy' || text.trim().length < 2} className="min-h-11 border border-stroke px-4 text-sm font-bold text-white hover:border-white disabled:opacity-40">{tr(state === 'busy' ? 'Searching…' : 'Search')}</button>

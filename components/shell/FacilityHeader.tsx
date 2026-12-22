@@ -9,7 +9,7 @@ import type { FacilityHeaderProps } from '@/lib/types';
 
 export function FacilityHeader({ facility }: FacilityHeaderProps): JSX.Element {
   const { resetDemo } = useDemoStore();
-  // Each inner page has its own main heading, so the factory name is one only on the overview.
+  // Each inner page has its own main heading, so the site name is one only on the overview.
   const Name = usePathname().replace(/\/$/, '').endsWith(facility.id) ? 'h1' : 'p';
 
   return (

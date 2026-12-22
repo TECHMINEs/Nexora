@@ -140,6 +140,8 @@ export function hazardLabel(h: HazardType): string {
       return 'Toxic release';
     case 'fire':
       return 'Fire';
+    case 'earthquake':
+      return 'Earthquake';
   }
 }
 
@@ -153,6 +155,8 @@ export function perilLabel(peril: Peril): string {
       return 'Utility outage';
     case 'toxic_release':
       return 'Toxic release';
+    case 'earthquake':
+      return 'Earthquake';
   }
 }
 

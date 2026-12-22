@@ -7,11 +7,11 @@ import { formatINR } from '@/lib/format';
 
 const LEVELS: ExposureLevel[] = ['none', 'low', 'medium', 'high'];
 const LOSS = LEVELS.map((flood) => assess({ ...EXAMPLE_INPUT, flood, cyclone: 'none', power: 'none', fire: 'none' }).outcomes[0]?.loss ?? 0);
-const TEXT = ['Dry. Drag the cloud over the factory.', 'Water at the door.', 'Machines are getting wet.', 'The floor is underwater.'];
+const TEXT = ['Dry. Drag the cloud over the building.', 'Water at the door.', 'Machines are getting wet.', 'The floor is underwater.'];
 const H = 340;
 const GROUND = 296;
 
-/** Drag a storm cloud over a factory: rain floods it and the loss comes from the real model. */
+/** Drag a storm cloud over a site: rain floods it and the loss comes from the real model. */
 export function StormToy(): JSX.Element {
   const tr = useTr();
   const ref = useRef<HTMLCanvasElement>(null);
@@ -174,7 +174,7 @@ export function StormToy(): JSX.Element {
         </div>
         <p className="text-right">
           <span className="block font-display text-4xl font-bold tabular-nums text-brand-500">{formatINR(LOSS[level])}</span>
-          <span className="text-sm text-dim">{tr('flood loss, example factory')}</span>
+          <span className="text-sm text-dim">{tr('flood loss, example building')}</span>
         </p>
       </div>
       <canvas ref={ref} tabIndex={0} role="application" aria-label="Storm cloud toy. Arrow keys move the cloud, space makes lightning."

@@ -5,9 +5,13 @@ import React, { useEffect, useId, useState } from 'react';
 import { Input } from '@/components/ui/input';
 import type { ExposureLevel } from '@/lib/engines/assessment';
 
-export function NumberField({ label, unit, value, max, onChange }: {
-  label: string; unit: string; value: number; max?: number; onChange: (v: number) => void;
+export function NumberField({ label, unit, value: raw, max, scale = 1, onChange: report }: {
+  label: string; unit: string; value: number; max?: number;
+  /** Shown figure for each stored one, such as 100000 to type rupees and store lakh. */
+  scale?: number; onChange: (v: number) => void;
 }): JSX.Element {
+  const value = Math.round(raw * scale * 100) / 100;
+  const onChange = (v: number) => report(v / scale);
   const tr = useTr();
   const id = useId();
   const [text, setText] = useState(value === 0 ? '' : String(value));

@@ -8,7 +8,7 @@ import { NumberField } from '@/components/assess/Fields';
 import { StartFirst } from '@/components/shell/StartFirst';
 import { assess, HAZARD_LABEL } from '@/lib/engines/assessment';
 import { isLate, newAction, progress, setStatus, toCalendar, type ActionItem, type ActionStatus } from '@/lib/engines/actions';
-import { isoDay, newId, saveFile, useFactory } from '@/lib/factory';
+import { isoDay, newId, saveFile, useBuilding } from '@/lib/buildings';
 import { formatDay, formatINR } from '@/lib/format';
 import { useTr } from '@/lib/i18n';
 
@@ -17,15 +17,15 @@ const BTN = 'inline-flex min-h-11 items-center gap-2 border border-stroke px-4 t
 
 export default function ActionsPage(): JSX.Element {
   const tr = useTr();
-  const { ready, factory, update } = useFactory();
+  const { ready, site, update } = useBuilding();
   const [title, setTitle] = useState('');
   const today = isoDay();
-  const { actions, input } = factory;
+  const { actions, input } = site;
   const fixes = useMemo(() => assess(input).fixes, [input]);
   const moved = useMemo(() => progress({ input, actions }), [input, actions]);
 
   if (!ready) return <div className="min-h-[60vh]" />;
-  if (factory.isExample) return <StartFirst title="Action list" body="Assess your factory, tick the fixes you want, and they become a list here with owners, dates and costs." />;
+  if (site.isExample) return <StartFirst title="Action list" body="Assess your building, tick the fixes you want, and they become a list here with owners, dates and costs." />;
 
   const listed = new Set(actions.map((a) => a.fixId));
   const more = fixes.filter((f) => !listed.has(f.id));

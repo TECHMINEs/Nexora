@@ -11,7 +11,7 @@ export function StartFirst({ title, body }: { title: string; body: string }): JS
     <div className="max-w-2xl space-y-4">
       <h1 className="font-display text-3xl font-bold text-white">{tr(title)}</h1>
       <p className="text-base text-body">{tr(body)}</p>
-      <Link href="/assess" className="tm-btn tm-btn--solid">{tr('Assess your factory')}</Link>
+      <div className="flex flex-wrap gap-3"><Link href="/assess" className="tm-btn tm-btn--solid">{tr('Check a building')}</Link><Link href="/design" className="tm-btn">{tr('Design a building')}</Link></div>
     </div>
   );
 }

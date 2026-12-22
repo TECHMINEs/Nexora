@@ -88,7 +88,7 @@ export default function DominoPage(): JSX.Element {
         <p className="mt-2 text-base text-body">{tr('Break one thing and watch what falls with it. Then stop it with two shields.')}</p>
       </div>
       <div className="flex flex-wrap gap-3">
-        <div className="flex border border-line" role="group" aria-label={tr('Factory')}>
+        <div className="flex border border-line" role="group" aria-label={tr('Building')}>
           {PLANTS.map((p) => <button key={p.id} type="button" aria-pressed={plant.id === p.id} className={tab(plant.id === p.id)} onClick={() => { setPlant(p); reset(); }}>{tr(p.name)}</button>)}
         </div>
         <div className="flex border border-line" role="group" aria-label={tr('What a tap does')}>

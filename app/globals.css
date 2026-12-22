@@ -287,7 +287,8 @@ body::after {
     box-shadow: none !important;
     border-color: #bbb !important;
   }
-  svg text { fill: #000 !important; }
+  /* Floor plans turn themselves inside out for paper, so their white text must stay white here. */
+  svg:not(.plan-print) text { fill: #000 !important; }
   .print-fill { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
   .print-fill.bg-white { background: #bbb !important; }
   .print-fill.bg-brand-500 { background: #d11 !important; }

@@ -2,7 +2,7 @@
 
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { useFactory } from '@/lib/factory';
+import { useBuilding } from '@/lib/buildings';
 import { useTr } from '@/lib/i18n';
 import { assess, candidates, EXAMPLE_INPUT, HAZARD_LABEL, type AssessedHazard, type AssessmentInput } from '@/lib/engines/assessment';
 import { formatINR } from '@/lib/format';
@@ -42,7 +42,7 @@ function Scene({ hazard, t, picks }: { hazard: AssessedHazard | null; t: number;
   const water = hazard === 'flood' ? t * (has('drain') ? 40 : 70) : 0;
   const lift = has('raise') ? 45 : 0;
   return (
-    <svg viewBox="0 0 400 220" className="block w-full border border-line bg-black" role="img" aria-label={hazard ? `${HAZARD_LABEL[hazard]} hitting the factory` : 'The factory before the disaster'}>
+    <svg viewBox="0 0 400 220" className="block w-full border border-line bg-black" role="img" aria-label={hazard ? `${HAZARD_LABEL[hazard]} hitting the site` : 'The building before the disaster'}>
       <rect y="190" width="400" height="30" fill="#171717" />
       <path d="M90 190V100l55-28v28l55-28v28l55-28v28h55v90z" fill="#0E0E0E" stroke="#A9A9A9" strokeWidth="2" transform={hazard === 'cyclone' && !has('roof') ? `rotate(${-3 * t} 310 190)` : undefined} />
       {has('roof') && <path d="M90 100l55-28v28l55-28v28l55-28v28h55" fill="none" stroke="#fff" strokeWidth="4" />}
@@ -72,13 +72,13 @@ function Scene({ hazard, t, picks }: { hazard: AssessedHazard | null; t: number;
 
 export default function DrillPage(): JSX.Element {
   const tr = useTr();
-  const { factory } = useFactory();
+  const { site } = useBuilding();
   const [mine, setMine] = useState(false);
   const [picks, setPicks] = useState<string[]>([]);
-  // A visitor's own factory only offers the hazards it faces and the fixes it still needs.
-  const ownHazards = factory.isExample ? [] : assess(factory.input).outcomes.filter((o) => o.loss > 0).map((o) => o.hazard);
+  // A visitor's own site only offers the hazards it faces and the fixes it still needs.
+  const ownHazards = site.isExample ? [] : assess(site.input).outcomes.filter((o) => o.loss > 0 && o.hazard !== 'earthquake').map((o) => o.hazard);
   const own = mine && ownHazards.length > 0;
-  const base = own ? factory.input : BASE;
+  const base = own ? site.input : BASE;
   const needed = new Set(candidates(base).filter((c) => c.when).map((c) => c.id));
   const fixes = FIXES.filter((f) => needed.has(f.id));
   const [hazard, setHazard] = useState<AssessedHazard | null>(null);
@@ -109,11 +109,11 @@ export default function DrillPage(): JSX.Element {
     <div className="space-y-6">
       <div>
         <h1 className="font-display text-3xl font-bold text-white">{tr('Disaster drill')}</h1>
-        <p className="mt-2 max-w-2xl text-base text-body">{tr('You have ₹{n} lakh to protect this factory, and you don’t know what is coming. Spend it, then face a random disaster.', { n: BUDGET })}</p>
+        <p className="mt-2 max-w-2xl text-base text-body">{tr('You have ₹{n} lakh to protect this building, and you don’t know what is coming. Spend it, then face a random disaster.', { n: BUDGET })}</p>
       </div>
       {ownHazards.length > 0 && (
-        <div className="grid max-w-md grid-cols-2 border border-line" role="group" aria-label={tr('Which factory to protect')}>
-          {[[false, tr('Example factory')], [true, factory.input.name || tr('My factory')]].map(([v, label]) => (
+        <div className="grid max-w-md grid-cols-2 border border-line" role="group" aria-label={tr('Which building to protect')}>
+          {[[false, tr('Example building')], [true, site.input.name || tr('My building')]].map(([v, label]) => (
             <button key={String(v)} type="button" aria-pressed={own === v} disabled={hazard !== null} onClick={() => { setMine(v as boolean); setPicks([]); }}
               className={`min-h-11 truncate px-3 text-sm font-bold disabled:opacity-60 ${own === v ? 'bg-white text-black' : 'bg-black text-dim hover:text-white'}`}>{label}</button>
           ))}
@@ -155,7 +155,7 @@ export default function DrillPage(): JSX.Element {
           ) : (
             <button type="button" className="tm-btn mt-5 w-full" disabled={!done} onClick={() => { setHazard(null); setT(0); }}>{tr('Play again')}</button>
           )}
-          <p className="mt-3 text-sm text-dim">{tr('Fix costs are made up for the game.')} <Link href={factory.isExample ? '/assess' : '/actions'} className="underline hover:text-white">{tr(factory.isExample ? 'Assess your factory' : 'Open your action list')}</Link></p>
+          <p className="mt-3 text-sm text-dim">{tr('Fix costs are made up for the game.')} <Link href={site.isExample ? '/assess' : '/actions'} className="underline hover:text-white">{tr(site.isExample ? 'Check a building' : 'Open your action list')}</Link></p>
         </section>
       </div>
     </div>

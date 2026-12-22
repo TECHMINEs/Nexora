@@ -108,7 +108,7 @@ export default function ReplayConsolePage(): JSX.Element {
       <SectionCard
         title="Instructions, as they are triggered"
 
-        description="What the factory is told to do at each stage."
+        description="What the building is told to do at each stage."
       >
         <AdvisoryList
           advisories={advisories}

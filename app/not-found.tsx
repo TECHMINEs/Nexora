@@ -13,7 +13,7 @@ export default function NotFound(): JSX.Element {
       <p className="text-base text-body">{tr('The address may be mistyped, or the page has moved. Anything you saved is still in this browser.')}</p>
       <div className="flex flex-wrap gap-3">
         <HomeLink className="tm-btn tm-btn--solid">{tr('Go to the home page')}</HomeLink>
-        <Link href="/assess" className="tm-btn">{tr('Assess your factory')}</Link>
+        <Link href="/assess" className="tm-btn">{tr('Check a building')}</Link>
       </div>
     </div>
   );

@@ -2,18 +2,21 @@
 
 import React, { useMemo } from 'react';
 import Link from 'next/link';
+import { checkDesign } from '@/lib/engines/design';
+import { profileOf } from '@/lib/engines/uses';
 import { assess } from '@/lib/engines/assessment';
 import { isLate, progress } from '@/lib/engines/actions';
-import { isoDay, useFactory } from '@/lib/factory';
+import { isoDay, useBuilding } from '@/lib/buildings';
 import { useForecast, worstOf } from '@/lib/forecast';
 import { formatDay, formatINR } from '@/lib/format';
 import { useTr } from '@/lib/i18n';
 
-/** Home for a visitor who has entered a factory: where it stands and what to do next. */
-export function MyFactory(): JSX.Element {
+/** Home for a visitor who has entered a site: where it stands and what to do next. */
+export function MyBuilding(): JSX.Element {
   const tr = useTr();
-  const { factory, factories } = useFactory();
-  const { input, actions, place } = factory;
+  const { site, sites } = useBuilding();
+  const { input, actions, place, design } = site;
+  const toFix = useMemo(() => (design ? checkDesign(design).filter((c) => c.state === 'fix').length : 0), [design]);
   const result = useMemo(() => assess(input), [input]);
   const moved = useMemo(() => progress({ input, actions }), [input, actions]);
   const { days, failed } = useForecast(place);
@@ -30,9 +33,15 @@ export function MyFactory(): JSX.Element {
   return (
     <section className="space-y-6 py-4">
       <div className="flex flex-wrap items-end justify-between gap-3">
-        <h1 className="font-display text-4xl font-bold text-white">{input.name || tr('My factory')}</h1>
-        {factories.length > 1 && <Link href="/data" className="inline-flex min-h-11 items-center text-sm font-bold text-body underline hover:text-white">{tr('Switch factory')}</Link>}
+        <h1 className="font-display text-4xl font-bold text-white">{input.name || tr(profileOf(input.use).label)}</h1>
+        {sites.length > 1 && <Link href="/data" className="inline-flex min-h-11 items-center text-sm font-bold text-body underline hover:text-white">{tr('Switch building')}</Link>}
       </div>
+      {design && (
+        <div className="flex flex-wrap items-center justify-between gap-4 border border-line bg-card p-5">
+          <p className="text-base text-body"><strong className="font-display text-lg text-white">{tr('Still being designed.')}</strong> {toFix === 0 ? tr('Nothing breaks a loaded rule.') : tr(toFix === 1 ? 'One thing to fix' : '{n} things to fix', { n: toFix })}</p>
+          <Link href="/design" className="tm-btn tm-btn--solid">{tr('Open the design')}</Link>
+        </div>
+      )}
       <div className="grid gap-4 lg:grid-cols-3">
         <div className={`${card} !border-brand-500`}>
           <h2 className="text-base text-body">{tr('Costliest event')}</h2>

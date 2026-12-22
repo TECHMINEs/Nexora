@@ -2,7 +2,8 @@
 
 import React, { useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { blankFactory, isoDay, MAX_FACTORIES, newId, parseSaved, saveFile, useFactory } from '@/lib/factory';
+import { blankBuilding, isoDay, MAX_BUILDINGS, newId, parseSaved, saveFile, useBuilding } from '@/lib/buildings';
+import { profileOf } from '@/lib/engines/uses';
 import { useTr } from '@/lib/i18n';
 
 const BTN = 'inline-flex min-h-11 items-center gap-2 border border-stroke px-4 text-sm font-bold text-white hover:border-white disabled:opacity-40';
@@ -10,10 +11,10 @@ const BTN = 'inline-flex min-h-11 items-center gap-2 border border-stroke px-4 t
 export default function DataPage(): JSX.Element {
   const tr = useTr();
   const router = useRouter();
-  const { ready, saveFailed, factory, factories, select, add, remove, replaceAll, exportText } = useFactory();
+  const { ready, saveFailed, site, sites, select, add, remove, replaceAll, exportText } = useBuilding();
   const [note, setNote] = useState('');
   const file = useRef<HTMLInputElement>(null);
-  const own = factories.some((f) => !f.isExample);
+  const own = sites.some((f) => !f.isExample);
   if (!ready) return <div className="min-h-[60vh]" />;
 
   const restore = async (f: File) => {
@@ -21,10 +22,10 @@ export default function DataPage(): JSX.Element {
     if (!s) { setNote(tr('That file is not a Nexora backup, so nothing was changed.')); return; }
     if (own && !window.confirm(tr('Replace everything saved here with this backup?'))) return;
     replaceAll(s);
-    setNote(tr('Backup restored. Factories: {n}.', { n: s.factories.length }));
+    setNote(tr('Backup restored. Buildings: {n}.', { n: s.factories.length }));
   };
   const wipe = () => {
-    if (!window.confirm(tr('Delete all your factories, actions and contacts from this browser? This can’t be undone.'))) return;
+    if (!window.confirm(tr('Delete all your buildings, actions and contacts from this browser? This can’t be undone.'))) return;
     replaceAll(null);
     try { ['nexora-assessment-v1', 'nexora-plan-v1', 'nexora-inspect-best'].forEach((k) => localStorage.removeItem(k)); } catch {}
     setNote(tr('Everything was deleted.'));
@@ -33,27 +34,27 @@ export default function DataPage(): JSX.Element {
   return (
     <div className="max-w-3xl space-y-6">
       <div>
-        <h1 className="font-display text-3xl font-bold text-white">{tr('Factories and backup')}</h1>
+        <h1 className="font-display text-3xl font-bold text-white">{tr('My buildings')}</h1>
         <p className="mt-2 text-base text-body">{tr('Everything you enter stays in this browser. Nexora has no accounts and no server, so keep a backup if the figures matter.')}</p>
       </div>
       {saveFailed && <p role="alert" className="border border-brand-500 bg-card p-4 text-base text-white">{tr('This browser is not letting Nexora save. Your work will be lost when you close the tab, so download a backup.')}</p>}
 
       <section className="border border-line bg-card p-5">
-        <h2 className="font-display text-lg font-bold text-white">{tr('Your factories')}</h2>
+        <h2 className="font-display text-lg font-bold text-white">{tr('Your buildings')}</h2>
         <ul className="mt-3 divide-y divide-line border-y border-line">
-          {factories.map((f) => (
+          {sites.map((f) => (
             <li key={f.id} className="flex flex-wrap items-center justify-between gap-3 py-3">
-              <span className="min-w-0"><strong className="block text-white">{f.isExample ? tr('Example factory') : f.input.name || tr('Unnamed factory')}</strong>
-                <span className="text-sm text-dim">{[f.place?.name, tr('{n} actions', { n: f.actions.length })].filter(Boolean).join(', ')}</span></span>
+              <span className="min-w-0"><strong className="block text-white">{f.isExample ? tr('Example building') : f.input.name || tr('Unnamed building')}</strong>
+                <span className="text-sm text-dim">{[tr(profileOf(f.input.use).label), f.place?.name, f.design ? tr('Being designed') : null, tr('{n} actions', { n: f.actions.length })].filter(Boolean).join(', ')}</span></span>
               <span className="flex gap-2">
-                {f.id === factory.id ? <span className="inline-flex min-h-11 items-center px-2 text-sm font-bold text-white">{tr('Open now')}</span>
+                {f.id === site.id ? <span className="inline-flex min-h-11 items-center px-2 text-sm font-bold text-white">{tr('Open now')}</span>
                   : <button type="button" className={BTN} onClick={() => select(f.id)}>{tr('Open')}</button>}
-                {!f.isExample && <button type="button" className={BTN} onClick={() => { if (window.confirm(tr('Delete {n} and its actions? This can’t be undone.', { n: f.input.name || tr('Unnamed factory') }))) remove(f.id); }}>{tr('Delete')}</button>}
+                {!f.isExample && <button type="button" className={BTN} onClick={() => { if (window.confirm(tr('Delete {n} and its actions? This can’t be undone.', { n: f.input.name || tr('Unnamed building') }))) remove(f.id); }}>{tr('Delete')}</button>}
               </span>
             </li>
           ))}
         </ul>
-        <button type="button" className={`${BTN} mt-4`} disabled={!own || factories.length >= MAX_FACTORIES} onClick={() => { add(blankFactory(newId())); router.push('/assess'); }}>{tr('Add another factory')}</button>
+        <button type="button" className={`${BTN} mt-4`} disabled={!own || sites.length >= MAX_BUILDINGS} onClick={() => { add(blankBuilding(newId())); router.push('/assess'); }}>{tr('Add another building')}</button>
       </section>
 
       <section className="border border-line bg-card p-5">

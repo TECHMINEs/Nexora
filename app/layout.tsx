@@ -3,7 +3,8 @@ import localFont from 'next/font/local';
 import './globals.css';
 import { DemoStoreProvider } from '@/lib/store';
 import { LangProvider } from '@/lib/i18n';
-import { FactoryProvider } from '@/lib/factory';
+import { BuildingProvider } from '@/lib/buildings';
+import { UnitProvider } from '@/lib/units';
 import { OfflineReady } from '@/components/shell/OfflineReady';
 import { AppShell } from '@/components/shell/AppShell';
 import BrandBar from '@/components/brand/BrandBar';
@@ -30,13 +31,13 @@ export const metadata: Metadata = {
   metadataBase: new URL('https://techmines.github.io'),
   openGraph: {
     type: 'website', siteName: 'Nexora', url: '/Nexora',
-    title: 'Nexora: know what a disaster would cost your factory',
-    description: 'Free disaster planning for small factories in India: estimated losses, insurance gaps, fixes, emergency plans and live weather.',
+    title: 'Nexora: build it safe, keep it safe',
+    description: 'Plan a new building against your city’s rules, or see what a flood, storm, earthquake or fire would cost the one you have. Free, for homes, businesses and public buildings in India.',
     images: [{ url: '/Nexora/og.png', width: 1200, height: 630 }],
   },
   twitter: { card: 'summary_large_image' },
-  title: 'Nexora: know what a disaster would cost your factory',
-  description: 'Estimate factory disaster losses, find what insurance would not pay, and rank the fixes that save the most.',
+  title: 'Nexora: build it safe, keep it safe',
+  description: 'Design a safer building for your plot and city, check it against the rules, and see what disasters would cost and which protections are worth it.',
   icons: {
     icon: [
       { url: '/Nexora/techmines-logo.jpg?v=20261115', type: 'image/jpeg' },
@@ -58,7 +59,7 @@ export default function RootLayout({
         <BrandBar project="Nexora — Resilience Intelligence" />
 
         <DemoStoreProvider>
-          <FactoryProvider><LangProvider><AppShell>{children}</AppShell></LangProvider></FactoryProvider>
+          <BuildingProvider><LangProvider><UnitProvider><AppShell>{children}</AppShell></UnitProvider></LangProvider></BuildingProvider>
           <OfflineReady />
         </DemoStoreProvider>
       </body>

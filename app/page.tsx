@@ -1,291 +1,81 @@
 'use client';
 
-import { useTr } from '@/lib/i18n';
 import React from 'react';
-import { useRouter } from 'next/navigation';
-import { usePortfolio, useDemoStore } from '@/lib/store';
-import { SectionCard } from '@/components/common/SectionCard';
-import { Metric } from '@/components/common/Metric';
-import { TrackedCell } from '@/components/common/TrackedCell';
-import { BandBadge } from '@/components/common/BandBadge';
-import { Disclaimer } from '@/components/common/Disclaimer';
-import { EmptyState } from '@/components/common/EmptyState';
-import { Button } from '@/components/ui/button';
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import { ResponsiveContainer, BarChart, Bar, XAxis, YAxis, Tooltip, Cell } from 'recharts';
-import { StormToy } from '@/components/home/StormToy';
-import { HomeHero } from '@/components/home/HomeHero';
-import { MyFactory } from '@/components/home/MyFactory';
-import { useFactory } from '@/lib/factory';
-import { formatINR } from '@/lib/format';
-import { RotateCcw } from 'lucide-react';
 import Link from 'next/link';
+import { ArrowRight } from 'lucide-react';
+import { Chooser } from '@/components/home/Chooser';
+import { MyBuilding } from '@/components/home/MyBuilding';
+import { useBuilding } from '@/lib/buildings';
+import { useTr } from '@/lib/i18n';
+import { BOOKS, CHECKED } from '@/lib/rules';
+import { formatDay } from '@/lib/format';
 
-function ToolCard({ href, title, body }: { href: string; title: string; body: string }): JSX.Element {
+const BEFORE = [
+  { href: '/design', title: 'Draw it to fit your plot', body: 'Set the plot, move the walls, arrange the rooms. In metres or feet.' },
+  { href: '/rules', title: 'Check it against the rules', body: 'Gaps, floor area, height, room sizes, stairs and exits, each with its clause.' },
+  { href: '/design', title: 'See what protection is worth', body: 'Compare the loss with and without a stronger frame, a higher floor or better drains.' },
+  { href: '/design', title: 'Hand it to an architect', body: 'Print the brief, or download a drawing they can open in CAD.' },
+];
+const AFTER = [
+  { href: '/assess', title: 'Know what you could lose', body: 'Flood, cyclone, earthquake, fire and long power cuts, for your own figures.' },
+  { href: '/assess', title: 'Find the gap in your insurance', body: 'See what a claim would leave you to pay, and why.' },
+  { href: '/actions', title: 'Get the fixes done', body: 'Give each job an owner, a date and a cost, and watch the estimate fall.' },
+  { href: '/plan', title: 'Be ready on the day', body: 'An emergency plan for your kind of building, and this week’s weather for your town.' },
+];
+const ASKED = [
+  ['Can I build from what Nexora draws?', 'No. It is a planning aid. A licensed architect and a structural engineer have to design and sign the building, and your authority has to approve it. Nexora gets you to that meeting better prepared.'],
+  ['What if my city isn’t loaded?', 'National rules for rooms, stairs, exits and fire still apply, and you can type in the setbacks your municipality gives you. Nexora then checks your design against those.'],
+  ['How right are the loss figures?', 'They are planning estimates. The damage shares behind them are simplified and have not been checked against real claims, so use them to compare choices, not to value a claim.'],
+  ['Who can see what I enter?', 'Nobody. There are no accounts and no server. Everything stays in this browser, and you can download a backup. Only a town’s name and position leave it, to fetch the weather.'],
+  ['What does it cost?', 'Nothing. It also works without internet once you have opened it, apart from new weather.'],
+];
+
+function List({ title, items }: { title: string; items: typeof BEFORE }): JSX.Element {
   const tr = useTr();
   return (
-    <Link href={href} className="tm-card group block h-full p-5">
-      <h3 className="font-display text-lg font-bold text-white group-hover:text-brand-500">{tr(title)}</h3>
-      <p className="mt-1 text-base leading-relaxed text-body">{tr(body)}</p>
-    </Link>
+    <section>
+      <h2 className="font-display text-2xl font-bold text-white">{tr(title)}</h2>
+      <ul className="mt-4 divide-y divide-line border-y border-line">
+        {items.map((x) => (
+          <li key={x.title}><Link href={x.href} className="group flex items-center justify-between gap-4 py-4">
+            <span><span className="block font-display text-lg font-bold text-white group-hover:text-brand-500">{tr(x.title)}</span><span className="block text-base text-body">{tr(x.body)}</span></span>
+            <ArrowRight className="h-5 w-5 shrink-0 text-dim transition-transform group-hover:translate-x-1 group-hover:text-brand-500 motion-reduce:transition-none" aria-hidden />
+          </Link></li>
+        ))}
+      </ul>
+    </section>
   );
 }
 
-export default function PortfolioPage(): JSX.Element {
+export default function HomePage(): JSX.Element {
   const tr = useTr();
-  const router = useRouter();
-  const summary = usePortfolio();
-  const { resetDemo } = useDemoStore();
-  const { ready, factory } = useFactory();
-  const returning = ready && !factory.isExample;
-
-  const chartData = summary.rows.map((r) => ({
-    name: r.facilityId === 'fac-wb-metal' ? 'Metal (WB)' : 'Polymer (VZ)',
-    facilityId: r.facilityId,
-    gapRupees: r.maxExposureGap.value,
-    confidence: r.maxExposureGap.confidence,
-  }));
-
+  const { ready, site } = useBuilding();
+  const returning = ready && !site.isExample;
   return (
-    <div className="space-y-12">
-      {returning ? <MyFactory /> : <HomeHero />}
+    <div className="space-y-14 py-2 xl:py-6">
+      {returning && <MyBuilding />}
+      <Chooser heading={!returning} />
 
-      <StormToy />
-
-      <section aria-labelledby="steps" className="space-y-4">
-        <h2 id="steps" className="font-display text-2xl font-bold text-ink">{tr('From first estimate to finished work')}</h2>
-        <ol className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-          {[
-            { href: '/assess', title: 'Assess your own factory', body: 'Find your town, enter your numbers, and see your loss, your insurance gap and what to fix first.' },
-            { href: '/actions', title: 'Get the fixes done', body: 'Give each fix an owner, a date and a cost. Finish one and your estimate drops.' },
-            { href: '/plan', title: 'Make an emergency plan', body: 'Get a checklist for your factory to print and put on the wall.' },
-            { href: '/weather', title: 'Watch the weather', body: 'See whether this week brings dangerous rain or wind to your town, and what to do first.' },
-            { href: '/report', title: 'Share the report', body: 'Print one document for your bank, insurer or team.' },
-            { href: '/data', title: 'Keep it safe', body: 'Run several factories and download a backup. There are no accounts.' },
-          ].map((item) => <li key={item.href}><ToolCard {...item} /></li>)}
-        </ol>
-      </section>
-
-      <section aria-labelledby="practise" className="space-y-4">
-        <h2 id="practise" className="font-display text-2xl font-bold text-ink">{tr('Practise with your team')}</h2>
-        <div className="grid gap-4 sm:grid-cols-2">
-          {[
-            { href: '/drill', title: 'Play the disaster drill', body: 'Spend ₹20 lakh on protection, then face a disaster you did not see coming.' },
-            { href: '/inspect', title: 'Spot the danger', body: 'Find eight hidden hazards in a factory before the clock runs out.' },
-            { href: '/domino', title: 'Start a domino effect', body: 'Break one thing in a factory and try to stop the damage spreading.' },
-            { href: '/replay', title: 'Replay a real disaster', body: 'Step through Cyclone Amphan or the 2020 Visakhapatnam gas release, hour by hour.' },
-          ].map((item) => <ToolCard key={item.href} {...item} />)}
-        </div>
-      </section>
-
-      <section aria-labelledby="choose-facility" className="scroll-mt-16 space-y-4">
-        <div><h2 id="choose-facility" className="scroll-mt-20 font-display text-2xl font-bold text-ink">{tr('See a worked example')}</h2><p className="text-base text-body">{tr('Two fictional plants, worked through from risk to report.')}</p></div>
-        <div className="grid gap-4 md:grid-cols-2">
-          {summary.rows.map((row) => (
-            <div key={row.facilityId} className="flex min-w-0 flex-col border border-line bg-card p-5">
-              <h3 className="font-display text-lg font-bold text-ink">{row.name}</h3>
-              <p className="mt-2 text-sm text-muted-foreground">{tr('Biggest risk:')} <strong className="text-ink">{row.topRisk.label}</strong></p>
-              <p className="mt-1 text-sm text-muted-foreground">{tr('Insurance shortfall, worst case:')} <strong className="text-ink">{formatINR(row.maxExposureGap.value)}</strong></p>
-              <p className="mt-2 text-xs leading-relaxed text-muted-foreground">{tr('Compares the most it could lose with what its policy would pay. Not insurance advice.')}</p>
-              <Link href={`/facility/${row.facilityId}`} className="mt-5 inline-flex min-h-11 items-center justify-center border border-brand-500 bg-brand-500 px-4 py-2 font-display text-sm font-bold text-black hover:bg-white">{tr('Open this factory')}</Link>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      <details className="border border-line bg-card p-4 sm:p-5">
-        <summary className="cursor-pointer font-display text-base font-bold text-ink">{tr('Compare both sample factories')}</summary>
-        <div className="mt-5 space-y-6">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div className="space-y-1">
-          <div className="flex flex-wrap items-center gap-2">
-            <h2 className="text-2xl font-bold font-display text-ink">Both factories together</h2>
-
-          </div>
-          <p className="text-xs text-muted-foreground">
-            What the two sample factories could lose, and how ready they are.
-          </p>
-        </div>
-        <Button
-          variant="outline"
-          size="sm"
-          onClick={() => resetDemo()}
-          className="text-xs h-8 text-muted-foreground hover:text-ink flex items-center gap-1.5 self-start sm:self-auto"
-        >
-          <RotateCcw className="w-3.5 h-3.5" />
-          <span>Reset changes</span>
-        </Button>
+      <div className="grid gap-10 lg:grid-cols-2">
+        <List title="Before you build" items={BEFORE} />
+        <List title="Once it stands" items={AFTER} />
       </div>
 
-      {/* KPI Strip */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4">
-        <Metric
-          label="Total not insured"
-          tracked={summary.totalGap}
-          kind="inr"
-          size="md"
-          caption="Both factories, worst case"
-        />
-        <Metric
-          label="Urgent actions open"
-          tracked={{
-            value: summary.openCritical,
-            confidence: 0.555,
-            sourceIds: ['S-ASSUMPTION'],
-            assumptionIds: ['ASM-13'],
-            section: '§74',
-          }}
-          kind="count"
-          size="md"
-          caption="Priority score of 40 or more"
-        />
-        <Metric
-          label="Actions with proof"
-          tracked={summary.evidenceBackedRate}
-          kind="pct"
-          size="md"
-          caption="Finished, with evidence attached"
-        />
-        <Metric
-          label="Actions agreed"
-          tracked={summary.actionConversion}
-          kind="pct"
-          size="md"
-          caption="Share of open actions with a commitment"
-        />
-        <Metric
-          label="Average preparedness"
-          tracked={summary.meanPreparedness}
-          kind="score100"
-          size="md"
-          caption="Average of safety checks"
-        />
-      </div>
+      <section>
+        <h2 className="font-display text-2xl font-bold text-white">{tr('Rules loaded so far')}</h2>
+        <p className="mt-2 max-w-2xl text-base text-body">{tr('Read from the published documents and last checked on {d}. Each one says what is included and what is not.', { d: formatDay(CHECKED) })}</p>
+        <ul className="mt-4 grid border-l border-t border-line sm:grid-cols-2 xl:grid-cols-4">
+          {BOOKS.map((b) => <li key={b.id} className="border-b border-r border-line bg-card"><Link href={`/rules#${b.id}`} className="group block h-full p-4"><span className="block font-display text-base font-bold text-white group-hover:text-brand-500">{tr(b.id === 'blr' ? 'Bengaluru' : b.id === 'kol' ? 'Kolkata' : b.state)}</span><span className="block text-sm text-body">{b.cities.length > 2 ? tr('{a}, {b} and {n} more', { a: tr(b.cities[0]), b: tr(b.cities[1]), n: b.cities.length - 2 }) : b.year}</span></Link></li>)}
+        </ul>
+      </section>
 
-      {/* Facilities Table */}
-      <SectionCard
-        title="Side by side"
-
-        description="Select a row to open that factory."
-      >
-        <div className="border border-line overflow-x-auto" role="region" aria-label="Facility resilience table, scroll horizontally on small screens">
-          <Table className="min-w-[980px]">
-            <TableHeader className="bg-canvas">
-              <TableRow>
-                <TableHead className="text-xs font-semibold">Factory</TableHead>
-                <TableHead className="text-xs font-semibold">Biggest risk</TableHead>
-                <TableHead className="text-xs font-semibold">Preparedness</TableHead>
-                <TableHead className="text-xs font-semibold">Data filled in</TableHead>
-                <TableHead className="text-xs font-semibold">Emergency access</TableHead>
-                <TableHead className="text-xs font-semibold">Not insured, worst case</TableHead>
-                <TableHead className="text-xs font-semibold text-center">Urgent actions</TableHead>
-                <TableHead className="text-xs font-semibold">Largest loss</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {summary.rows.map((row) => (
-                <TableRow
-                  key={row.facilityId}
-                  onClick={() => router.push(`/facility/${row.facilityId}`)}
-                  className="cursor-pointer hover:bg-muted/40 transition-colors"
-                >
-                  <TableCell className="font-semibold text-xs text-brand-900">
-                    <div>{row.name}</div>
-                  </TableCell>
-                  <TableCell>
-                    <div className="flex items-center gap-1.5">
-                      <span className="text-xs font-medium">{row.topRisk.label}</span>
-                      <BandBadge band={row.topRisk.band} />
-                      <TrackedCell tracked={row.topRisk.Rnorm} kind="score100" facilityId={row.facilityId} />
-                    </div>
-                  </TableCell>
-                  <TableCell>
-                    <TrackedCell tracked={row.preparedness} kind="score100" facilityId={row.facilityId} />
-                  </TableCell>
-                  <TableCell>
-                    <TrackedCell tracked={row.completeness} kind="pct" facilityId={row.facilityId} />
-                  </TableCell>
-                  <TableCell>
-                    <div className="flex flex-col gap-0.5">
-                      <div className="flex items-center gap-1.5">
-                        <BandBadge band={row.accessBand} />
-                        <TrackedCell tracked={row.accessibility} kind="score100" facilityId={row.facilityId} />
-                      </div>
-                      {row.accessPartial && (
-                        <span className="text-xs text-white font-medium">
-                          Based on few response records
-                        </span>
-                      )}
-                    </div>
-                  </TableCell>
-                  <TableCell>
-                    <TrackedCell tracked={row.maxExposureGap} kind="inr" facilityId={row.facilityId} />
-                  </TableCell>
-                  <TableCell className="text-center font-bold text-xs">
-                    {row.openCritical}
-                  </TableCell>
-                  <TableCell>
-                    <div className="text-xs">
-                      <TrackedCell tracked={row.largestResidual.loss} kind="inr" facilityId={row.facilityId} />
-                    </div>
-                  </TableCell>
-                </TableRow>
-              ))}
-            </TableBody>
-          </Table>
+      <section className="max-w-3xl">
+        <h2 className="font-display text-2xl font-bold text-white">{tr('Before you rely on it')}</h2>
+        <div className="mt-4 divide-y divide-line border-y border-line">
+          {ASKED.map(([q, a]) => <details key={q} className="group py-1"><summary className="min-h-11 cursor-pointer py-3 text-base font-medium text-white hover:text-brand-500">{tr(q)}</summary><p className="pb-4 text-base leading-relaxed text-body">{tr(a)}</p></details>)}
         </div>
-
-        {summary.openCritical === 0 && (
-          <div className="mt-4">
-            <EmptyState
-              title="No open critical actions"
-              reason="All critical mitigation items have been verified or retired across the portfolio."
-              nextStep="Review the ledger for drift"
-            />
-          </div>
-        )}
-      </SectionCard>
-
-      {/* Gap Chart */}
-      <SectionCard
-        title="Not insured, by factory"
-
-        description="Building, machinery, stock and lost earnings that the policy would not pay for."
-      >
-        <div className="h-64 w-full pt-2">
-          <ResponsiveContainer width="100%" height="100%">
-            <BarChart data={chartData} margin={{ top: 10, right: 20, left: 20, bottom: 20 }}>
-              <XAxis dataKey="name" tick={{ fontSize: 12, fill: '#FFFFFF' }} />
-              <YAxis
-                tickFormatter={(v) => formatINR(v, { unit: 'cr', digits: 1 })}
-                tick={{ fontSize: 11, fill: '#A3A3A3' }}
-              />
-              <Tooltip
-                formatter={(value: unknown, _name: unknown, entry: unknown) => {
-                  const num = typeof value === 'number' ? value : Number(value) || 0;
-                  const item = entry as { payload?: { confidence?: number } };
-                  const conf = item?.payload?.confidence ?? 0.555;
-                  return [
-                    `${formatINR(num)} (data confidence: ${Math.round(conf * 100)}%)`,
-                    'Not insured',
-                  ];
-                }}
-              />
-              <Bar dataKey="gapRupees" fill="#FF2626" radius={0}>
-                {chartData.map((_entry, index) => (
-                  <Cell key={`cell-${index}`} fill="#FF2626" stroke="#A9A9A9" strokeWidth={1} />
-                ))}
-              </Bar>
-            </BarChart>
-          </ResponsiveContainer>
-        </div>
-
-        <div className="mt-3">
-          <Disclaimer variant="insurance" />
-        </div>
-      </SectionCard>
-        </div>
-      </details>
+        <p className="mt-4 text-base text-body"><Link href="/learn" className="underline hover:text-white">{tr('Practise with your team')}</Link>, {tr('or')} <Link href="/methodology" className="underline hover:text-white">{tr('read how the model works')}</Link>.</p>
+      </section>
     </div>
   );
 }

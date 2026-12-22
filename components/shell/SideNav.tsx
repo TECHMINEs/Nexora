@@ -8,20 +8,23 @@ import { usePathname } from 'next/navigation';
 import { cn } from '@/lib/utils';
 import type { SideNavProps } from '@/lib/types';
 import {
-  AlertTriangle, Ambulance, BookOpen, Building2, ChevronDown, ClipboardCheck, Database, FileCheck2, FileText, GitFork,
-  LayoutDashboard, ListChecks, Network, PlaySquare, Radio, RotateCw, Search, ShieldCheck, Umbrella, type LucideIcon,
+  AlertTriangle, Ambulance, BookOpen, Building2, ClipboardCheck, Database, DraftingCompass, FileCheck2, FileText, GitFork, GraduationCap,
+  LayoutDashboard, ListChecks, Network, PlaySquare, Radio, RotateCw, Scale, Search, ShieldCheck, Umbrella, type LucideIcon,
 } from 'lucide-react';
 
 interface Item { label: string; href: string; icon: LucideIcon }
 
-const YOURS: Item[] = [
-  { label: 'Home', href: '/', icon: LayoutDashboard },
-  { label: 'Assess your factory', href: '/assess', icon: ClipboardCheck },
+const PLAN: Item[] = [
+  { label: 'Design a building', href: '/design', icon: DraftingCompass },
+  { label: 'Building rules', href: '/rules', icon: Scale },
+];
+const KEEP: Item[] = [
+  { label: 'Check a building', href: '/assess', icon: ClipboardCheck },
   { label: 'Action list', href: '/actions', icon: ListChecks },
   { label: 'Emergency plan', href: '/plan', icon: FileCheck2 },
   { label: 'Weather watch', href: '/weather', icon: Radio },
   { label: 'Report', href: '/report', icon: FileText },
-  { label: 'Factories and backup', href: '/data', icon: Database },
+  { label: 'My buildings', href: '/data', icon: Database },
 ];
 const PRACTISE: Item[] = [
   { label: 'Disaster drill', href: '/drill', icon: PlaySquare },
@@ -47,6 +50,7 @@ export function SideNav({ activeFacilityId }: SideNavProps): JSX.Element {
     { label: 'Response plan', href: '/lifecycle', icon: GitFork },
   ];
   const inSample = sample.some((x) => x.href === pathname);
+  const practising = PRACTISE.some((x) => x.href === pathname);
 
   const links = (items: Item[]) => (
     <div className="flex flex-col gap-0.5">
@@ -68,14 +72,17 @@ export function SideNav({ activeFacilityId }: SideNavProps): JSX.Element {
 
   return (
     <nav className="flex w-full flex-col gap-6 p-4" aria-label={tr('Nexora sections')}>
-      <div className="space-y-1"><h2 className={head}>{tr('Your factory')}</h2>{links(YOURS)}</div>
-      <div className="space-y-1"><h2 className={head}>{tr('Practise')}</h2>{links(PRACTISE)}</div>
-      {/* The worked example has ten pages, so it opens only when wanted. */}
-      <details key={String(inSample)} open={inSample} className="group space-y-1">
-        <summary className={`${head} flex min-h-10 cursor-pointer list-none items-center justify-between hover:text-brand-500 [&::-webkit-details-marker]:hidden`}>{tr('Worked example')}<ChevronDown className="h-4 w-4 transition-transform group-open:rotate-180" aria-hidden /></summary>
-        {links(sample)}
-      </details>
-      {links([{ label: 'How the model works', href: '/methodology', icon: BookOpen }])}
+      {links([{ label: 'Home', href: '/', icon: LayoutDashboard }])}
+      <div className="space-y-1"><h2 className={head}>{tr('Before you build')}</h2>{links(PLAN)}</div>
+      <div className="space-y-1"><h2 className={head}>{tr('Once it stands')}</h2>{links(KEEP)}</div>
+      <div className="space-y-1">
+        <h2 className={head}>{tr('Learn')}</h2>
+        {links([{ label: 'Practise and learn', href: '/learn', icon: GraduationCap }])}
+        {/* The exercises and the ten pages of the worked example are listed only while someone is in them. */}
+        {practising && <div className="ml-4 border-l border-line">{links(PRACTISE)}</div>}
+        {inSample && <div className="ml-4 border-l border-line">{links(sample)}</div>}
+        {links([{ label: 'How the model works', href: '/methodology', icon: BookOpen }])}
+      </div>
     </nav>
   );
 }

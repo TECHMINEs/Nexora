@@ -3,20 +3,26 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { PlacePicker } from './PlacePicker';
 import { suggestLevels, summariseClimate } from '@/lib/engines/climate';
-import { useFactory, type Place } from '@/lib/factory';
+import { useBuilding, type Place } from '@/lib/buildings';
 import { formatDay } from '@/lib/format';
 import { useTr } from '@/lib/i18n';
 
+type Levels = ReturnType<typeof suggestLevels>;
 const LEVEL_NAME = { none: 'None', low: 'Low', medium: 'Medium', high: 'High' } as const;
 
-/** Looks up 30 years of weather for the factory's town and suggests flood and cyclone levels. */
-export function ClimatePanel(): JSX.Element {
+/** Looks up 30 years of weather for the site's town and suggests flood and cyclone levels. */
+export function ClimatePanel({ inUse, onUse, onPlace, auto = false }: {
+  /** Where the levels go. By default they go straight into the building’s answers. */
+  inUse?: Pick<Levels, 'flood'>; onUse?: (l: Levels) => void; onPlace?: (p: Place) => void;
+  /** Fetch straight away when a town is already set. */
+  auto?: boolean;
+} = {}): JSX.Element {
   const tr = useTr();
-  const { factory, update, setInput } = useFactory();
-  const { place, climate, input } = factory;
+  const { site, update, setInput } = useBuilding();
+  const { place, climate, input } = site;
   const [state, setState] = useState<'idle' | 'busy' | 'failed'>('idle');
   const ctl = useRef<AbortController | null>(null);
-  useEffect(() => { setState('idle'); return () => ctl.current?.abort(); }, [factory.id]);
+  useEffect(() => { setState('idle'); return () => ctl.current?.abort(); }, [site.id]);
 
   const load = async (p: Place) => {
     ctl.current?.abort();
@@ -36,10 +42,11 @@ export function ClimatePanel(): JSX.Element {
       if (!c.signal.aborted) setState('failed');
     }
   };
-  const pick = (p: Place) => { update((f) => ({ ...f, place: p, climate: null })); void load(p); };
+  useEffect(() => { if (auto && place && !climate) void load(place); }, [site.id]); // eslint-disable-line react-hooks/exhaustive-deps
+  const pick = (p: Place) => { onPlace?.(p); update((f) => ({ ...f, place: p, climate: null })); void load(p); };
 
   const s = climate && suggestLevels(climate);
-  const same = !!s && input.flood === s.flood && input.cyclone === s.cyclone;
+  const same = !!s && (inUse ? inUse.flood === s.flood : input.flood === s.flood && input.cyclone === s.cyclone);
   return (
     <div className="border border-line bg-black p-4 sm:col-span-2">
       {place && <p className="mb-3 font-display text-lg font-bold text-white">{place.name}{place.region && <span className="text-dim">, {place.region}</span>}</p>}
@@ -58,8 +65,8 @@ export function ClimatePanel(): JSX.Element {
               <dt>{tr('Days of heavy rain, 64.5 mm or more')}</dt><dd className="text-right text-white">{climate.heavyDays}</dd>
             </dl>
             <p className="mt-4 text-sm text-body">
-              {tr('Suggested: flood {a}, cyclone {b}.', { a: tr(LEVEL_NAME[s.flood]).toLowerCase(), b: tr(LEVEL_NAME[s.cyclone]).toLowerCase() })}{' '}
-              {same ? tr('You are using these.') : <button type="button" className="min-h-11 font-bold text-brand-500 underline" onClick={() => setInput(s)}>{tr('Use these levels')}</button>}
+              {tr(inUse ? 'Suggested flood level: {a}.' : 'Suggested: flood {a}, cyclone {b}.', { a: tr(LEVEL_NAME[s.flood]).toLowerCase(), b: tr(LEVEL_NAME[s.cyclone]).toLowerCase() })}{' '}
+              {same ? tr('You are using these.') : <button type="button" className="min-h-11 font-bold text-brand-500 underline" onClick={() => (onUse ?? setInput)(s)}>{tr('Use these levels')}</button>}
             </p>
             <p className="mt-1 text-sm text-dim">{tr('Weather for the area, not your exact site. Choose a higher flood level if you are low-lying, near a river or on the coast.')}</p>
           </>

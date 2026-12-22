@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { PlacePicker } from '@/components/assess/PlacePicker';
 import { RAIN_CLASS, weatherLevel, WIND_CLASS } from '@/lib/engines/climate';
 import { emergencyPlan } from '@/lib/engines/emergencyPlan';
-import { useFactory, type Place } from '@/lib/factory';
+import { useBuilding, type Place } from '@/lib/buildings';
 import { useForecast, worstOf } from '@/lib/forecast';
 import { useTr } from '@/lib/i18n';
 
@@ -23,23 +23,23 @@ const ADVICE = {
 
 export default function WeatherPage(): JSX.Element {
   const tr = useTr();
-  const { ready, factory, update } = useFactory();
+  const { ready, site, update } = useBuilding();
   const [place, setPlace] = useState<Place | null>(null);
-  // Start with the factory's own town once saved answers are loaded.
-  useEffect(() => { if (ready) setPlace(factory.place ?? CITIES[0]); }, [ready, factory.id]); // eslint-disable-line react-hooks/exhaustive-deps
+  // Start with the site's own town once saved answers are loaded.
+  useEffect(() => { if (ready) setPlace(site.place ?? CITIES[0]); }, [ready, site.id]); // eslint-disable-line react-hooks/exhaustive-deps
   const { days, failed, retry } = useForecast(place);
 
   const worst = days && worstOf(days);
   const wet = !!days && days.some((d) => d.rain >= RAIN_CLASS.heavy);
   const windy = !!days && days.some((d) => d.wind >= WIND_CLASS.storm);
   const jobs = [...(wet ? (['flood'] as const) : []), ...(windy ? (['cyclone'] as const) : [])]
-    .flatMap((h) => emergencyPlan(h, factory.input).filter((t) => t.stage === 'before').map((t) => ({ ...t, h })));
+    .flatMap((h) => emergencyPlan(h, site.input).filter((t) => t.stage === 'before').map((t) => ({ ...t, h })));
 
   return (
     <div className="space-y-6">
       <div>
         <h1 className="font-display text-3xl font-bold text-white">{tr('Weather watch')}</h1>
-        <p className="mt-2 max-w-2xl text-base text-body">{tr('The next seven days for any town in India, checked for rain and wind that could stop a factory.')}</p>
+        <p className="mt-2 max-w-2xl text-base text-body">{tr('The next seven days for any town in India, checked for rain and wind that could stop a building.')}</p>
       </div>
       <div className="grid items-start gap-6 xl:grid-cols-[1.4fr_1fr]">
         <div className="space-y-4">
@@ -55,9 +55,9 @@ export default function WeatherPage(): JSX.Element {
                     {jobs.map((t) => (
                       <li key={t.id}>
                         <label className="flex min-h-11 cursor-pointer items-start gap-3 py-2 text-base text-body">
-                          <input type="checkbox" className="mt-1 h-4 w-4 shrink-0 accent-[#FF2626]" checked={factory.planDone.includes(t.id)}
+                          <input type="checkbox" className="mt-1 h-4 w-4 shrink-0 accent-[#FF2626]" checked={site.planDone.includes(t.id)}
                             onChange={(e) => update((f) => ({ ...f, planDone: e.target.checked ? [...f.planDone, t.id] : f.planDone.filter((x) => x !== t.id) }))} />
-                          <span className={factory.planDone.includes(t.id) ? 'line-through opacity-60' : ''}>{tr(t.text)}</span>
+                          <span className={site.planDone.includes(t.id) ? 'line-through opacity-60' : ''}>{tr(t.text)}</span>
                         </label>
                       </li>
                     ))}
@@ -89,7 +89,7 @@ export default function WeatherPage(): JSX.Element {
         </div>
         <section className="border border-line bg-card p-5">
           <h2 className="font-display text-lg font-bold text-white">{tr('Choose a town')}</h2>
-          {factory.place && !same(place, factory.place) && <button type="button" className="mt-2 min-h-11 font-bold text-brand-500 underline" onClick={() => setPlace(factory.place)}>{tr('Back to my town, {t}', { t: factory.place.name })}</button>}
+          {site.place && !same(place, site.place) && <button type="button" className="mt-2 min-h-11 font-bold text-brand-500 underline" onClick={() => setPlace(site.place)}>{tr('Back to my town, {t}', { t: site.place.name })}</button>}
           <div className="mt-3"><PlacePicker place={place} onPick={setPlace} /></div>
           <div className="mt-4 flex flex-wrap gap-2" role="group" aria-label={tr('Common cities')}>
             {CITIES.map((c) => (
@@ -97,7 +97,7 @@ export default function WeatherPage(): JSX.Element {
                 className={`min-h-11 border px-3 text-sm font-bold ${same(place, c) ? 'border-brand-500 bg-brand-500 text-black' : 'border-line bg-black text-white hover:border-white'}`}>{c.name}</button>
             ))}
           </div>
-          {place && !same(factory.place, place) && (
+          {place && !same(site.place, place) && (
             <button type="button" className="mt-4 min-h-11 w-full border border-stroke px-4 text-sm font-bold text-white hover:border-white" onClick={() => update((f) => ({ ...f, place, climate: null }))}>{tr('Make {t} my town', { t: place.name })}</button>
           )}
         </section>

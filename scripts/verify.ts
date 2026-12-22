@@ -10,10 +10,15 @@ import { demoReducer, initialDemoState, parseSavedState } from '../lib/store';
 import { dependencyEdges, dependencyNodes } from '../data';
 import { dominoChances, dominoRows } from '../lib/engines/domino';
 import { emergencyPlan } from '../lib/engines/emergencyPlan';
-import { assess, bestPlan, BLANK_INPUT, checkPolicy, EXAMPLE_INPUT, sanitizeInput } from '../lib/engines/assessment';
+import { assess, bestPlan, BLANK_INPUT, checkPolicy, EXAMPLE_INPUT, HAZARDS, sanitizeInput } from '../lib/engines/assessment';
 import { isLate, newAction, progress, setStatus, toCalendar } from '../lib/engines/actions';
 import { suggestLevels, summariseClimate, weatherLevel } from '../lib/engines/climate';
-import { blankFactory, parseSaved } from '../lib/factory';
+import { bookById, bookFor, bookForPlace, BOOKS, isStale, type RuleQuery } from '../lib/rules';
+import { nearestTown } from '../lib/towns';
+import { buildD, buildW, checkDesign, cleanDesign, fitToRules, fixAll, levelsOf, newDesign, refit, requiredSetbacks, toDxf, toInput, unprotected } from '../lib/engines/design';
+import { exampleFor } from '../lib/engines/examples';
+import { type BuildingUse, USES } from '../lib/engines/uses';
+import { blankBuilding, parseSaved } from '../lib/buildings';
 
 let passed = 0;
 let failed = 0;
@@ -854,17 +859,28 @@ approxRupees('E-IX-6-res', sb1_ix6.residual.total.value, 2_38_50_000);
 // Underinsurance and policy type
 {
   // Stock worth 100 L insured for 50 L: a claim is paid at half. Fire at medium, untested: 0.5 x 0.55 x 100 L = 27.5 L loss.
-  const half = assess({ ...BLANK_INPUT, stock: 100, fire: 'medium', insuredStock: 50, deductible: 1 }).outcomes[0];
+  const half = assess({ ...BLANK_INPUT, use: 'shop', stock: 100, fire: 'medium', insuredStock: 50, deductible: 1 }).outcomes[0];
   approxRupees('AVG-loss', half.loss, 27_50_000);
   approxRupees('AVG-paid', half.insured, 12_75_000); // 27.5 / 2 - 1
   approxRupees('AVG-cut', half.averageCut, 13_75_000); // (27.5 - 1) - 12.75
   approxRupees('AVG-sum', half.insured + half.uninsured, half.loss);
-  const waived = assess({ ...BLANK_INPUT, stock: 100, fire: 'medium', insuredStock: 85, deductible: 1 }).outcomes[0];
+  const waived = assess({ ...BLANK_INPUT, use: 'shop', stock: 100, fire: 'medium', insuredStock: 85, deductible: 1 }).outcomes[0];
   approxRupees('AVG-waived', waived.insured, 26_50_000);
   assert('AVG-none', waived.averageCut === 0);
-  assert('POL-sookshma', checkPolicy({ ...BLANK_INPUT, building: 500 }).kind === 'sookshma');
-  assert('POL-laghu', checkPolicy({ ...BLANK_INPUT, building: 501 }).kind === 'laghu' && checkPolicy({ ...BLANK_INPUT, building: 5000 }).kind === 'laghu');
-  assert('POL-large', checkPolicy({ ...BLANK_INPUT, building: 5001, insuredBuilding: 4900 }).items[0].payShare < 1);
+  assert('POL-sookshma', checkPolicy({ ...BLANK_INPUT, use: 'shop', building: 500 }).kind === 'sookshma');
+  assert('POL-laghu', checkPolicy({ ...BLANK_INPUT, use: 'shop', building: 501 }).kind === 'laghu' && checkPolicy({ ...BLANK_INPUT, use: 'shop', building: 5000 }).kind === 'laghu');
+  assert('POL-large', checkPolicy({ ...BLANK_INPUT, use: 'shop', building: 5001, insuredBuilding: 4900 }).items[0].payShare < 1);
+  // The home policy pays in full up to the amount insured, however little that is
+  const homely = { ...BLANK_INPUT, building: 100, insuredBuilding: 40, fire: 'high' as const, fireTested: false };
+  assert('POL-griha', checkPolicy(homely).kind === 'griha' && checkPolicy(homely).items[0].payShare === 1);
+  assert('POL-griha-cut', assess(homely).outcomes[0].averageCut === 0 && assess({ ...homely, use: 'shop' }).outcomes[0].averageCut > 0);
+  // Earthquake, high: 0.35 x 0.8 of a 1 crore building, plus a tenth of that to clear up
+  const quake = { ...BLANK_INPUT, building: 100, earthquake: 'high' as const, insuredBuilding: 100 };
+  approx('QK-loss', assess(quake).outcomes[0].loss, 0.35 * 0.8 * 1e7 * 1.1);
+  assert('QK-uncovered', assess(quake).outcomes[0].insured === 0 && assess({ ...quake, quakeCovered: true }).outcomes[0].insured > 0);
+  assert('QK-fixes', ['quake', 'quakecover'].every((id) => assess(quake).fixes.some((f) => f.id === id)));
+  assert('USE-legacy', sanitizeInput({ name: 'x' }).use === 'factory' && sanitizeInput({ use: 'castle' }).use === 'factory' && sanitizeInput({ use: 'school' }).use === 'school');
+  assert('USE-ids', USES.length === 12 && USES.every((u) => new Set(u.safety.map((p) => p.id)).size === u.safety.length && u.safety.length >= 4));
   assert('POL-empty', checkPolicy(BLANK_INPUT).items.every((x) => x.payShare === 1));
 }
 
@@ -877,6 +893,10 @@ approxRupees('E-IX-6-res', sb1_ix6.residual.total.value, 2_38_50_000);
   const p = progress(two);
   assert('ACT-progress', p.before > p.now && p.before === progress(start).now);
   assert('ACT-undo', JSON.stringify(setStatus(setStatus(two, 'b', 'todo', ''), 'a', 'doing', '').input) === JSON.stringify(EXAMPLE_INPUT));
+  const safe = { input: exampleFor('house'), actions: [newAction('g', 'Gas', 'safety:gas'), newAction('w', 'Wiring', 'safety:wiring')] };
+  const bothSafe = setStatus(setStatus(safe, 'g', 'done', '2026-12-22'), 'w', 'done', '2026-12-22');
+  assert('ACT-safety', bothSafe.input.safety.join() === 'gas,wiring' && setStatus(bothSafe, 'g', 'todo', '').input.safety.join() === 'wiring');
+  assert('USE-examples', USES.every((u) => { const r = assess(exampleFor(u.id)); return r.outcomes.length === 5 && r.fixes.length >= 3 && r.outcomes[0].loss > 0; }));
   assert('ACT-custom', JSON.stringify(setStatus(start, 'c', 'done', '2026-12-22').input) === JSON.stringify(EXAMPLE_INPUT));
   // An answer edited after the action was finished is the visitor's, and stays
   const power = setStatus({ input: EXAMPLE_INPUT, actions: [newAction('d', 'Power', 'backup')] }, 'd', 'done', '2026-12-22');
@@ -893,7 +913,7 @@ approxRupees('E-IX-6-res', sb1_ix6.residual.total.value, 2_38_50_000);
   assert('CLI-suggest', suggestLevels(c).flood === 'medium' && suggestLevels(c).cyclone === 'medium');
   assert('CLI-empty', summariseClimate([], [], []) === null);
   assert('CLI-level', weatherLevel(64.4, 61) === 'Normal' && weatherLevel(64.5, 0) === 'Watch' && weatherLevel(0, 88) === 'Alert');
-  const f = { ...blankFactory('q'), isExample: false, actions: [newAction('a', 'Raise', 'raise')] };
+  const f = { ...blankBuilding('q'), isExample: false, actions: [newAction('a', 'Raise', 'raise')] };
   const text = JSON.stringify({ activeId: 'q', factories: [setStatus(f, 'a', 'done', '2026-12-22')] });
   assert('SAVE-roundtrip', JSON.stringify(parseSaved(text)) === text);
   assert('SAVE-bad', parseSaved('{') === null && parseSaved(null) === null && parseSaved('{"factories":[]}') === null);
@@ -914,12 +934,87 @@ approxRupees('E-IX-6-res', sb1_ix6.residual.total.value, 2_38_50_000);
 }
 
 // Emergency plan
-for (const h of ['flood', 'cyclone', 'fire', 'power'] as const) {
-  const tasks = emergencyPlan(h, EXAMPLE_INPUT);
-  assert(`PLAN-unique-${h}`, new Set(tasks.map((t) => t.id)).size === tasks.length);
-  assert(`PLAN-stages-${h}`, ['now', 'before', 'during', 'after'].every((s) => tasks.some((t) => t.stage === s)));
+for (const u of USES) for (const h of HAZARDS) {
+  const tasks = emergencyPlan(h, { ...EXAMPLE_INPUT, use: u.id });
+  assert(`PLAN-unique-${u.id}-${h}`, new Set(tasks.map((t) => t.id)).size === tasks.length);
+  assert(`PLAN-stages-${u.id}-${h}`, ['now', 'before', 'during', 'after'].every((s) => tasks.some((t) => t.stage === s)));
 }
 assert('PLAN-tailored', emergencyPlan('flood', EXAMPLE_INPUT).some((t) => t.id === 'fl-drain') && !emergencyPlan('flood', { ...EXAMPLE_INPUT, waterlogging: false }).some((t) => t.id === 'fl-drain'));
+
+// Rules library: figures checked against the published tables
+{
+  const q = (use: BuildingUse, plotW: number, plotD: number, road: number, height: number, more: Partial<RuleQuery> = {}): RuleQuery => ({ use, plotW, plotD, road, height, floors: 2, units: 1, stilt: false, footprint: 80, floorArea: 160, ...more });
+  const gaps = (id: string, x: RuleQuery) => { const s = bookById(id).setbacks(x)?.value; return s ? [s.front, s.rear, s.side1, s.side2].map((n) => Math.round(n * 100) / 100).join('/') : 'none'; };
+  assert('RULE-up-140', gaps('up', q('house', 7, 20, 9, 7)) === '1/0/0/0');
+  assert('RULE-up-150', gaps('up', q('house', 10, 15, 9, 7)) === '3/1.5/0/0');
+  assert('RULE-up-1200', gaps('up', q('house', 30, 40, 9, 7)) === '6/6/1.5/1.5');
+  assert('RULE-up-shop', gaps('up', q('shop', 20, 20, 12, 9)) === '4.5/3/1.5/1.5');
+  assert('RULE-up-tall', gaps('up', q('office', 30, 40, 24, 20)) === '6/6/6/6' && gaps('up', q('office', 30, 40, 24, 55)) === '15/12/12/12');
+  approx('RULE-up-far', bookById('up').far(q('house', 14, 20, 9, 7))!.value * 280, 534); // the bye-law's own worked example
+  assert('RULE-mh', gaps('mh', q('house', 10, 20, 9, 7)) === '3/1.5/1.5/1.5' && gaps('mh', q('house', 15, 30, 30, 10)) === '6/3/3/3');
+  assert('RULE-mh-tall', gaps('mh', q('apartments', 25, 40, 18, 20, { stilt: true })) === '4.5/3.4/3.4/3.4');
+  assert('RULE-mh-special', gaps('mh', q('shop', 40, 50, 18, 10, { footprint: 600 })) === '6/6/6/6');
+  assert('RULE-tn-self', gaps('tn', q('house', 10, 20, 6, 9)) === '1.5/1/1/1' && gaps('tn', q('house', 8, 20, 6, 7)) === '1.5/0/1/0');
+  assert('RULE-tn', gaps('tn', q('house', 15, 20, 10, 9)) === '3/1.5/1.5/1.5' && gaps('tn', q('apartments', 25, 30, 20, 15, { units: 20 })) === '4.5/2.5/2.5/2.5');
+  assert('RULE-tn-high', gaps('tn', q('apartments', 25, 30, 20, 19)) === 'none');
+  assert('RULE-gj', gaps('gj', q('house', 12, 20, 9, 7)) === '2.5/2/1.5/0' && gaps('gj', q('office', 30, 40, 18, 20)) === '6/4/4/4' && gaps('gj', q('factory', 30, 30, 12, 8)) === '3/4.5/4.5/4.5');
+  assert('RULE-kl', gaps('kl', q('house', 12, 20, 6, 9)) === '3/1.5/1/1' && gaps('kl', q('house', 12, 20, 6, 14)) === '4/2.5/2/2' && gaps('kl', q('house', 6, 20, 6, 7)) === '1.8/1/0.6/0.6');
+  assert('RULE-blr', gaps('blr', q('house', 9, 12, 9, 9)) === '0.9/0.7/0.7/0' && gaps('blr', q('house', 15, 24, 9, 9)) === '2.88/1.92/1.2/1.2' && gaps('blr', q('office', 9, 12, 9, 9)) === 'none');
+  assert('RULE-dl', gaps('dl', q('house', 10, 20, 9, 9)) === '3/0/0/0' && bookById('dl').far(q('house', 10, 20, 9, 9))!.value === 3 && gaps('dl', q('shop', 10, 20, 9, 9)) === 'none');
+  assert('RULE-kol', gaps('kol', q('house', 10, 20, 6, 9)) === '1.2/3/1.2/1.2' && bookById('kol').far(q('house', 10, 20, 6, 9))!.value === 1.75);
+  approx('RULE-kol-cover', bookById('kol').coverage(q('house', 14, 25, 6, 9))!.value, 55);
+  assert('RULE-cities', BOOKS.every((b) => b.cities.length > 0 && b.source.url.startsWith('https://')) && bookFor('Pune').id === 'mh' && bookFor('Leh').id === 'in');
+  assert('RULE-place', bookForPlace({ name: 'Satara', region: 'Maharashtra' }).id === 'mh' && bookForPlace({ name: 'Mumbai', region: 'Maharashtra' }).id === 'in' && bookForPlace({ name: 'Mysuru', region: 'Karnataka' }).id === 'in' && bookForPlace({ name: 'Rohini', region: 'National Capital Territory of Delhi' }).id === 'dl');
+  assert('RULE-stale', !isStale('2026-12-31') && isStale('2028-01-01'));
+  assert('TOWN-zones', nearestTown({ lat: 28.6, lon: 77.2 }).town.zone === 'IV' && nearestTown({ lat: 26.2, lon: 91.7 }).town.zone === 'V' && nearestTown({ lat: 12.9, lon: 77.6 }).town.zone === 'II');
+}
+
+// Building designer: every kind of building, in every rule book, on small to large plots
+{
+  let bad = '', designs = 0, unfixed = '';
+  for (const book of ['up', 'mh', 'tn', 'gj', 'kl', 'blr', 'dl', 'kol', 'in']) for (const u of USES) for (const [plotW, plotD, road] of [[6, 12, 6], [9, 12, 9], [12, 18, 9], [15, 27, 12], [30, 40, 18], [60, 90, 30]]) {
+    const tag = `${book} ${u.id} ${plotW}x${plotD}`;
+    const d = newDesign({ use: u.id, bookId: book, zone: 'IV', zoneFrom: 'x', wind: 47, plotW, plotD, road });
+    designs++;
+    const W = buildW(d), D = buildD(d);
+    for (const l of levelsOf(d)) {
+      const rooms = d.plans[l];
+      if (W >= 2.5 && D >= 2.5 && rooms.length === 0) bad ||= `${tag} ${l} empty`;
+      if (rooms.some((r) => r.x < -0.01 || r.y < -0.01 || r.x + r.w > W + 0.11 || r.y + r.d > D + 0.11 || !(r.w > 0 && r.d > 0))) bad ||= `${tag} ${l} outside`;
+    }
+    const checks = checkDesign(d);
+    if (checks.some((c) => c.id.startsWith('overlap'))) bad ||= `${tag} overlap`;
+    if (new Set(checks.map((c) => c.id)).size !== checks.length) bad ||= `${tag} duplicate check`;
+    const set = requiredSetbacks(d);
+    if (set && W >= 2.5 && D >= 2.5 && checks.some((c) => ['front', 'rear', 'left', 'right'].includes(c.id) && c.state === 'fix')) unfixed ||= tag;
+    if (JSON.stringify(cleanDesign(JSON.parse(JSON.stringify(d)))) !== JSON.stringify(d)) bad ||= `${tag} save`;
+  }
+  assert(`DES-layouts (${bad || designs})`, bad === '' && designs === 648);
+  assert(`DES-gaps-met (${unfixed})`, unfixed === '');
+  const d = newDesign({ use: 'house', bookId: 'up', zone: 'IV', zoneFrom: 'Lucknow', wind: 47, plotW: 12, plotD: 18, road: 9 });
+  assert('DES-clean-start', checkDesign(d).filter((c) => c.state === 'fix' && c.topic !== 'inside').length === 0);
+  const tight = { ...d, gaps: { ...d.gaps, front: 0.5 }, plinth: 0.1, fire: false, floors: 6, frame: false };
+  const ids = checkDesign(tight).filter((c) => c.state === 'fix').map((c) => c.id);
+  assert('DES-finds', ['front', 'far', 'height', 'plinth', 'alarm', 'frame'].every((id) => ids.includes(id)));
+  assert('DES-fixes', checkDesign(fixAll(tight)).filter((c) => c.state === 'fix' && c.fix).length === 0);
+  const grown = refit(d, { ...d, gaps: { ...d.gaps, front: d.gaps.front + 2 } });
+  assert('DES-refit', grown.plans.G.length === d.plans.G.length && grown.plans.G.every((r) => r.y + r.d <= buildD(grown) + 0.11));
+  const wet = { ...d, floodDepth: 1 };
+  assert('DES-flood', checkDesign(wet).some((c) => c.id === 'flood' && c.state === 'fix') && toInput(wet).equipmentOnGround && !toInput(fixAll(wet)).equipmentOnGround);
+  const worst = (x: typeof d) => Math.max(...assess(toInput(x)).outcomes.map((o) => o.loss));
+  assert('DES-protects', worst(unprotected(wet)) > worst(fixAll(wet)) * 1.5);
+  approx('DES-value', toInput(d).building, Math.round(buildW(d) * buildD(d) * d.floors * 20000 / 1e5));
+  const wide = newDesign({ use: 'hotel', bookId: 'kl', zone: 'III', zoneFrom: 'x', wind: 39, plotW: 25, plotD: 35, road: 15 });
+  assert('DES-coverage', checkDesign(wide).find((c) => c.id === 'coverage')!.state === 'ok');
+  const campus = newDesign({ use: 'school', bookId: 'in', zone: 'III', zoneFrom: 'x', wind: 39, plotW: 60, plotD: 90, road: 15 });
+  assert('DES-daylight', Math.min(buildW(campus), buildD(campus)) <= 17.05 && !checkDesign(campus).some((c) => c.id === 'light'));
+  const typed = fitToRules({ ...d, bookId: 'in', floors: 5, own: { ...d.own, far: 1.2, height: 9 } });
+  assert('DES-own-limits', ['far', 'height'].every((id) => checkDesign(typed).find((c) => c.id === id)!.state === 'ok'));
+  assert('DES-own-rules', requiredSetbacks({ ...d, bookId: 'in' }) === null && requiredSetbacks({ ...d, bookId: 'in', own: { ...d.own, front: 2 } })!.value.front === 2);
+  assert('DES-junk', cleanDesign({ use: 'castle' }) === null && cleanDesign(null) === null && cleanDesign({ use: 'house', plotW: 1e9, plans: { G: [5, { kind: 'moat' }] } })!.plans.G.length === 0);
+  const dxf = toDxf(d).split('\n');
+  assert('DES-dxf', dxf.length % 2 === 1 && dxf[dxf.length - 2] === 'EOF' && dxf.filter((x) => x === 'LINE').length === 4 * (2 + 2 + d.plans.G.length + d.plans.U.length));
+}
 
 // Saved progress
 {

@@ -13,9 +13,9 @@ export type IsoDate = string;         // 'YYYY-MM-DD'
 export type IsoDateTime = string;     // 'YYYY-MM-DDTHH:mm:ss+05:30'
 export type Score5 = 1 | 2 | 3 | 4 | 5;
 
-export type HazardType = 'flood' | 'cyclone' | 'power' | 'toxic_release' | 'fire';
+export type HazardType = 'flood' | 'cyclone' | 'power' | 'toxic_release' | 'fire' | 'earthquake';
 export type HazardClass = 'hydromet' | 'chemical_industrial' | 'infrastructure';
-export type Peril = 'stfi' | 'fire_explosion' | 'utility_failure' | 'toxic_release';
+export type Peril = 'stfi' | 'fire_explosion' | 'utility_failure' | 'toxic_release' | 'earthquake';
 export type Band = 'High' | 'Medium' | 'Low' | 'Unknown';
 export type AccessBand = 'Good' | 'Medium' | 'Poor' | 'Unknown';
 export type ConfidenceTier = 'strong' | 'fair' | 'weak';

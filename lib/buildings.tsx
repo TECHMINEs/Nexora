@@ -3,23 +3,27 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { EXAMPLE_INPUT, sanitizeInput, type AssessmentInput } from './engines/assessment';
 import type { ActionItem, ActionStatus } from './engines/actions';
+import { cleanDesign, type Design } from './engines/design';
 import type { ClimateSummary } from './engines/climate';
 
 export interface Place { name: string; region: string; lat: number; lon: number }
-export interface FactoryRecord {
+export interface BuildingRecord {
   id: string; isExample: boolean; input: AssessmentInput; place: Place | null; climate: ClimateSummary | null;
   actions: ActionItem[]; planDone: string[]; contacts: string[];
+  /** Set when the building is still on paper. */
+  design: Design | null;
 }
-interface Saved { activeId: string; factories: FactoryRecord[] }
+// Still called `factories` in storage and backups, so files saved by earlier versions keep opening.
+interface Saved { activeId: string; factories: BuildingRecord[] }
 
 const KEY = 'nexora-own-v2';
-export const MAX_FACTORIES = 20;
+export const MAX_BUILDINGS = 20;
 export const CONTACT_ROLES = ['Person in charge', 'Night shift lead', 'Electrician', 'Insurer'];
 
 export const newId = (): string => Math.random().toString(36).slice(2, 10);
 export const isoDay = (d = new Date()): string => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-export const blankFactory = (id = newId()): FactoryRecord => ({
-  id, isExample: true, input: EXAMPLE_INPUT, place: null, climate: null, actions: [], planDone: [], contacts: CONTACT_ROLES.map(() => ''),
+export const blankBuilding = (id = newId()): BuildingRecord => ({
+  id, isExample: true, input: EXAMPLE_INPUT, place: null, climate: null, actions: [], planDone: [], contacts: CONTACT_ROLES.map(() => ''), design: null,
 });
 
 type Raw = Record<string, unknown>;
@@ -35,7 +39,7 @@ function patchOf(v: unknown): Partial<AssessmentInput> {
   return Object.fromEntries(Object.keys(obj(v)).filter((k) => k in clean).map((k) => [k, clean[k]])) as Partial<AssessmentInput>;
 }
 
-function cleanRecord(v: unknown): FactoryRecord {
+function cleanRecord(v: unknown): BuildingRecord {
   const r = obj(v), p = obj(r.place), c = obj(r.climate), wet = obj(c.wettest), wind = obj(c.windiest);
   const contacts = list(r.contacts);
   return {
@@ -51,18 +55,19 @@ function cleanRecord(v: unknown): FactoryRecord {
         id: str(a.id, 40) || newId(), fixId: str(a.fixId, 40) || null, title: str(a.title), owner: str(a.owner, 80), due: day(a.due),
         cost: Math.max(0, num(a.cost)), status: (['todo', 'doing', 'done'] as const).find((s) => s === a.status) ?? ('todo' as ActionStatus),
         doneOn: day(a.doneOn), saved: num(a.saved),
-        savedOn: (['flood', 'cyclone', 'power', 'fire'] as const).find((h) => h === a.savedOn) ?? ('' as const), before: patchOf(a.before), after: patchOf(a.after),
+        savedOn: (['flood', 'cyclone', 'earthquake', 'power', 'fire'] as const).find((h) => h === a.savedOn) ?? ('' as const), before: patchOf(a.before), after: patchOf(a.after),
       };
     }),
     planDone: list(r.planDone).filter((x): x is string => typeof x === 'string').slice(0, 200),
     contacts: CONTACT_ROLES.map((_, i) => str(contacts[i], 80)),
+    design: cleanDesign(r.design),
   };
 }
 
 export function parseSaved(text: string | null): Saved | null {
   try {
     const raw = obj(JSON.parse(text ?? 'null'));
-    const factories = list(raw.factories).slice(0, MAX_FACTORIES).map(cleanRecord);
+    const factories = list(raw.factories).slice(0, MAX_BUILDINGS).map(cleanRecord);
     if (factories.length === 0) return null;
     return { activeId: factories.some((f) => f.id === raw.activeId) ? String(raw.activeId) : factories[0].id, factories };
   } catch { return null; }
@@ -78,21 +83,21 @@ function migrate(): Saved | null {
   return { activeId: f.id, factories: [f] };
 }
 
-interface FactoryApi {
+interface BuildingApi {
   /** False until saved data has been read, so pages can avoid flashing the example. */
-  ready: boolean; saveFailed: boolean; factory: FactoryRecord; factories: FactoryRecord[];
-  update: (change: (f: FactoryRecord) => FactoryRecord) => void;
+  ready: boolean; saveFailed: boolean; site: BuildingRecord; sites: BuildingRecord[];
+  update: (change: (f: BuildingRecord) => BuildingRecord) => void;
   setInput: (patch: Partial<AssessmentInput>) => void;
   select: (id: string) => void;
-  add: (f: FactoryRecord) => void;
+  add: (f: BuildingRecord) => void;
   remove: (id: string) => void;
   replaceAll: (s: Saved | null) => void;
   exportText: () => string;
 }
-const Ctx = createContext<FactoryApi | null>(null);
-const fresh = (): Saved => ({ activeId: 'first', factories: [blankFactory('first')] });
+const Ctx = createContext<BuildingApi | null>(null);
+const fresh = (): Saved => ({ activeId: 'first', factories: [blankBuilding('first')] });
 
-export function FactoryProvider({ children }: { children: React.ReactNode }): JSX.Element {
+export function BuildingProvider({ children }: { children: React.ReactNode }): JSX.Element {
   const [saved, setSaved] = useState<Saved>(fresh);
   const [ready, setReady] = useState(false);
   const [saveFailed, setSaveFailed] = useState(false);
@@ -116,15 +121,15 @@ export function FactoryProvider({ children }: { children: React.ReactNode }): JS
     try { localStorage.setItem(KEY, JSON.stringify(saved)); setSaveFailed(false); } catch { setSaveFailed(true); }
   }, [ready, saved]);
 
-  const update = useCallback((change: (f: FactoryRecord) => FactoryRecord) => {
+  const update = useCallback((change: (f: BuildingRecord) => BuildingRecord) => {
     setSaved((s) => ({ ...s, factories: s.factories.map((f) => (f.id === s.activeId ? change(f) : f)) }));
   }, []);
 
-  const api = useMemo<FactoryApi>(() => ({
-    ready, saveFailed, factories: saved.factories, factory: saved.factories.find((f) => f.id === saved.activeId) ?? saved.factories[0], update,
+  const api = useMemo<BuildingApi>(() => ({
+    ready, saveFailed, sites: saved.factories, site: saved.factories.find((f) => f.id === saved.activeId) ?? saved.factories[0], update,
     setInput: (patch) => update((f) => ({ ...f, isExample: false, input: { ...f.input, ...patch } })),
     select: (id) => setSaved((s) => ({ ...s, activeId: id })),
-    add: (f) => setSaved((s) => (s.factories.length >= MAX_FACTORIES ? s : { activeId: f.id, factories: [...s.factories, f] })),
+    add: (f) => setSaved((s) => (s.factories.length >= MAX_BUILDINGS ? s : { activeId: f.id, factories: [...s.factories, f] })),
     remove: (id) => setSaved((s) => {
       const factories = s.factories.filter((f) => f.id !== id);
       return factories.length ? { activeId: id === s.activeId ? factories[0].id : s.activeId, factories } : fresh();
@@ -136,9 +141,9 @@ export function FactoryProvider({ children }: { children: React.ReactNode }): JS
   return <Ctx.Provider value={api}>{children}</Ctx.Provider>;
 }
 
-export function useFactory(): FactoryApi {
+export function useBuilding(): BuildingApi {
   const v = useContext(Ctx);
-  if (!v) throw new Error('useFactory needs FactoryProvider');
+  if (!v) throw new Error('useBuilding needs BuildingProvider');
   return v;
 }
 

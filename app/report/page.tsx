@@ -5,8 +5,9 @@ import { Printer } from 'lucide-react';
 import { PolicyCheck } from '@/components/assess/PolicyCheck';
 import { StartFirst } from '@/components/shell/StartFirst';
 import { assess } from '@/lib/engines/assessment';
+import { profileOf } from '@/lib/engines/uses';
 import { progress } from '@/lib/engines/actions';
-import { CONTACT_ROLES, isoDay, useFactory } from '@/lib/factory';
+import { CONTACT_ROLES, isoDay, useBuilding } from '@/lib/buildings';
 import { formatDay, formatINR } from '@/lib/format';
 import { useTr } from '@/lib/i18n';
 
@@ -22,13 +23,13 @@ function Part({ title, children }: { title: string; children: React.ReactNode })
 
 export default function ReportPage(): JSX.Element {
   const tr = useTr();
-  const { ready, factory } = useFactory();
-  const { input, place, climate, actions, contacts } = factory;
+  const { ready, site } = useBuilding();
+  const { input, place, climate, actions, contacts } = site;
   const result = useMemo(() => assess(input), [input]);
   const moved = useMemo(() => progress({ input, actions }), [input, actions]);
 
   if (!ready) return <div className="min-h-[60vh]" />;
-  if (factory.isExample || result.outcomes.length === 0) return <StartFirst title="Your report" body="Assess your factory and everything comes together here: losses, insurance, actions and contacts, ready to print for your bank, insurer or team." />;
+  if (site.isExample || result.outcomes.length === 0) return <StartFirst title="Your report" body="Check your building and everything comes together here: losses, insurance, actions and contacts, ready to print for your bank, insurer or team." />;
 
   const worst = result.outcomes[0];
   const people = CONTACT_ROLES.map((r, i) => [r, contacts[i]]).filter(([, v]) => v);
@@ -37,8 +38,8 @@ export default function ReportPage(): JSX.Element {
     <div className="mx-auto max-w-4xl space-y-5">
       <header className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="font-display text-3xl font-bold text-white">{input.name || tr('My factory')}</h1>
-          <p className="mt-1 text-base text-body">{tr('Disaster readiness report')}, {formatDay(isoDay())}{place && `. ${place.name}${place.region ? `, ${place.region}` : ''}`}</p>
+          <h1 className="font-display text-3xl font-bold text-white">{input.name || tr('My building')}</h1>
+          <p className="mt-1 text-base text-body">{tr(profileOf(input.use).label)}. {tr('Disaster readiness report')}, {formatDay(isoDay())}{place && `. ${place.name}${place.region ? `, ${place.region}` : ''}`}</p>
         </div>
         <button type="button" className="no-print tm-btn tm-btn--solid" onClick={() => window.print()}><Printer className="mr-2 h-4 w-4" aria-hidden />{tr('Print or save PDF')}</button>
       </header>
@@ -60,6 +61,12 @@ export default function ReportPage(): JSX.Element {
       </Part>
 
       <PolicyCheck input={input} />
+
+      <Part title={tr('Keeping people safe')}>
+        <ul className="space-y-1.5 text-base text-body">
+          {profileOf(input.use).safety.map((s) => { const ok = input.safety.includes(s.id); return <li key={s.id}><strong className={ok ? 'text-white' : 'text-brand-500'}>{tr(ok ? 'In place' : 'To do')}:</strong> {tr(ok ? s.ask : s.job)}</li>; })}
+        </ul>
+      </Part>
 
       <Part title={tr('Actions')}>
         {actions.length === 0 ? <p className="text-base text-body">{tr('Nothing on the action list yet.')}</p> : (

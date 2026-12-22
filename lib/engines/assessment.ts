@@ -1,26 +1,30 @@
-// Own-factory assessment: turns a short questionnaire into the inputs the existing
+// Assessment of a visitor's own building: turns a short questionnaire into the inputs the existing
 // risk, loss and insurance engines already accept. Pure; no storage or UI.
 import type {
   Asset, Band, CoverageClass, Facility, FacilityId, HazardProfile, HazardType, LossComponents,
   Peril, PolicySchedule, Rupees, Scenario, VulnerabilityDriver,
 } from '@/lib/types';
+import { isHome, isUse, type BuildingUse } from './uses';
 import { scenarioGap, usableProtection } from './insurance';
 import { computeRisk } from './risk';
 import { computeScenarioLoss, effectiveScenario } from './scenario';
 
 export type ExposureLevel = 'none' | 'low' | 'medium' | 'high';
-export type AssessedHazard = Extract<HazardType, 'flood' | 'cyclone' | 'power' | 'fire'>;
+export type AssessedHazard = Extract<HazardType, 'flood' | 'cyclone' | 'earthquake' | 'power' | 'fire'>;
 
 export interface AssessmentInput {
   name: string;
+  use: BuildingUse;
   // Values in lakh rupees
   building: number; machinery: number; stock: number; revenuePerDay: number;
   marginPct: number;
-  flood: ExposureLevel; cyclone: ExposureLevel; power: ExposureLevel; fire: ExposureLevel;
-  equipmentOnGround: boolean; waterlogging: boolean; weakRoof: boolean; fireTested: boolean;
+  flood: ExposureLevel; cyclone: ExposureLevel; power: ExposureLevel; fire: ExposureLevel; earthquake: ExposureLevel;
+  equipmentOnGround: boolean; waterlogging: boolean; weakRoof: boolean; fireTested: boolean; quakeSafe: boolean;
   backupHours: number; supplierSharePct: number; supplierBufferDays: number;
   insuredBuilding: number; insuredMachinery: number; insuredStock: number; insuredBi: number;
-  deductible: number; biExcessDays: number; stfiCovered: boolean;
+  deductible: number; biExcessDays: number; stfiCovered: boolean; quakeCovered: boolean;
+  /** Safety points for this kind of building that the owner says are covered. */
+  safety: string[];
 }
 
 export interface HazardOutcome {
@@ -37,36 +41,36 @@ export interface AssessmentFix {
 export interface AssessmentResult { outcomes: HazardOutcome[]; fixes: AssessmentFix[] }
 
 export const EXAMPLE_INPUT: AssessmentInput = {
-  name: 'Example workshop',
+  name: 'Example workshop', use: 'factory',
   building: 400, machinery: 250, stock: 90, revenuePerDay: 8, marginPct: 30,
-  flood: 'high', cyclone: 'medium', power: 'medium', fire: 'low',
-  equipmentOnGround: true, waterlogging: true, weakRoof: true, fireTested: false,
+  flood: 'high', cyclone: 'medium', power: 'medium', fire: 'low', earthquake: 'none',
+  equipmentOnGround: true, waterlogging: true, weakRoof: true, fireTested: false, quakeSafe: false,
   backupHours: 8, supplierSharePct: 60, supplierBufferDays: 5,
   insuredBuilding: 300, insuredMachinery: 180, insuredStock: 50, insuredBi: 40,
-  deductible: 2, biExcessDays: 3, stfiCovered: false,
+  deductible: 2, biExcessDays: 3, stfiCovered: false, quakeCovered: false, safety: [],
 };
 
 export const BLANK_INPUT: AssessmentInput = {
-  name: '', building: 0, machinery: 0, stock: 0, revenuePerDay: 0, marginPct: 0,
-  flood: 'none', cyclone: 'none', power: 'none', fire: 'none',
-  equipmentOnGround: false, waterlogging: false, weakRoof: false, fireTested: false,
+  name: '', use: 'house', building: 0, machinery: 0, stock: 0, revenuePerDay: 0, marginPct: 0,
+  flood: 'none', cyclone: 'none', power: 'none', fire: 'none', earthquake: 'none',
+  equipmentOnGround: false, waterlogging: false, weakRoof: false, fireTested: false, quakeSafe: false,
   backupHours: 0, supplierSharePct: 0, supplierBufferDays: 0,
   insuredBuilding: 0, insuredMachinery: 0, insuredStock: 0, insuredBi: 0,
-  deductible: 0, biExcessDays: 0, stfiCovered: false,
+  deductible: 0, biExcessDays: 0, stfiCovered: false, quakeCovered: false, safety: [],
 };
 
 const LEVELS: readonly ExposureLevel[] = ['none', 'low', 'medium', 'high'];
 export const INTENSITY: Record<ExposureLevel, number> = { none: 0, low: 0.3, medium: 0.55, high: 0.8 };
 export const HAZARD_LABEL: Record<AssessedHazard, string> = {
-  flood: 'Flood', cyclone: 'Cyclone', power: 'Power outage', fire: 'Fire',
+  flood: 'Flood', cyclone: 'Cyclone', earthquake: 'Earthquake', power: 'Power outage', fire: 'Fire',
 };
 const PERIL: Record<AssessedHazard, Peril> = {
-  flood: 'stfi', cyclone: 'stfi', power: 'utility_failure', fire: 'fire_explosion',
+  flood: 'stfi', cyclone: 'stfi', earthquake: 'earthquake', power: 'utility_failure', fire: 'fire_explosion',
 };
-const HAZARDS: AssessedHazard[] = ['flood', 'cyclone', 'power', 'fire'];
+export const HAZARDS: AssessedHazard[] = ['flood', 'cyclone', 'earthquake', 'power', 'fire'];
 const ID = 'own-factory' as FacilityId; // not a seeded facility; the engines only compare ids
 const SRC = ['S-ASSUMPTION'];
-const SECTION = 'Own-factory assessment';
+const SECTION = 'Own-building assessment';
 const LAKH = 100_000;
 
 /** Repairs anything read back from storage, or half-typed, into safe engine inputs. */
@@ -81,6 +85,11 @@ export function sanitizeInput(raw: unknown): AssessmentInput {
       out[key] = typeof v === 'number' && Number.isFinite(v) ? Math.min(max, Math.max(0, v)) : base;
     } else if (typeof base === 'boolean') {
       out[key] = v === true;
+    } else if (key === 'safety') {
+      out[key] = Array.isArray(v) ? v.filter((x): x is string => typeof x === 'string').slice(0, 20) : [];
+    } else if (key === 'use') {
+      // Everything saved before other kinds of building existed was a factory.
+      out[key] = isUse(v) ? v : 'factory';
     } else if (key === 'name') {
       out[key] = typeof v === 'string' ? v.slice(0, 80) : '';
     } else {
@@ -105,9 +114,9 @@ function buildAssets(i: AssessmentInput): Asset[] {
     zone: '', elevationM: 0, exposedTo, replacementLeadTimeDays: 0, sourceId: SRC[0], section: SECTION,
   });
   return [
-    make('building', 'building', 'building', i.building, ['flood', 'cyclone', 'fire']),
-    make('machinery', 'machinery', 'machinery', i.machinery, i.equipmentOnGround ? ['flood', 'power', 'fire'] : ['power', 'fire']),
-    make('stock', 'inventory', 'stock', i.stock, ['flood', 'cyclone', 'fire']),
+    make('building', 'building', 'building', i.building, ['flood', 'cyclone', 'earthquake', 'fire']),
+    make('machinery', 'machinery', 'machinery', i.machinery, i.equipmentOnGround ? ['flood', 'earthquake', 'power', 'fire'] : ['earthquake', 'power', 'fire']),
+    make('stock', 'inventory', 'stock', i.stock, ['flood', 'cyclone', 'earthquake', 'fire']),
   ];
 }
 
@@ -119,6 +128,7 @@ function buildProfile(h: AssessedHazard, i: AssessmentInput): HazardProfile {
   const drivers: Record<AssessedHazard, VulnerabilityDriver[]> = {
     flood: [d('Equipment height', i.equipmentOnGround ? 1 : 0.2), d('Drainage', i.waterlogging ? 1 : 0.3)],
     cyclone: [d('Roof', i.weakRoof ? 1 : 0.3)],
+    earthquake: [d('Structure', i.quakeSafe ? 0.2 : 1)],
     power: [d('Backup', 1 - Math.min(1, i.backupHours / 72))],
     fire: [d('Detection and suppression', i.fireTested ? 0.2 : 1)],
   };
@@ -140,6 +150,9 @@ export function buildScenario(h: AssessedHazard, i: AssessmentInput): Scenario {
   } else if (h === 'cyclone') {
     b = 0.06 * x * (i.weakRoof ? 1.6 : 1); m = 0.03 * x; stock = 0.15 * x * (i.weakRoof ? 1.6 : 1);
     downtime = 8 * x; supplier = Math.round(18 * x);
+  } else if (h === 'earthquake') {
+    const shake = i.quakeSafe ? 0.3 : 1;
+    b = 0.35 * x * shake; m = 0.15 * x * shake; stock = 0.15 * x * shake; downtime = 90 * x * shake;
   } else if (h === 'power') {
     downtime = Math.max(0, 72 * x - i.backupHours) / 24;
   } else {
@@ -165,14 +178,14 @@ function buildPolicy(i: AssessmentInput): PolicySchedule {
   });
   return {
     id: 'own-policy', facilityId: ID, insurerLabel: '', policyType: '', renewalDate: '', exclusions: [],
-    perilsCovered: i.stfiCovered ? ['fire_explosion', 'stfi'] : ['fire_explosion'],
+    perilsCovered: ['fire_explosion', ...(i.stfiCovered ? (['stfi'] as const) : []), ...(i.quakeCovered ? (['earthquake'] as const) : [])],
     sections: [s('building', i.insuredBuilding), s('machinery', i.insuredMachinery), s('stock', i.insuredStock), s('bi', i.insuredBi)],
     extractionConfidence: 0, requiresAdviserReview: true, sourceId: SRC[0], assumptionIds: [], section: SECTION,
   };
 }
 
 export type InsuredItem = 'building' | 'machinery' | 'stock';
-export type PolicyKind = 'sookshma' | 'laghu' | 'large';
+export type PolicyKind = 'griha' | 'sookshma' | 'laghu' | 'large';
 export interface PolicyCheck {
   total: number; kind: PolicyKind;
   items: { item: InsuredItem; value: number; insured: number; payShare: number }[];
@@ -182,11 +195,12 @@ export interface PolicyCheck {
  * Which standard Indian fire policy the site falls under, and the share of a claim each item would be paid.
  * Bharat Sookshma (up to 5 crore at one location) and Bharat Laghu (up to 50 crore) waive underinsurance up
  * to 15%; beyond that a claim is cut in proportion. Larger policies are treated as having no waiver.
+ * Bharat Griha Raksha, the standard home policy, waives underinsurance completely.
  */
 export function checkPolicy(i: AssessmentInput): PolicyCheck {
   const total = i.building + i.machinery + i.stock;
-  const kind: PolicyKind = total <= 500 ? 'sookshma' : total <= 5000 ? 'laghu' : 'large';
-  const enough = kind === 'large' ? 1 : 0.85;
+  const kind: PolicyKind = isHome(i.use) ? 'griha' : total <= 500 ? 'sookshma' : total <= 5000 ? 'laghu' : 'large';
+  const enough = kind === 'griha' ? 0 : kind === 'large' ? 1 : 0.85;
   const row = (item: InsuredItem, value: number, insured: number) => {
     const ratio = value > 0 ? insured / value : 1;
     return { item, value, insured, payShare: ratio >= enough ? 1 : ratio };
@@ -230,7 +244,7 @@ export function candidates(i: AssessmentInput): Candidate[] {
   // Items with no cover at all are left alone: buying a new section is a separate decision.
   const full = (insured: number, value: number) => (insured > 0 ? Math.max(insured, value) : insured);
   return [
-    { id: 'raise', title: 'Raise critical equipment', detail: 'Move panels and machines above flood level.', when: i.equipmentOnGround, patch: { equipmentOnGround: false } },
+    { id: 'raise', title: 'Raise critical equipment', detail: isHome(i.use) ? 'Move the meter board, inverter and appliances above flood level.' : 'Move panels and machines above flood level.', when: i.equipmentOnGround, patch: { equipmentOnGround: false } },
     { id: 'drain', title: 'Fix site drainage', detail: 'Clear drains and add a tested pump.', when: i.waterlogging, patch: { waterlogging: false } },
     { id: 'roof', title: 'Strengthen the roof', detail: 'Secure sheets and fixings before cyclone season.', when: i.weakRoof, patch: { weakRoof: false } },
     { id: 'backup', title: 'Extend backup power to 48 hours', detail: 'Hold enough fuel to run through a two-day outage.', when: i.backupHours < 48, patch: { backupHours: 48 } },
@@ -238,8 +252,10 @@ export function candidates(i: AssessmentInput): Candidate[] {
     { id: 'buffer', title: 'Hold 14 days of critical supplies', detail: 'Keep running while supply routes are closed.', when: i.supplierBufferDays < 14, patch: { supplierBufferDays: 14 } },
     { id: 'sums', title: 'Insure everything for its full value', detail: 'An item insured for too little has its claim cut in proportion.', when: checkPolicy(i).items.some((x) => x.insured > 0 && x.payShare < 1),
       patch: { insuredBuilding: full(i.insuredBuilding, i.building), insuredMachinery: full(i.insuredMachinery, i.machinery), insuredStock: full(i.insuredStock, i.stock) } },
-    { id: 'bi', title: 'Add cover for lost earnings', detail: 'Pays your margin while you are shut. This adds 90 days of it.', when: i.insuredBi === 0 && i.revenuePerDay * i.marginPct > 0, patch: { insuredBi: Math.round((90 * i.revenuePerDay * i.marginPct) / 100) } },
+    { id: 'bi', title: isHome(i.use) ? 'Add cover for rent' : 'Add cover for lost earnings', detail: isHome(i.use) ? 'Pays for somewhere else to live. This adds 90 days of it.' : 'Pays your margin while you are shut. This adds 90 days of it.', when: i.insuredBi === 0 && i.revenuePerDay * i.marginPct > 0, patch: { insuredBi: Math.round((90 * i.revenuePerDay * i.marginPct) / 100) } },
     { id: 'stfi', title: 'Add storm and flood cover', detail: 'Your answers say storm and flood are not insured.', when: !i.stfiCovered, patch: { stfiCovered: true } },
+    { id: 'quake', title: 'Strengthen the building for earthquakes', detail: 'Have a structural engineer check and strengthen the frame.', when: i.earthquake !== 'none' && !i.quakeSafe, patch: { quakeSafe: true } },
+    { id: 'quakecover', title: 'Add earthquake cover', detail: 'Your answers say earthquakes are not insured.', when: i.earthquake !== 'none' && !i.quakeCovered, patch: { quakeCovered: true } },
   ];
 }
 

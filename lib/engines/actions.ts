@@ -1,4 +1,4 @@
-// The action list for a visitor's own factory. Finishing an action changes the factory's answers,
+// The action list for a visitor's own building. Finishing an action changes the building's answers,
 // so every estimate on the site follows; reopening it puts the old answers back. Pure.
 import { assess, candidates, type AssessedHazard, type AssessmentInput } from './assessment';
 
@@ -21,6 +21,8 @@ const pick = (input: AssessmentInput, keys: string[]) =>
 
 /** Restores only the answers that still hold the value the action set, so later edits are never undone. */
 function putBack(input: AssessmentInput, a: ActionItem): AssessmentInput {
+  // Several safety jobs share one list, so take back only this one's entry.
+  if (a.fixId?.startsWith('safety:')) return a.before.safety ? { ...input, safety: input.safety.filter((x) => x !== a.fixId!.slice(7)) } : input;
   const keys = Object.keys(a.before).filter((k) => input[k as keyof AssessmentInput] === a.after[k as keyof AssessmentInput]);
   return { ...input, ...Object.fromEntries(keys.map((k) => [k, a.before[k as keyof AssessmentInput]])) } as AssessmentInput;
 }
@@ -33,7 +35,8 @@ export function setStatus<T extends Worked>(w: T, id: string, status: ActionStat
   if (status === 'done') {
     const fix = candidates(input).find((c) => c.id === a.fixId && c.when);
     const priced = fix && assess(input).fixes.find((f) => f.id === a.fixId);
-    const after = fix ? fix.patch : {};
+    const point = a.fixId?.startsWith('safety:') ? a.fixId.slice(7) : null;
+    const after: Partial<AssessmentInput> = fix ? fix.patch : point && !input.safety.includes(point) ? { safety: [...input.safety, point] } : {};
     next = { ...next, doneOn: today, before: pick(input, Object.keys(after)), after, saved: priced ? Math.max(priced.lossCut, priced.uninsuredCut) : 0, savedOn: priced ? priced.hazard : '' };
     input = { ...input, ...after };
   } else if (a.status === 'done') {

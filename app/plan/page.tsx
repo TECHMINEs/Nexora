@@ -2,26 +2,26 @@
 
 import { useTr } from '@/lib/i18n';
 import React, { useEffect, useState } from 'react';
-import { CONTACT_ROLES as ROLES, useFactory } from '@/lib/factory';
+import { CONTACT_ROLES as ROLES, useBuilding } from '@/lib/buildings';
 import Link from 'next/link';
 import { Input } from '@/components/ui/input';
-import { HAZARD_LABEL, type AssessedHazard } from '@/lib/engines/assessment';
+import { HAZARD_LABEL, HAZARDS, type AssessedHazard } from '@/lib/engines/assessment';
 import { emergencyPlan, type PlanStage } from '@/lib/engines/emergencyPlan';
 
-const HAZARDS: AssessedHazard[] = ['flood', 'cyclone', 'fire', 'power'];
 const NUMBERS = [['Any emergency', '112'], ['Fire', '101'], ['Ambulance', '108'], ['Disaster helpline', '1078']];
 const STAGES: Record<AssessedHazard, [PlanStage, string][]> = {
   flood: [['now', 'Do this month'], ['before', 'When a warning comes'], ['during', 'While it happens'], ['after', 'Afterwards']],
   cyclone: [['now', 'Do this month'], ['before', 'When a warning comes'], ['during', 'While it happens'], ['after', 'Afterwards']],
+  earthquake: [['now', 'Do this month'], ['before', 'Have ready'], ['during', 'While it shakes'], ['after', 'Afterwards']],
   fire: [['now', 'Do this month'], ['before', 'Every day'], ['during', 'If a fire starts'], ['after', 'Afterwards']],
   power: [['now', 'Do this month'], ['before', 'Have ready'], ['during', 'While power is out'], ['after', 'When power returns']],
 };
 
 export default function PlanPage(): JSX.Element {
   const tr = useTr();
-  const { ready, factory, update } = useFactory();
-  const { isExample, planDone: done, contacts } = factory;
-  const input = isExample ? null : factory.input;
+  const { ready, site, update } = useBuilding();
+  const { isExample, planDone: done, contacts } = site;
+  const input = isExample ? null : site.input;
   const [hazard, setHazard] = useState<AssessedHazard>('flood');
   const setDone = (change: (p: string[]) => string[]) => update((f) => ({ ...f, planDone: change(f.planDone) }));
 
@@ -30,9 +30,9 @@ export default function PlanPage(): JSX.Element {
     if (!ready) return;
     const asked = HAZARDS.find((h) => window.location.hash === `#${h}`);
     setHazard(asked ?? (input && (HAZARDS.find((h) => input[h] === 'high') ?? HAZARDS.find((h) => input[h] === 'medium'))) ?? 'flood');
-  }, [ready, factory.id]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [ready, site.id]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const tasks = emergencyPlan(hazard, factory.input);
+  const tasks = emergencyPlan(hazard, site.input);
   const prep = tasks.filter((t) => t.stage === 'now');
   const prepared = prep.filter((t) => done.includes(t.id)).length;
 
@@ -41,10 +41,10 @@ export default function PlanPage(): JSX.Element {
       <div>
         <h1 className="font-display text-3xl font-bold text-white">{input?.name ? tr('{h} plan for {n}', { h: tr(HAZARD_LABEL[hazard]), n: input.name }) : tr('{h} plan', { h: tr(HAZARD_LABEL[hazard]) })}</h1>
         <p className="mt-2 max-w-2xl text-base text-body">
-          {input ? tr('Built from your factory’s answers. Print it and put it on the wall.') : <>{tr('This is an example.')} <Link href="/assess" className="font-bold text-brand-500 underline">{tr('Assess your factory')}</Link></>}
+          {input ? tr('Built from your answers. Print it and put it on the wall.') : <>{tr('This is an example.')} <Link href="/assess" className="font-bold text-brand-500 underline">{tr('Check a building')}</Link></>}
         </p>
       </div>
-      <div className="no-print grid grid-cols-2 border border-line sm:grid-cols-4" role="group" aria-label={tr('Choose a disaster')}>
+      <div className="no-print grid grid-cols-2 border border-line sm:grid-cols-5" role="group" aria-label={tr('Choose a disaster')}>
         {HAZARDS.map((h) => (
           <button key={h} type="button" aria-pressed={hazard === h} onClick={() => setHazard(h)}
             className={`min-h-11 px-3 text-sm font-bold ${hazard === h ? 'bg-brand-500 text-black' : 'bg-black text-dim hover:text-white'}`}>{tr(HAZARD_LABEL[h])}</button>
