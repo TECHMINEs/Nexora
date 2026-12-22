@@ -36,7 +36,6 @@ export function ExposedAssets({
               <TableRow key={asset.id} className="text-xs">
                 <TableCell className="font-medium text-ink">
                   <div>{asset.name}</div>
-                  <span className="font-mono text-xs text-muted-foreground">{asset.id}</span>
                 </TableCell>
                 <TableCell className="capitalize text-muted-foreground">{asset.category}</TableCell>
                 <TableCell className="text-muted-foreground">{asset.zone}</TableCell>

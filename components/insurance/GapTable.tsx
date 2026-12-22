@@ -15,10 +15,10 @@ export function GapTable({ gap, facilityId }: GapTableProps): JSX.Element {
           <TableRow>
             <TableHead className="text-xs">Coverage Class</TableHead>
             <TableHead className="text-xs">Exposure (L)</TableHead>
-            <TableHead className="text-xs">Usable Protection (I)</TableHead>
-            <TableHead className="text-xs">Potential Gap (G)</TableHead>
+            <TableHead className="text-xs">Policy pays</TableHead>
+            <TableHead className="text-xs">Not paid</TableHead>
             <TableHead className="text-xs">Policy Status</TableHead>
-            <TableHead className="text-xs">Terms & Excess Note</TableHead>
+            <TableHead className="text-xs">Note</TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
@@ -53,7 +53,7 @@ export function GapTable({ gap, facilityId }: GapTableProps): JSX.Element {
             </TableRow>
           ))}
           <TableRow className="bg-canvas font-bold border-t-2">
-            <TableCell className="text-ink">Total Exposure & Gap</TableCell>
+            <TableCell className="text-ink">Total</TableCell>
             <TableCell>
               <TrackedCell tracked={gap.totals.exposure} kind="inr" facilityId={facilityId} />
             </TableCell>

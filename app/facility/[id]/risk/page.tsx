@@ -37,7 +37,7 @@ export default function RiskExplorerPage({
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div className="space-y-1">
           <div className="flex flex-wrap items-center gap-2">
-            <h1 className="text-2xl font-bold font-display text-ink">Risk Explorer</h1>
+            <h1 className="text-2xl font-bold font-display text-ink">Risks</h1>
 
           </div>
           <p className="text-sm text-muted-foreground">Choose a hazard to see its comparative risk and what lies in its footprint.</p>
@@ -111,7 +111,7 @@ export default function RiskExplorerPage({
       <SectionCard
         title="Risk by hazard"
 
-        description="Click a row to select and filter spatial footprint and driver contributions."
+        description="Select a row to see what it reaches and what drives it."
       >
         <RiskTable
           risks={risks}
@@ -128,7 +128,7 @@ export default function RiskExplorerPage({
           <SectionCard
             title={`Hazard Footprint: ${selectedRisk.label}`}
 
-            description="Active spatial zone overlay with respect to plant boundary."
+            description="The area this hazard would reach."
           >
             <SchematicMap
               layout={facility.schematic}
@@ -142,7 +142,7 @@ export default function RiskExplorerPage({
           <SectionCard
             title={`Vulnerability Drivers: ${selectedRisk.label}`}
 
-            description="Adaptive conditions weighting the overall vulnerability index V."
+            description="The conditions that make this hazard worse."
           >
             <DriverList risk={selectedRisk} facilityId={facilityId} />
           </SectionCard>
@@ -151,7 +151,7 @@ export default function RiskExplorerPage({
         <SectionCard
           title={`Assets in ${selectedRisk.label} Footprint`}
 
-          description="Physical assets exposed to this specific hazard peril."
+          description="Buildings, machines and stock inside the danger zone."
         >
           {selectedRisk.exposure.exposedAssetIds.length > 0 ? (
             <ExposedAssets
@@ -162,8 +162,8 @@ export default function RiskExplorerPage({
           ) : (
             <EmptyState
               title="No assets in this hazard footprint"
-              reason="No critical machinery, building structures, or inventory are located in the designated zone."
-              nextStep="Verify asset elevation and coordinates in the asset register"
+              reason="Nothing valuable sits inside this zone."
+              nextStep="Check where assets are recorded"
             />
           )}
         </SectionCard>

@@ -22,13 +22,13 @@ export function ReplayTimeline({
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-line">
         <div className="space-y-0.5">
           <div className="flex items-center gap-2">
-            <span className="font-bold text-ink">Replay Timeline Controls</span>
+            <span className="font-bold text-ink">Step through the event</span>
             <Badge variant="outline" className="font-mono text-xs">
               Step {stepIndex + 1} of {steps.length}
             </Badge>
           </div>
           <p className="text-xs text-muted-foreground">
-            Deterministic state-machine playback: step forward, backward, or reset to baseline T&minus;7d.
+            Start a week before (T&minus;7 d) and move forward or back.
           </p>
         </div>
 

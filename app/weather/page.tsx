@@ -1,87 +1,111 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
-import { thresholds } from '@/data';
+import Link from 'next/link';
+import { PlacePicker } from '@/components/assess/PlacePicker';
+import { RAIN_CLASS, weatherLevel, WIND_CLASS } from '@/lib/engines/climate';
+import { emergencyPlan } from '@/lib/engines/emergencyPlan';
+import { useFactory, type Place } from '@/lib/factory';
+import { useForecast, worstOf } from '@/lib/forecast';
+import { useTr } from '@/lib/i18n';
 
-const CITIES = [
-  ['Kolkata', 22.57, 88.36], ['Visakhapatnam', 17.69, 83.22], ['Chennai', 13.08, 80.27], ['Mumbai', 19.08, 72.88],
-  ['Surat', 21.17, 72.83], ['Bhubaneswar', 20.3, 85.82], ['Kochi', 9.93, 76.27], ['Delhi', 28.61, 77.21], ['Guwahati', 26.14, 91.74], ['Bengaluru', 12.97, 77.59],
-] as const;
-const limit = (signal: string) => thresholds.find((x) => x.signal === signal)!;
-const RAIN = limit('rain24hMm');
-const WIND = limit('windKmh');
-
-interface Day { date: string; rain: number; wind: number }
-
-function level(rain: number, wind: number): 'Normal' | 'Watch' | 'Alert' {
-  if (rain >= RAIN.alertAt || wind >= WIND.alertAt) return 'Alert';
-  return rain >= RAIN.watchAt || wind >= WIND.watchAt ? 'Watch' : 'Normal';
-}
+const CITIES: Place[] = [
+  { name: 'Kolkata', region: 'West Bengal', lat: 22.57, lon: 88.36 }, { name: 'Visakhapatnam', region: 'Andhra Pradesh', lat: 17.69, lon: 83.22 },
+  { name: 'Chennai', region: 'Tamil Nadu', lat: 13.08, lon: 80.27 }, { name: 'Mumbai', region: 'Maharashtra', lat: 19.08, lon: 72.88 },
+  { name: 'Bhubaneswar', region: 'Odisha', lat: 20.3, lon: 85.82 }, { name: 'Surat', region: 'Gujarat', lat: 21.17, lon: 72.83 },
+];
+const same = (a: Place | null, b: Place) => !!a && a.lat === b.lat && a.lon === b.lon;
 const ADVICE = {
   Normal: 'No heavy rain or strong wind in the forecast. Good time to clear drains and test the generator.',
-  Watch: 'Inspect pumps and panels, check generator fuel, and move stock off the floor.',
-  Alert: 'Secure the roof and yard, brief your shift, and prepare a controlled shutdown. Follow official instructions.',
-};
+  Watch: 'Heavy rain or strong wind is possible. Work through the list below today.',
+  Alert: 'Dangerous rain or wind is forecast. Do the list below now and follow official instructions.',
+} as const;
 
 export default function WeatherPage(): JSX.Element {
-  const [city, setCity] = useState(0);
-  const [days, setDays] = useState<Day[] | null>(null);
-  const [failed, setFailed] = useState(false);
-  const [attempt, setAttempt] = useState(0);
+  const tr = useTr();
+  const { ready, factory, update } = useFactory();
+  const [place, setPlace] = useState<Place | null>(null);
+  // Start with the factory's own town once saved answers are loaded.
+  useEffect(() => { if (ready) setPlace(factory.place ?? CITIES[0]); }, [ready, factory.id]); // eslint-disable-line react-hooks/exhaustive-deps
+  const { days, failed, retry } = useForecast(place);
 
-  useEffect(() => {
-    const ctl = new AbortController();
-    const [, lat, lon] = CITIES[city];
-    setDays(null);
-    setFailed(false);
-    fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&daily=precipitation_sum,wind_gusts_10m_max&forecast_days=7&timezone=Asia%2FKolkata`, { signal: ctl.signal })
-      .then((r) => { if (!r.ok) throw new Error(String(r.status)); return r.json(); })
-      .then((d) => setDays(d.daily.time.map((date: string, i: number) => ({ date, rain: d.daily.precipitation_sum[i] ?? 0, wind: d.daily.wind_gusts_10m_max[i] ?? 0 }))))
-      .catch(() => { if (!ctl.signal.aborted) setFailed(true); });
-    return () => ctl.abort();
-  }, [city, attempt]);
-
-  const worst = days ? level(Math.max(...days.map((d) => d.rain)), Math.max(...days.map((d) => d.wind))) : null;
+  const worst = days && worstOf(days);
+  const wet = !!days && days.some((d) => d.rain >= RAIN_CLASS.heavy);
+  const windy = !!days && days.some((d) => d.wind >= WIND_CLASS.storm);
+  const jobs = [...(wet ? (['flood'] as const) : []), ...(windy ? (['cyclone'] as const) : [])]
+    .flatMap((h) => emergencyPlan(h, factory.input).filter((t) => t.stage === 'before').map((t) => ({ ...t, h })));
 
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="font-display text-3xl font-bold text-white">Live weather watch</h1>
-        <p className="mt-2 max-w-2xl text-base text-body">This week&apos;s real forecast, checked against Nexora&apos;s rain and wind limits.</p>
+        <h1 className="font-display text-3xl font-bold text-white">{tr('Weather watch')}</h1>
+        <p className="mt-2 max-w-2xl text-base text-body">{tr('The next seven days for any town in India, checked for rain and wind that could stop a factory.')}</p>
       </div>
-      <div className="flex flex-wrap gap-2" role="group" aria-label="Choose a city">
-        {CITIES.map(([name], i) => (
-          <button key={name} type="button" aria-pressed={city === i} onClick={() => setCity(i)}
-            className={`min-h-11 border px-4 text-sm font-bold ${city === i ? 'border-brand-500 bg-brand-500 text-black' : 'border-line bg-black text-white hover:border-white'}`}>{name}</button>
-        ))}
+      <div className="grid items-start gap-6 xl:grid-cols-[1.4fr_1fr]">
+        <div className="space-y-4">
+          <div aria-live="polite">
+            {failed && <p className="border border-line bg-card p-5 text-base text-body">{tr('The forecast didn’t load.')} <button type="button" className="min-h-11 font-bold text-brand-500 underline" onClick={retry}>{tr('Try again')}</button></p>}
+            {!failed && !days && <p className="border border-line bg-card p-5 text-base text-dim">{tr('Loading the forecast…')}</p>}
+            {worst && place && (
+              <section className={`border bg-card p-5 ${worst === 'Normal' ? 'border-line' : 'border-brand-500'}`}>
+                <h2 className="font-display text-2xl font-bold text-white">{place.name}: {tr(worst)}</h2>
+                <p className="mt-1 max-w-2xl text-base text-body">{tr(ADVICE[worst])}</p>
+                {jobs.length > 0 && (
+                  <ul className="mt-4 border-t border-line pt-2">
+                    {jobs.map((t) => (
+                      <li key={t.id}>
+                        <label className="flex min-h-11 cursor-pointer items-start gap-3 py-2 text-base text-body">
+                          <input type="checkbox" className="mt-1 h-4 w-4 shrink-0 accent-[#FF2626]" checked={factory.planDone.includes(t.id)}
+                            onChange={(e) => update((f) => ({ ...f, planDone: e.target.checked ? [...f.planDone, t.id] : f.planDone.filter((x) => x !== t.id) }))} />
+                          <span className={factory.planDone.includes(t.id) ? 'line-through opacity-60' : ''}>{tr(t.text)}</span>
+                        </label>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+                <Link href={windy ? '/plan#cyclone' : '/plan#flood'} className="mt-3 inline-flex min-h-11 items-center font-bold text-brand-500 underline">{tr('Open the emergency plan')}</Link>
+              </section>
+            )}
+          </div>
+          {days && (
+            <ul className="divide-y divide-line border border-line bg-card">
+              {days.map((d) => {
+                const l = weatherLevel(d.rain, d.wind);
+                return (
+                  <li key={d.date} className="grid grid-cols-2 items-center gap-x-6 gap-y-2 p-4 sm:grid-cols-[7rem_1fr_1fr_5rem]">
+                    <span className="font-medium text-white">{new Date(`${d.date}T12:00:00`).toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short' })}</span>
+                    {([['Rain', d.rain, RAIN_CLASS.veryHeavy, 'mm'], ['Gusts', d.wind, WIND_CLASS.severe, 'km/h']] as const).map(([label, v, max, unit]) => (
+                      <span key={label} className="order-last col-span-2 sm:order-none sm:col-span-1">
+                        <span className="text-sm text-body">{tr(label)} {v.toFixed(0)} {unit}</span>
+                        <span className="mt-1 block h-2 bg-panel-2" aria-hidden><span className={`block h-full ${v >= (label === 'Rain' ? RAIN_CLASS.heavy : WIND_CLASS.storm) ? 'bg-brand-500' : 'bg-white'}`} style={{ width: `${Math.min(100, (v / max) * 100)}%` }} /></span>
+                      </span>
+                    ))}
+                    <span className={`text-right text-sm font-bold ${l === 'Normal' ? 'text-dim' : 'text-brand-500'}`}>{tr(l)}</span>
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+        </div>
+        <section className="border border-line bg-card p-5">
+          <h2 className="font-display text-lg font-bold text-white">{tr('Choose a town')}</h2>
+          {factory.place && !same(place, factory.place) && <button type="button" className="mt-2 min-h-11 font-bold text-brand-500 underline" onClick={() => setPlace(factory.place)}>{tr('Back to my town, {t}', { t: factory.place.name })}</button>}
+          <div className="mt-3"><PlacePicker place={place} onPick={setPlace} /></div>
+          <div className="mt-4 flex flex-wrap gap-2" role="group" aria-label={tr('Common cities')}>
+            {CITIES.map((c) => (
+              <button key={c.name} type="button" aria-pressed={same(place, c)} onClick={() => setPlace(c)}
+                className={`min-h-11 border px-3 text-sm font-bold ${same(place, c) ? 'border-brand-500 bg-brand-500 text-black' : 'border-line bg-black text-white hover:border-white'}`}>{c.name}</button>
+            ))}
+          </div>
+          {place && !same(factory.place, place) && (
+            <button type="button" className="mt-4 min-h-11 w-full border border-stroke px-4 text-sm font-bold text-white hover:border-white" onClick={() => update((f) => ({ ...f, place, climate: null }))}>{tr('Make {t} my town', { t: place.name })}</button>
+          )}
+        </section>
       </div>
-      <div aria-live="polite">
-        {failed && <p className="text-base text-body">The forecast didn&apos;t load. <button type="button" className="font-bold text-brand-500 underline" onClick={() => setAttempt((n) => n + 1)}>Try again</button></p>}
-        {!failed && !days && <p className="text-base text-dim">Loading the forecast…</p>}
-        {worst && (
-          <section className={`border bg-card p-5 ${worst === 'Normal' ? 'border-line' : 'border-brand-500'}`}>
-            <h2 className="font-display text-2xl font-bold text-white">{CITIES[city][0]}: {worst}</h2>
-            <p className="mt-1 max-w-2xl text-base text-body">{ADVICE[worst]}</p>
-          </section>
-        )}
-      </div>
-      {days && (
-        <ul className="divide-y divide-line border border-line bg-card">
-          {days.map((d) => (
-            <li key={d.date} className="grid grid-cols-2 items-center gap-x-6 gap-y-2 p-4 sm:grid-cols-[8rem_1fr_1fr_5rem]">
-              <span className="font-medium text-white">{new Date(`${d.date}T12:00:00`).toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short' })}</span>
-              {([['Rain', d.rain, RAIN.alertAt, 'mm'], ['Gusts', d.wind, WIND.alertAt, 'km/h']] as const).map(([label, v, max, unit]) => (
-                <span key={label} className="order-last col-span-2 sm:order-none sm:col-span-1">
-                  <span className="text-sm text-body">{label} {v.toFixed(0)} {unit}</span>
-                  <span className="mt-1 block h-2 bg-panel-2" aria-hidden><span className="block h-full bg-brand-500" style={{ width: `${Math.min(100, (v / max) * 100)}%` }} /></span>
-                </span>
-              ))}
-              <span className="text-right text-sm font-bold text-white">{level(d.rain, d.wind)}</span>
-            </li>
-          ))}
-        </ul>
-      )}
-      <p className="text-sm text-dim">A full bar means alert level: {RAIN.alertAt} mm of rain in a day, or {WIND.alertAt} km/h gusts. Not an official warning; follow IMD. Forecast by <a className="underline" href="https://open-meteo.com/">Open-Meteo</a>.</p>
+      <p className="text-sm text-dim">
+        {tr('Watch starts at {a} mm of rain in a day (the weather department’s “heavy rain”) or {b} km/h gusts. Alert starts at {c} mm or {d} km/h.', { a: RAIN_CLASS.heavy, b: WIND_CLASS.storm, c: RAIN_CLASS.veryHeavy, d: WIND_CLASS.severe })}{' '}
+        {tr('Not an official warning.')} <a className="underline" href="https://mausam.imd.gov.in/">{tr('See India Meteorological Department warnings')}</a>. {tr('Forecast by')} <a className="underline" href="https://open-meteo.com/">Open-Meteo</a>.
+      </p>
     </div>
   );
 }

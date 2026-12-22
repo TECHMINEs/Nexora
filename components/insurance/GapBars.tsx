@@ -45,13 +45,13 @@ export function GapBars({ gap }: GapBarsProps): JSX.Element {
           />
           <Bar
             dataKey="usable"
-            name="Usable Insurance Protection"
+            name="Policy would pay"
             fill="#FFFFFF"
             stackId="stack"
           />
           <Bar
             dataKey="gap"
-            name="Potential Protection Gap"
+            name="Not insured"
             fill="#FF2626"
             stroke="#A9A9A9"
             strokeWidth={1}

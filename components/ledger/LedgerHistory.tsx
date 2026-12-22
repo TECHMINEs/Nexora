@@ -7,7 +7,7 @@ import { formatDateIST } from '@/lib/format';
 export function LedgerHistory({ entry }: LedgerHistoryProps): JSX.Element {
   return (
     <div className="space-y-2 text-xs">
-      <span className="font-semibold text-ink block">State Transition History</span>
+      <span className="font-semibold text-ink block">History</span>
       <div className="border border-line rounded-md overflow-hidden bg-card p-3 space-y-2 max-h-48 overflow-y-auto">
         {entry.history.map((ev, idx) => (
           <div key={idx} className="pb-2 border-b border-line/50 last:border-0 last:pb-0 space-y-0.5">

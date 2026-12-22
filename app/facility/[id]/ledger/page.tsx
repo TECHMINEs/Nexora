@@ -35,11 +35,11 @@ function LedgerContent({ facilityId }: { facilityId: FacilityId }): JSX.Element 
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div className="space-y-1">
           <div className="flex flex-wrap items-center gap-2">
-            <h1 className="text-2xl font-bold font-display text-ink">Resilience Ledger</h1>
+            <h1 className="text-2xl font-bold font-display text-ink">Proof of work</h1>
 
           </div>
           <p className="text-xs text-muted-foreground">
-            Auditable lifecycle state machine for physical controls and capital mitigations with cryptographic-grade evidence verification.
+            Every safety check and fix, who owns it, and the evidence that it was really done.
           </p>
         </div>
       </div>
@@ -52,10 +52,10 @@ function LedgerContent({ facilityId }: { facilityId: FacilityId }): JSX.Element 
           kind="score100"
           size="md"
           facilityId={facilityId}
-          caption="Weighted active verified controls"
+          caption="Safety checks, weighted by proof"
         />
         <Metric
-          label="Total Registered Controls"
+          label="Safety checks"
           tracked={{
             value: ledger.filter((e) => e.kind === 'control').length,
             confidence: 0.684,
@@ -66,10 +66,10 @@ function LedgerContent({ facilityId }: { facilityId: FacilityId }): JSX.Element 
           kind="count"
           size="md"
           facilityId={facilityId}
-          caption="Baseline asset controls"
+          caption="Tests and routines already in place"
         />
         <Metric
-          label="Active Mitigations"
+          label="Fixes"
           tracked={{
             value: ledger.filter((e) => e.kind === 'mitigation' && e.state !== 'retired').length,
             confidence: 0.684,
@@ -80,10 +80,10 @@ function LedgerContent({ facilityId }: { facilityId: FacilityId }): JSX.Element 
           kind="count"
           size="md"
           facilityId={facilityId}
-          caption="Open & verified mitigations"
+          caption="Open and finished"
         />
         <Metric
-          label="Drift Detected Items"
+          label="Lapsed"
           tracked={{
             value: ledger.filter((e) => e.state === 'drift_detected').length,
             confidence: 0.684,
@@ -94,22 +94,22 @@ function LedgerContent({ facilityId }: { facilityId: FacilityId }): JSX.Element 
           kind="count"
           size="md"
           facilityId={facilityId}
-          caption="Overdue or expired controls"
+          caption="Overdue or out of date"
         />
       </div>
 
       {/* Main Ledger Table */}
       <SectionCard
-        title="Control & Mitigation Registry"
+        title="All checks and fixes"
 
-        description="Filter and click an action to inspect evidence hierarchy and execute state transitions."
+        description="Select a row to see its evidence and move it to the next stage."
         actions={
           <div className="flex items-center gap-1.5">
             <Button
               variant={kindFilter === 'all' ? 'default' : 'outline'}
               size="sm"
               onClick={() => setKindFilter('all')}
-              className="text-xs h-7 px-2.5"
+              className="h-10 px-3 text-sm"
             >
               All
             </Button>
@@ -117,17 +117,17 @@ function LedgerContent({ facilityId }: { facilityId: FacilityId }): JSX.Element 
               variant={kindFilter === 'control' ? 'default' : 'outline'}
               size="sm"
               onClick={() => setKindFilter('control')}
-              className="text-xs h-7 px-2.5"
+              className="h-10 px-3 text-sm"
             >
-              Controls
+              Checks
             </Button>
             <Button
               variant={kindFilter === 'mitigation' ? 'default' : 'outline'}
               size="sm"
               onClick={() => setKindFilter('mitigation')}
-              className="text-xs h-7 px-2.5"
+              className="h-10 px-3 text-sm"
             >
-              Mitigations
+              Fixes
             </Button>
           </div>
         }
@@ -154,21 +154,21 @@ function LedgerContent({ facilityId }: { facilityId: FacilityId }): JSX.Element 
                     <h2 className="text-base font-bold text-ink">{selectedEntry.title}</h2>
                   </div>
                   <p className="text-xs text-muted-foreground mt-0.5">
-                    Target: <span className="capitalize font-medium text-ink">{selectedEntry.target}</span> &bull; Section: {selectedEntry.section}
+                    Target: <span className="capitalize font-medium text-ink">{selectedEntry.target.replace('_', ' ')}</span>
                   </p>
                 </div>
                 <Button
                   size="sm"
                   onClick={() => setDialogOpen(true)}
-                  className="bg-brand-500 hover:bg-brand-500 text-black font-display font-bold uppercase tracking-wider text-xs h-8 self-start sm:self-auto"
+                  className="bg-brand-500 hover:bg-brand-500 text-black font-display font-bold uppercase tracking-wider text-sm h-10 self-start sm:self-auto"
                 >
-                  Execute Transition
+                  Move to next stage
                 </Button>
               </div>
 
               {/* Evidence Registry */}
               <div className="space-y-2 text-xs">
-                <span className="font-semibold text-ink block">Verified Evidence Records</span>
+                <span className="font-semibold text-ink block">Evidence</span>
                 {selectedEntry.evidence.length > 0 ? (
                   <div className="space-y-2">
                     {selectedEntry.evidence.map((ev) => (
@@ -190,7 +190,7 @@ function LedgerContent({ facilityId }: { facilityId: FacilityId }): JSX.Element 
                   </div>
                 ) : (
                   <div className="p-3 bg-canvas rounded border text-muted-foreground italic text-xs">
-                    No evidence submitted for this record.
+                    No evidence yet.
                   </div>
                 )}
               </div>
@@ -202,9 +202,9 @@ function LedgerContent({ facilityId }: { facilityId: FacilityId }): JSX.Element 
 
           <div className="space-y-4">
             <SectionCard
-              title="Verification Standards"
+              title="How evidence is weighed"
 
-              description="Required evidence standards"
+              description="Stronger proof counts for more"
             >
               <VerificationHierarchy highlight={latestMethod} />
             </SectionCard>
@@ -231,7 +231,7 @@ export default function ResilienceLedgerPage({
 }): JSX.Element {
   const facilityId = params.id as FacilityId;
   return (
-    <Suspense fallback={<div className="p-4 text-xs text-muted-foreground">Loading Resilience Ledger...</div>}>
+    <Suspense fallback={<div className="p-4 text-xs text-muted-foreground">Loading…</div>}>
       <LedgerContent facilityId={facilityId} />
     </Suspense>
   );

@@ -15,7 +15,7 @@ export function IncidentSelector({
     <div className="p-3 bg-card border border-line rounded-lg space-y-3 text-xs">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
         <div className="flex items-center gap-2">
-          <span className="font-semibold text-ink">Simulate Emergency Incident:</span>
+          <span className="font-semibold text-ink">Kind of emergency:</span>
           <Select value={value} onValueChange={(val) => onChange(val as IncidentType)}>
             <SelectTrigger className="w-[160px] h-8 text-xs bg-canvas font-medium">
               <SelectValue />
@@ -29,7 +29,7 @@ export function IncidentSelector({
         </div>
 
         <span className="text-xs text-muted-foreground">
-          Selection matches the required response capabilities
+          Picks the units that can handle it
         </span>
       </div>
 

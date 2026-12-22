@@ -21,16 +21,16 @@ export function VerificationHierarchy({ highlight }: VerificationHierarchyProps)
     <div className="space-y-2 text-xs">
       <div className="flex items-center justify-between text-muted-foreground font-semibold">
         <span>Evidence verification methods</span>
-        <span className="font-mono text-xs">Confidence Scale</span>
+        <span className="font-mono text-xs">From weakest to strongest</span>
       </div>
 
       <div className="border border-line rounded-md overflow-hidden bg-card">
         <Table>
           <TableHeader className="bg-canvas">
             <TableRow>
-              <TableHead className="text-xs">Verification Tier</TableHead>
+              <TableHead className="text-xs">Strength</TableHead>
               <TableHead className="text-xs">Method</TableHead>
-              <TableHead className="text-xs text-right">Confidence Factor</TableHead>
+              <TableHead className="text-xs text-right">Counts for</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>

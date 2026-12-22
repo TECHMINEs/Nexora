@@ -1,7 +1,10 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
-import { assess, EXAMPLE_INPUT, HAZARD_LABEL, type AssessedHazard, type AssessmentInput } from '@/lib/engines/assessment';
+import Link from 'next/link';
+import { useFactory } from '@/lib/factory';
+import { useTr } from '@/lib/i18n';
+import { assess, candidates, EXAMPLE_INPUT, HAZARD_LABEL, type AssessedHazard, type AssessmentInput } from '@/lib/engines/assessment';
 import { formatINR } from '@/lib/format';
 
 // Costs are illustrative game values, in lakh rupees.
@@ -17,18 +20,18 @@ const FIXES: { id: string; title: string; cost: number; patch: Partial<Assessmen
 const HAZARDS: AssessedHazard[] = ['flood', 'cyclone', 'fire', 'power'];
 const BASE: AssessmentInput = { ...EXAMPLE_INPUT, flood: 'high', cyclone: 'high', fire: 'medium', power: 'high' };
 
-function lossWith(ids: string[], hazard: AssessedHazard): number {
-  const input = Object.assign({}, BASE, ...FIXES.filter((f) => ids.includes(f.id)).map((f) => f.patch));
+function lossWith(base: AssessmentInput, ids: string[], hazard: AssessedHazard): number {
+  const input = Object.assign({}, base, ...FIXES.filter((f) => ids.includes(f.id)).map((f) => f.patch));
   return assess(input).outcomes.find((o) => o.hazard === hazard)!.loss;
 }
 const costOf = (ids: string[]) => FIXES.filter((f) => ids.includes(f.id)).reduce((s, f) => s + f.cost, 0);
 
 /** Cheapest possible loss for this disaster, over every affordable set of fixes. */
-function bestLoss(hazard: AssessedHazard): number {
+function bestLoss(base: AssessmentInput, hazard: AssessedHazard): number {
   let best = Infinity;
   for (let m = 0; m < 1 << FIXES.length; m++) {
     const ids = FIXES.filter((_, i) => m & (1 << i)).map((f) => f.id);
-    if (costOf(ids) <= BUDGET) best = Math.min(best, lossWith(ids, hazard));
+    if (costOf(ids) <= BUDGET) best = Math.min(best, lossWith(base, ids, hazard));
   }
   return best;
 }
@@ -68,7 +71,16 @@ function Scene({ hazard, t, picks }: { hazard: AssessedHazard | null; t: number;
 }
 
 export default function DrillPage(): JSX.Element {
+  const tr = useTr();
+  const { factory } = useFactory();
+  const [mine, setMine] = useState(false);
   const [picks, setPicks] = useState<string[]>([]);
+  // A visitor's own factory only offers the hazards it faces and the fixes it still needs.
+  const ownHazards = factory.isExample ? [] : assess(factory.input).outcomes.filter((o) => o.loss > 0).map((o) => o.hazard);
+  const own = mine && ownHazards.length > 0;
+  const base = own ? factory.input : BASE;
+  const needed = new Set(candidates(base).filter((c) => c.when).map((c) => c.id));
+  const fixes = FIXES.filter((f) => needed.has(f.id));
   const [hazard, setHazard] = useState<AssessedHazard | null>(null);
   const [t, setT] = useState(0);
   const left = BUDGET - costOf(picks);
@@ -88,54 +100,62 @@ export default function DrillPage(): JSX.Element {
     return () => cancelAnimationFrame(frame);
   }, [hazard]);
 
-  const bare = hazard ? lossWith([], hazard) : 0;
-  const loss = hazard ? lossWith(picks, hazard) : 0;
-  const best = done && hazard ? bestLoss(hazard) : 0;
+  const bare = hazard ? lossWith(base, [], hazard) : 0;
+  const loss = hazard ? lossWith(base, picks, hazard) : 0;
+  const best = done && hazard ? bestLoss(base, hazard) : 0;
   const score = done ? (bare - best > 0 ? Math.round((100 * (bare - loss)) / (bare - best)) : 100) : 0;
 
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="font-display text-3xl font-bold text-white">Disaster drill</h1>
-        <p className="mt-2 max-w-2xl text-base text-body">You have ₹{BUDGET} lakh to protect this factory, and you don&apos;t know what is coming. Spend it, then face a random disaster.</p>
+        <h1 className="font-display text-3xl font-bold text-white">{tr('Disaster drill')}</h1>
+        <p className="mt-2 max-w-2xl text-base text-body">{tr('You have ₹{n} lakh to protect this factory, and you don’t know what is coming. Spend it, then face a random disaster.', { n: BUDGET })}</p>
       </div>
+      {ownHazards.length > 0 && (
+        <div className="grid max-w-md grid-cols-2 border border-line" role="group" aria-label={tr('Which factory to protect')}>
+          {[[false, tr('Example factory')], [true, factory.input.name || tr('My factory')]].map(([v, label]) => (
+            <button key={String(v)} type="button" aria-pressed={own === v} disabled={hazard !== null} onClick={() => { setMine(v as boolean); setPicks([]); }}
+              className={`min-h-11 truncate px-3 text-sm font-bold disabled:opacity-60 ${own === v ? 'bg-white text-black' : 'bg-black text-dim hover:text-white'}`}>{label}</button>
+          ))}
+        </div>
+      )}
       <div className="grid items-start gap-6 xl:grid-cols-[1.3fr_1fr]">
         <div>
           <Scene hazard={hazard} t={t} picks={picks} />
           {hazard && (
             <div className="mt-4">
-              <p className="text-base text-body">{HAZARD_LABEL[hazard]} loss</p>
+              <p className="text-base text-body">{tr('{h} loss', { h: tr(HAZARD_LABEL[hazard]) })}</p>
               <p className="font-display text-5xl font-bold tabular-nums text-brand-500">{formatINR(Math.round(loss * t))}</p>
             </div>
           )}
           <div aria-live="polite">
             {done && hazard && (
               <p className="mt-3 max-w-xl text-base text-body">
-                <strong className="text-white">You scored {score} out of 100.</strong> Doing nothing would have cost {formatINR(bare)}, so you saved {formatINR(bare - loss)}. The best plan for this disaster saves {formatINR(bare - best)}.
+                <strong className="text-white">{tr('You scored {n} out of 100.', { n: score })}</strong> {tr('Doing nothing would have cost {a}, so you saved {b}. The best plan for this disaster saves {c}.', { a: formatINR(bare), b: formatINR(bare - loss), c: formatINR(bare - best) })}
               </p>
             )}
           </div>
         </div>
         <section className="border border-line bg-card p-5">
-          <h2 className="font-display text-lg font-bold text-white">₹{left} lakh left</h2>
+          <h2 className="font-display text-lg font-bold text-white">{tr('₹{n} lakh left', { n: left })}</h2>
           <div className="mt-4 grid gap-2">
-            {FIXES.map((f) => {
+            {fixes.map((f) => {
               const on = picks.includes(f.id);
               return (
                 <button key={f.id} type="button" aria-pressed={on} disabled={hazard !== null || (!on && f.cost > left)}
                   onClick={() => setPicks((p) => (on ? p.filter((x) => x !== f.id) : [...p, f.id]))}
                   className={`flex min-h-11 justify-between gap-3 border px-4 py-2.5 text-left text-sm font-bold ${on ? 'border-brand-500 bg-brand-500 text-black' : 'border-line bg-black text-white hover:border-white disabled:opacity-40'}`}>
-                  <span>{f.title}</span><span className="shrink-0">₹{f.cost} lakh</span>
+                  <span>{tr(f.title)}</span><span className="shrink-0">₹{f.cost} {tr('lakh')}</span>
                 </button>
               );
             })}
           </div>
           {hazard === null ? (
-            <button type="button" className="tm-btn tm-btn--solid mt-5 w-full" onClick={() => setHazard(HAZARDS[Math.floor(Math.random() * HAZARDS.length)])}>Face the disaster</button>
+            <button type="button" className="tm-btn tm-btn--solid mt-5 w-full" onClick={() => { const from = own ? ownHazards : HAZARDS; setHazard(from[Math.floor(Math.random() * from.length)]); }}>{tr('Face the disaster')}</button>
           ) : (
-            <button type="button" className="tm-btn mt-5 w-full" disabled={!done} onClick={() => { setHazard(null); setT(0); }}>Play again</button>
+            <button type="button" className="tm-btn mt-5 w-full" disabled={!done} onClick={() => { setHazard(null); setT(0); }}>{tr('Play again')}</button>
           )}
-          <p className="mt-3 text-sm text-dim">Costs and losses are illustrative.</p>
+          <p className="mt-3 text-sm text-dim">{tr('Fix costs are made up for the game.')} <Link href={factory.isExample ? '/assess' : '/actions'} className="underline hover:text-white">{tr(factory.isExample ? 'Assess your factory' : 'Open your action list')}</Link></p>
         </section>
       </div>
     </div>

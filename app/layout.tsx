@@ -3,6 +3,8 @@ import localFont from 'next/font/local';
 import './globals.css';
 import { DemoStoreProvider } from '@/lib/store';
 import { LangProvider } from '@/lib/i18n';
+import { FactoryProvider } from '@/lib/factory';
+import { OfflineReady } from '@/components/shell/OfflineReady';
 import { AppShell } from '@/components/shell/AppShell';
 import BrandBar from '@/components/brand/BrandBar';
 
@@ -25,6 +27,14 @@ const fontMono = localFont({ src: [
 const fontVariables = `${fontDisplay.variable} ${fontBody.variable} ${fontMono.variable}`;
 
 export const metadata: Metadata = {
+  metadataBase: new URL('https://techmines.github.io'),
+  openGraph: {
+    type: 'website', siteName: 'Nexora', url: '/Nexora',
+    title: 'Nexora: know what a disaster would cost your factory',
+    description: 'Free disaster planning for small factories in India: estimated losses, insurance gaps, fixes, emergency plans and live weather.',
+    images: [{ url: '/Nexora/og.png', width: 1200, height: 630 }],
+  },
+  twitter: { card: 'summary_large_image' },
   title: 'Nexora: know what a disaster would cost your factory',
   description: 'Estimate factory disaster losses, find what insurance would not pay, and rank the fixes that save the most.',
   icons: {
@@ -48,7 +58,8 @@ export default function RootLayout({
         <BrandBar project="Nexora — Resilience Intelligence" />
 
         <DemoStoreProvider>
-          <LangProvider><AppShell>{children}</AppShell></LangProvider>
+          <FactoryProvider><LangProvider><AppShell>{children}</AppShell></LangProvider></FactoryProvider>
+          <OfflineReady />
         </DemoStoreProvider>
       </body>
     </html>

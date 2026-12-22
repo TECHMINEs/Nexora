@@ -15,15 +15,29 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import { ResponsiveContainer, BarChart, Bar, XAxis, YAxis, Tooltip, Cell } from 'recharts';
 import { StormToy } from '@/components/home/StormToy';
 import { HomeHero } from '@/components/home/HomeHero';
+import { MyFactory } from '@/components/home/MyFactory';
+import { useFactory } from '@/lib/factory';
 import { formatINR } from '@/lib/format';
 import { RotateCcw } from 'lucide-react';
 import Link from 'next/link';
+
+function ToolCard({ href, title, body }: { href: string; title: string; body: string }): JSX.Element {
+  const tr = useTr();
+  return (
+    <Link href={href} className="tm-card group block h-full p-5">
+      <h3 className="font-display text-lg font-bold text-white group-hover:text-brand-500">{tr(title)}</h3>
+      <p className="mt-1 text-base leading-relaxed text-body">{tr(body)}</p>
+    </Link>
+  );
+}
 
 export default function PortfolioPage(): JSX.Element {
   const tr = useTr();
   const router = useRouter();
   const summary = usePortfolio();
   const { resetDemo } = useDemoStore();
+  const { ready, factory } = useFactory();
+  const returning = ready && !factory.isExample;
 
   const chartData = summary.rows.map((r) => ({
     name: r.facilityId === 'fac-wb-metal' ? 'Metal (WB)' : 'Polymer (VZ)',
@@ -34,54 +48,62 @@ export default function PortfolioPage(): JSX.Element {
 
   return (
     <div className="space-y-12">
-      <HomeHero />
+      {returning ? <MyFactory /> : <HomeHero />}
 
       <StormToy />
 
+      <section aria-labelledby="steps" className="space-y-4">
+        <h2 id="steps" className="font-display text-2xl font-bold text-ink">{tr('From first estimate to finished work')}</h2>
+        <ol className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+          {[
+            { href: '/assess', title: 'Assess your own factory', body: 'Find your town, enter your numbers, and see your loss, your insurance gap and what to fix first.' },
+            { href: '/actions', title: 'Get the fixes done', body: 'Give each fix an owner, a date and a cost. Finish one and your estimate drops.' },
+            { href: '/plan', title: 'Make an emergency plan', body: 'Get a checklist for your factory to print and put on the wall.' },
+            { href: '/weather', title: 'Watch the weather', body: 'See whether this week brings dangerous rain or wind to your town, and what to do first.' },
+            { href: '/report', title: 'Share the report', body: 'Print one document for your bank, insurer or team.' },
+            { href: '/data', title: 'Keep it safe', body: 'Run several factories and download a backup. There are no accounts.' },
+          ].map((item) => <li key={item.href}><ToolCard {...item} /></li>)}
+        </ol>
+      </section>
+
+      <section aria-labelledby="practise" className="space-y-4">
+        <h2 id="practise" className="font-display text-2xl font-bold text-ink">{tr('Practise with your team')}</h2>
+        <div className="grid gap-4 sm:grid-cols-2">
+          {[
+            { href: '/drill', title: 'Play the disaster drill', body: 'Spend ₹20 lakh on protection, then face a disaster you did not see coming.' },
+            { href: '/inspect', title: 'Spot the danger', body: 'Find eight hidden hazards in a factory before the clock runs out.' },
+            { href: '/domino', title: 'Start a domino effect', body: 'Break one thing in a factory and try to stop the damage spreading.' },
+            { href: '/replay', title: 'Replay a real disaster', body: 'Step through Cyclone Amphan or the 2020 Visakhapatnam gas release, hour by hour.' },
+          ].map((item) => <ToolCard key={item.href} {...item} />)}
+        </div>
+      </section>
+
       <section aria-labelledby="choose-facility" className="scroll-mt-16 space-y-4">
-        <div><h2 id="choose-facility" className="scroll-mt-20 font-display text-2xl font-bold text-ink">{tr('Explore a sample factory')}</h2><p className="text-base text-body">{tr('Two fictional plants, worked through from risk to report.')}</p></div>
+        <div><h2 id="choose-facility" className="scroll-mt-20 font-display text-2xl font-bold text-ink">{tr('See a worked example')}</h2><p className="text-base text-body">{tr('Two fictional plants, worked through from risk to report.')}</p></div>
         <div className="grid gap-4 md:grid-cols-2">
           {summary.rows.map((row) => (
             <div key={row.facilityId} className="flex min-w-0 flex-col border border-line bg-card p-5">
               <h3 className="font-display text-lg font-bold text-ink">{row.name}</h3>
-              <p className="mt-2 text-sm text-muted-foreground">Biggest risk: <strong className="text-ink">{row.topRisk.label}</strong></p>
-              <p className="mt-1 text-sm text-muted-foreground">Insurance shortfall, worst case: <strong className="text-ink">{formatINR(row.maxExposureGap.value)}</strong></p>
-              <p className="mt-2 text-xs leading-relaxed text-muted-foreground">Compares the most it could lose with what its policy would pay. Not insurance advice.</p>
+              <p className="mt-2 text-sm text-muted-foreground">{tr('Biggest risk:')} <strong className="text-ink">{row.topRisk.label}</strong></p>
+              <p className="mt-1 text-sm text-muted-foreground">{tr('Insurance shortfall, worst case:')} <strong className="text-ink">{formatINR(row.maxExposureGap.value)}</strong></p>
+              <p className="mt-2 text-xs leading-relaxed text-muted-foreground">{tr('Compares the most it could lose with what its policy would pay. Not insurance advice.')}</p>
               <Link href={`/facility/${row.facilityId}`} className="mt-5 inline-flex min-h-11 items-center justify-center border border-brand-500 bg-brand-500 px-4 py-2 font-display text-sm font-bold text-black hover:bg-white">{tr('Open this factory')}</Link>
             </div>
           ))}
         </div>
       </section>
 
-      <section aria-label="More tools" className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-        {[
-          { href: '/assess', title: 'Assess your own factory', body: 'Enter your numbers and see your loss, your insurance gap and what to fix first.' },
-          { href: '/plan', title: 'Make an emergency plan', body: 'Get a checklist for your factory to print and put on the wall.' },
-          { href: '/domino', title: 'Start a domino effect', body: 'Break one thing in a factory and try to stop the damage spreading.' },
-          { href: '/drill', title: 'Play the disaster drill', body: 'Spend ₹20 lakh on protection, then face a disaster you did not see coming.' },
-          { href: '/weather', title: 'Watch the live weather', body: 'See whether this week brings dangerous rain or wind to your city.' },
-          { href: '/replay', title: 'Replay a real disaster', body: 'Step through Cyclone Amphan or the 2020 Visakhapatnam gas release, hour by hour.' },
-          { href: '/lifecycle', title: 'Run the response plan', body: 'See who takes charge and what changes as a warning becomes an incident.' },
-          { href: '/methodology', title: 'Check the working', body: 'Read how each estimate is made, what it assumes and where it stops.' },
-        ].map((item) => (
-          <Link key={item.href} href={item.href} className="tm-card group block p-5">
-            <h2 className="font-display text-lg font-bold text-white group-hover:text-brand-500">{tr(item.title)}</h2>
-            <p className="mt-1 text-base leading-relaxed text-body">{tr(item.body)}</p>
-          </Link>
-        ))}
-      </section>
-
       <details className="border border-line bg-card p-4 sm:p-5">
-        <summary className="cursor-pointer font-display text-base font-bold text-ink">Compare both sample factories</summary>
+        <summary className="cursor-pointer font-display text-base font-bold text-ink">{tr('Compare both sample factories')}</summary>
         <div className="mt-5 space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div className="space-y-1">
           <div className="flex flex-wrap items-center gap-2">
-            <h2 className="text-2xl font-bold font-display text-ink">Portfolio totals</h2>
+            <h2 className="text-2xl font-bold font-display text-ink">Both factories together</h2>
 
           </div>
           <p className="text-xs text-muted-foreground">
-            Multi-facility pre-disaster exposure roll-up, action conversion and protection analysis.
+            What the two sample factories could lose, and how ready they are.
           </p>
         </div>
         <Button
@@ -98,14 +120,14 @@ export default function PortfolioPage(): JSX.Element {
       {/* KPI Strip */}
       <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4">
         <Metric
-          label="Total Potential Gap"
+          label="Total not insured"
           tracked={summary.totalGap}
           kind="inr"
           size="md"
-          caption="Aggregate across both facilities"
+          caption="Both factories, worst case"
         />
         <Metric
-          label="Open Critical Actions"
+          label="Urgent actions open"
           tracked={{
             value: summary.openCritical,
             confidence: 0.555,
@@ -115,49 +137,49 @@ export default function PortfolioPage(): JSX.Element {
           }}
           kind="count"
           size="md"
-          caption="Score >= 0.40"
+          caption="Priority score of 40 or more"
         />
         <Metric
-          label="Evidence-backed Rate"
+          label="Actions with proof"
           tracked={summary.evidenceBackedRate}
           kind="pct"
           size="md"
-          caption="Verified/implemented with evidence"
+          caption="Finished, with evidence attached"
         />
         <Metric
-          label="Action Conversion"
+          label="Actions agreed"
           tracked={summary.actionConversion}
           kind="pct"
           size="md"
-          caption="Committed vs open backlog"
+          caption="Share of open actions with a commitment"
         />
         <Metric
-          label="Mean Preparedness"
+          label="Average preparedness"
           tracked={summary.meanPreparedness}
           kind="score100"
           size="md"
-          caption="Weighted control average"
+          caption="Average of safety checks"
         />
       </div>
 
       {/* Facilities Table */}
       <SectionCard
-        title="Facility Resilience Posture"
+        title="Side by side"
 
-        description="Click a row to navigate directly to the facility dossier."
+        description="Select a row to open that factory."
       >
         <div className="border border-line overflow-x-auto" role="region" aria-label="Facility resilience table, scroll horizontally on small screens">
           <Table className="min-w-[980px]">
             <TableHeader className="bg-canvas">
               <TableRow>
-                <TableHead className="text-xs font-semibold">Facility</TableHead>
-                <TableHead className="text-xs font-semibold">Top Risk</TableHead>
+                <TableHead className="text-xs font-semibold">Factory</TableHead>
+                <TableHead className="text-xs font-semibold">Biggest risk</TableHead>
                 <TableHead className="text-xs font-semibold">Preparedness</TableHead>
-                <TableHead className="text-xs font-semibold">Completeness</TableHead>
-                <TableHead className="text-xs font-semibold">Accessibility</TableHead>
-                <TableHead className="text-xs font-semibold">Max-Exposure Gap</TableHead>
-                <TableHead className="text-xs font-semibold text-center">Open Critical</TableHead>
-                <TableHead className="text-xs font-semibold">Largest Residual</TableHead>
+                <TableHead className="text-xs font-semibold">Data filled in</TableHead>
+                <TableHead className="text-xs font-semibold">Emergency access</TableHead>
+                <TableHead className="text-xs font-semibold">Not insured, worst case</TableHead>
+                <TableHead className="text-xs font-semibold text-center">Urgent actions</TableHead>
+                <TableHead className="text-xs font-semibold">Largest loss</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -169,7 +191,6 @@ export default function PortfolioPage(): JSX.Element {
                 >
                   <TableCell className="font-semibold text-xs text-brand-900">
                     <div>{row.name}</div>
-                    <div className="font-mono text-xs text-muted-foreground">{row.facilityId}</div>
                   </TableCell>
                   <TableCell>
                     <div className="flex items-center gap-1.5">
@@ -192,7 +213,7 @@ export default function PortfolioPage(): JSX.Element {
                       </div>
                       {row.accessPartial && (
                         <span className="text-xs text-white font-medium">
-                          Partial: reliability needs n ≥ 6
+                          Based on few response records
                         </span>
                       )}
                     </div>
@@ -205,9 +226,6 @@ export default function PortfolioPage(): JSX.Element {
                   </TableCell>
                   <TableCell>
                     <div className="text-xs">
-                      <span className="font-mono text-xs text-muted-foreground block">
-                        {row.largestResidual.scenarioId}
-                      </span>
                       <TrackedCell tracked={row.largestResidual.loss} kind="inr" facilityId={row.facilityId} />
                     </div>
                   </TableCell>
@@ -230,9 +248,9 @@ export default function PortfolioPage(): JSX.Element {
 
       {/* Gap Chart */}
       <SectionCard
-        title="Potential Protection Gap by Facility"
+        title="Not insured, by factory"
 
-        description="Unhedged pre-disaster exposure across building, machinery, stock, and business interruption."
+        description="Building, machinery, stock and lost earnings that the policy would not pay for."
       >
         <div className="h-64 w-full pt-2">
           <ResponsiveContainer width="100%" height="100%">
@@ -249,7 +267,7 @@ export default function PortfolioPage(): JSX.Element {
                   const conf = item?.payload?.confidence ?? 0.555;
                   return [
                     `${formatINR(num)} (data confidence: ${Math.round(conf * 100)}%)`,
-                    'Potential Protection Gap',
+                    'Not insured',
                   ];
                 }}
               />

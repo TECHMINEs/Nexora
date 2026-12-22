@@ -26,7 +26,7 @@ export function ThresholdTable({
       <Table className="min-w-[820px]">
         <TableHeader className="bg-canvas">
           <TableRow>
-            <TableHead className="text-xs">Monitored Telemetry Signal</TableHead>
+            <TableHead className="text-xs">Reading</TableHead>
             <TableHead className="text-xs">Source Unit</TableHead>
             <TableHead className="text-xs">Watch Threshold</TableHead>
             <TableHead className="text-xs">Alert Threshold</TableHead>
@@ -71,7 +71,7 @@ export function ThresholdTable({
                     </Badge>
                   ) : (
                     <span className="text-muted-foreground text-xs font-normal italic">
-                      Armed (No reading)
+                      No reading yet
                     </span>
                   )}
                 </TableCell>

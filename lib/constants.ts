@@ -34,10 +34,10 @@ export const SIGNAL_RANK: Record<'NORMAL' | 'WATCH' | 'ALERT' | 'INCIDENT', numb
 export const EVENT_STATE_ORDER: EventState[] = ['NORMAL', 'WATCH', 'ALERT', 'INCIDENT', 'STABILISE', 'RECOVER', 'POST_MORTEM'];
 export const OWNER_BY_STATE: Record<EventState, string> = {
   NORMAL: 'Organisation', WATCH: 'Ops lead', ALERT: 'Incident coordinator', INCIDENT: 'Coordinator + volunteers',
-  STABILISE: 'Coordinator', RECOVER: 'Management', POST_MORTEM: 'Management + ResilienceOS',
+  STABILISE: 'Coordinator', RECOVER: 'Management', POST_MORTEM: 'Management',
 }; // Deck s10
 export const ESCALATION_CONSECUTIVE_ALERTS = 3;
-export const BANNER_TEXT = 'Illustrative demo data — not a real facility';
+export const BANNER_TEXT = 'Worked example with made-up figures, not a real factory';
 export const INSURANCE_DISCLAIMER =
   'Potential protection gap for discussion with a licensed adviser. We estimate exposure; we do not act as an insurer, intermediary or adviser and we do not assess whether cover is sufficient.';
 export const OFFICIAL_SOURCE_NOTICE =

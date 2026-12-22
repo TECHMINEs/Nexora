@@ -3,6 +3,8 @@ import { isFacilityId, getFacility } from '@/data';
 import { FacilityHeader } from '@/components/shell/FacilityHeader';
 import type { FacilityId } from '@/lib/types';
 
+export const metadata = { title: 'Worked example | Nexora', description: 'A made-up factory worked through from risk to report.' };
+
 export const dynamicParams = false;
 
 export function generateStaticParams() {

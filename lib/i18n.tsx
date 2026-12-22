@@ -26,6 +26,8 @@ export function useTr(): (text: string, vars?: Record<string, string | number>) 
     ((lang === 'hi' && HINDI[text]) || text).replace(/\{(\w+)\}/g, (m, k) => (k in vars ? String(vars[k]) : m));
 }
 
+export const useLang = (): Lang => useContext(Ctx).lang;
+
 export function LangToggle(): JSX.Element {
   const { lang, setLang } = useContext(Ctx);
   return (

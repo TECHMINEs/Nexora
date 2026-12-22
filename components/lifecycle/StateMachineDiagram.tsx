@@ -13,8 +13,8 @@ export function StateMachineDiagram({
   return (
     <div className="space-y-3 text-xs">
       <div className="flex items-center justify-between text-muted-foreground font-semibold pb-1">
-        <span>Operational event states</span>
-        <span className="font-mono text-xs">7 Discrete Command Transitions</span>
+        <span>Stages</span>
+        <span className="font-mono text-xs">7 stages</span>
       </div>
 
       <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2">
@@ -30,7 +30,7 @@ export function StateMachineDiagram({
                 isCurrent
                   ? 'border-brand-500 bg-brand-50 shadow-md ring-2 ring-brand-500'
                   : isVisited
-                  ? 'border-green-500/40 bg-green-950/40/50'
+                  ? 'border-green-500/40 bg-green-950/40'
                   : 'border-line bg-card opacity-60'
               )}
             >
@@ -40,7 +40,7 @@ export function StateMachineDiagram({
               </div>
 
               <div className="font-bold text-xs font-mono text-ink tracking-tight">
-                {st}
+                {st.replace('_', ' ')}
               </div>
 
               <div className="pt-1 border-t border-line/50 text-xs text-muted-foreground truncate" title={OWNER_BY_STATE[st]}>

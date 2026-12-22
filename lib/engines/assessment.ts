@@ -4,7 +4,7 @@ import type {
   Asset, Band, CoverageClass, Facility, FacilityId, HazardProfile, HazardType, LossComponents,
   Peril, PolicySchedule, Rupees, Scenario, VulnerabilityDriver,
 } from '@/lib/types';
-import { scenarioGap } from './insurance';
+import { scenarioGap, usableProtection } from './insurance';
 import { computeRisk } from './risk';
 import { computeScenarioLoss, effectiveScenario } from './scenario';
 
@@ -26,6 +26,8 @@ export interface AssessmentInput {
 export interface HazardOutcome {
   hazard: AssessedHazard; label: string; score: number; band: Band; downtimeDays: number;
   loss: Rupees; insured: Rupees; uninsured: Rupees; perilCovered: boolean;
+  /** Part of the uninsured loss that exists only because the item is insured below its value. */
+  averageCut: Rupees;
   components: LossComponents<Rupees>;
 }
 export interface AssessmentFix {
@@ -128,7 +130,7 @@ function buildProfile(h: AssessedHazard, i: AssessmentInput): HazardProfile {
   };
 }
 
-function buildScenario(h: AssessedHazard, i: AssessmentInput): Scenario {
+export function buildScenario(h: AssessedHazard, i: AssessmentInput): Scenario {
   const x = INTENSITY[i[h]];
   let b = 0, m = 0, stock = 0, downtime = 0, supplier = 0;
   if (h === 'flood') {
@@ -169,19 +171,51 @@ function buildPolicy(i: AssessmentInput): PolicySchedule {
   };
 }
 
+export type InsuredItem = 'building' | 'machinery' | 'stock';
+export type PolicyKind = 'sookshma' | 'laghu' | 'large';
+export interface PolicyCheck {
+  total: number; kind: PolicyKind;
+  items: { item: InsuredItem; value: number; insured: number; payShare: number }[];
+}
+
+/**
+ * Which standard Indian fire policy the site falls under, and the share of a claim each item would be paid.
+ * Bharat Sookshma (up to 5 crore at one location) and Bharat Laghu (up to 50 crore) waive underinsurance up
+ * to 15%; beyond that a claim is cut in proportion. Larger policies are treated as having no waiver.
+ */
+export function checkPolicy(i: AssessmentInput): PolicyCheck {
+  const total = i.building + i.machinery + i.stock;
+  const kind: PolicyKind = total <= 500 ? 'sookshma' : total <= 5000 ? 'laghu' : 'large';
+  const enough = kind === 'large' ? 1 : 0.85;
+  const row = (item: InsuredItem, value: number, insured: number) => {
+    const ratio = value > 0 ? insured / value : 1;
+    return { item, value, insured, payShare: ratio >= enough ? 1 : ratio };
+  };
+  return { total, kind, items: [row('building', i.building, i.insuredBuilding), row('machinery', i.machinery, i.insuredMachinery), row('stock', i.stock, i.insuredStock)] };
+}
+
 function outcomesFor(i: AssessmentInput): HazardOutcome[] {
   const facility = buildFacility(i);
   const assets = buildAssets(i);
   const policy = buildPolicy(i);
+  const share = new Map<string, number>(checkPolicy(i).items.map((x) => [x.item, x.payShare]));
   return HAZARDS.filter((h) => i[h] !== 'none').map((h) => {
     const risk = computeRisk(buildProfile(h, i), assets, []);
     const loss = computeScenarioLoss(facility, assets, effectiveScenario(buildScenario(h, i), facility, [], 'gross', null));
     const gap = scenarioGap(policy, loss);
     const c = loss.components;
+    // Underinsurance scales the claim before the excess and the policy limit apply.
+    let averageCut = 0;
+    for (const r of gap.rows) {
+      const pay = share.get(r.coverageClass) ?? 1;
+      if (pay === 1) continue;
+      const section = policy.sections.find((s) => s.coverageClass === r.coverageClass);
+      averageCut += r.usableProtection.value - usableProtection(section, r.exposure.value * pay, PERIL[h], gap.perilCovered, loss.effective.downtimeDays);
+    }
     return {
       hazard: h, label: HAZARD_LABEL[h], score: risk.Rnorm.value, band: risk.band,
       downtimeDays: loss.effective.downtimeDays, loss: loss.total.value,
-      insured: gap.totals.protection.value, uninsured: gap.totals.gap.value, perilCovered: gap.perilCovered,
+      insured: gap.totals.protection.value - averageCut, uninsured: gap.totals.gap.value + averageCut, averageCut, perilCovered: gap.perilCovered,
       components: {
         physical: c.physical.value, inventory: c.inventory.value, bi: c.bi.value,
         extraExpense: c.extraExpense.value, recovery: c.recovery.value, supplyChain: c.supplyChain.value,
@@ -192,7 +226,9 @@ function outcomesFor(i: AssessmentInput): HazardOutcome[] {
 
 type Candidate = Pick<AssessmentFix, 'id' | 'title' | 'detail' | 'patch'> & { when: boolean };
 
-function candidates(i: AssessmentInput): Candidate[] {
+export function candidates(i: AssessmentInput): Candidate[] {
+  // Items with no cover at all are left alone: buying a new section is a separate decision.
+  const full = (insured: number, value: number) => (insured > 0 ? Math.max(insured, value) : insured);
   return [
     { id: 'raise', title: 'Raise critical equipment', detail: 'Move panels and machines above flood level.', when: i.equipmentOnGround, patch: { equipmentOnGround: false } },
     { id: 'drain', title: 'Fix site drainage', detail: 'Clear drains and add a tested pump.', when: i.waterlogging, patch: { waterlogging: false } },
@@ -200,7 +236,10 @@ function candidates(i: AssessmentInput): Candidate[] {
     { id: 'backup', title: 'Extend backup power to 48 hours', detail: 'Hold enough fuel to run through a two-day outage.', when: i.backupHours < 48, patch: { backupHours: 48 } },
     { id: 'fire', title: 'Test fire detection and suppression', detail: 'Prove that alarms, hydrants and extinguishers work.', when: !i.fireTested, patch: { fireTested: true } },
     { id: 'buffer', title: 'Hold 14 days of critical supplies', detail: 'Keep running while supply routes are closed.', when: i.supplierBufferDays < 14, patch: { supplierBufferDays: 14 } },
-    { id: 'stfi', title: 'Ask about storm and flood cover', detail: 'Your answers say storm and flood are not insured.', when: !i.stfiCovered, patch: { stfiCovered: true } },
+    { id: 'sums', title: 'Insure everything for its full value', detail: 'An item insured for too little has its claim cut in proportion.', when: checkPolicy(i).items.some((x) => x.insured > 0 && x.payShare < 1),
+      patch: { insuredBuilding: full(i.insuredBuilding, i.building), insuredMachinery: full(i.insuredMachinery, i.machinery), insuredStock: full(i.insuredStock, i.stock) } },
+    { id: 'bi', title: 'Add cover for lost earnings', detail: 'Pays your margin while you are shut. This adds 90 days of it.', when: i.insuredBi === 0 && i.revenuePerDay * i.marginPct > 0, patch: { insuredBi: Math.round((90 * i.revenuePerDay * i.marginPct) / 100) } },
+    { id: 'stfi', title: 'Add storm and flood cover', detail: 'Your answers say storm and flood are not insured.', when: !i.stfiCovered, patch: { stfiCovered: true } },
   ];
 }
 

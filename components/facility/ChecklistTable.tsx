@@ -42,7 +42,7 @@ export function ChecklistTable({
   return (
     <div className="space-y-3">
       <div className="flex items-center justify-between text-xs font-medium pb-2 border-b border-line">
-        <span className="text-muted-foreground">Appendix A Data Completeness:</span>
+        <span className="text-muted-foreground">Data filled in:</span>
         <TrackedCell tracked={completeness} kind="pct" facilityId={facilityId} />
       </div>
 

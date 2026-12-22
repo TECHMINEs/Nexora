@@ -17,7 +17,7 @@ const PLANTS = [
   { id: 'fac-vz-polymer', name: 'Chemical plant', goal: 'p-plant' },
 ] as const;
 // Sideways nudges (percent) so no line passes behind a box it isn't linked to
-const X: Record<string, number> = { 's-supplier': 12.5, 'u-grid-b': 50, 'i-road-b': 86 };
+const X: Record<string, number> = { 's-supplier': 12.5, 'u-grid-b': 62, 'a-chiller': 62, 'i-road-b': 86 };
 const ROW = 104;
 const MAX_SHIELDS = 2;
 

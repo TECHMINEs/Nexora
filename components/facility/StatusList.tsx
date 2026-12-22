@@ -26,7 +26,7 @@ export function StatusList({ model }: StatusListProps): JSX.Element {
       <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
         {/* Per-Hazard Bands */}
         <div className="p-3 bg-card border rounded-lg space-y-2">
-          <span className="font-semibold text-ink block">Modelled Hazard Risk</span>
+          <span className="font-semibold text-ink block">Risks</span>
           <div className="space-y-1.5">
             {model.risks.map((r) => (
               <div key={r.hazard} className="flex items-center justify-between">
@@ -39,14 +39,14 @@ export function StatusList({ model }: StatusListProps): JSX.Element {
 
         {/* Operational & Engineering Status */}
         <div className="p-3 bg-card border rounded-lg space-y-2">
-          <span className="font-semibold text-ink block">Operational Resilience</span>
+          <span className="font-semibold text-ink block">Readiness</span>
           <div className="space-y-2">
             <div className="flex items-center justify-between">
               <span className="text-muted-foreground">Asset Vulnerability</span>
               <BandBadge band={vulnBand} />
             </div>
             <div className="flex items-center justify-between">
-              <span className="text-muted-foreground">Controls Preparedness</span>
+              <span className="text-muted-foreground">Preparedness</span>
               <BandBadge band={opBand} />
             </div>
             <div className="flex items-center justify-between">

@@ -16,9 +16,9 @@ export function BcpPanel({ bcp }: BcpPanelProps): JSX.Element {
             <TableHeader className="bg-canvas">
               <TableRow>
                 <TableHead className="text-xs">Process Name</TableHead>
-                <TableHead className="text-xs">RTO (Target)</TableHead>
-                <TableHead className="text-xs">MTPD (Maximum)</TableHead>
-                <TableHead className="text-xs">Alternate Operational Workaround</TableHead>
+                <TableHead className="text-xs">Restart target</TableHead>
+                <TableHead className="text-xs">Longest it can stop</TableHead>
+                <TableHead className="text-xs">Workaround</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -65,7 +65,7 @@ export function BcpPanel({ bcp }: BcpPanelProps): JSX.Element {
                       </Badge>
                     ) : (
                       <Badge variant="outline" className="border-red-400 text-red-400 bg-red-950/40 font-bold text-xs">
-                        Unassigned (Gap)
+                        Nobody
                       </Badge>
                     )}
                   </TableCell>
@@ -76,7 +76,7 @@ export function BcpPanel({ bcp }: BcpPanelProps): JSX.Element {
                       </Badge>
                     ) : (
                       <Badge variant="outline" className="border-stroke text-white bg-panel-2 text-xs">
-                        Pending Training
+                        Not trained
                       </Badge>
                     )}
                   </TableCell>
@@ -90,14 +90,14 @@ export function BcpPanel({ bcp }: BcpPanelProps): JSX.Element {
       {/* Contact Tree & Alternate Site */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-3 p-3 bg-canvas border rounded-lg">
         <div>
-          <span className="text-muted-foreground block text-xs">Contact Tree Architecture</span>
-          <span className="font-semibold text-ink">{bcp.contactTreeLevels} Escalation Levels Declared</span>
+          <span className="text-muted-foreground block text-xs">How people are reached</span>
+          <span className="font-semibold text-ink">{bcp.contactTreeLevels} levels of calls</span>
           <p className="text-muted-foreground text-xs mt-0.5">{bcp.communicationPlan}</p>
         </div>
         <div>
-          <span className="text-muted-foreground block text-xs">Designated Alternate Facility</span>
+          <span className="text-muted-foreground block text-xs">Backup site</span>
           <span className="font-semibold text-ink">{bcp.alternateSite}</span>
-          <p className="text-muted-foreground text-xs mt-0.5">Last formal review: {bcp.lastReviewed}</p>
+          <p className="text-muted-foreground text-xs mt-0.5">Last reviewed: {bcp.lastReviewed}</p>
         </div>
       </div>
     </div>

@@ -30,7 +30,7 @@ export function PolicyScheduleCard({ policy }: PolicyScheduleCardProps): JSX.Ele
       <CardContent className="space-y-4 pt-1">
         {/* Sections Summary */}
         <div className="space-y-1.5">
-          <span className="font-semibold text-ink block">Extracted Policy Schedule</span>
+          <span className="font-semibold text-ink block">Limits</span>
           <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
             {policy.sections.map((sec) => (
               <div key={sec.coverageClass} className="p-2 rounded border bg-canvas text-xs">
@@ -57,7 +57,7 @@ export function PolicyScheduleCard({ policy }: PolicyScheduleCardProps): JSX.Ele
         <div className="space-y-1.5 pt-2 border-t border-line/60">
           <span className="font-semibold text-ink flex items-center gap-1.5">
             <AlertCircle className="w-3.5 h-3.5 text-red-600" />
-            Key Clauses & Exclusions Extracted
+            Not covered
           </span>
           <ul className="list-disc pl-4 space-y-1 text-muted-foreground text-xs">
             {policy.exclusions.map((ex, idx) => (

@@ -49,7 +49,7 @@ export function AdvisoryList({
                         ) : (
                           <CheckCircle className="w-3.5 h-3.5 text-muted-foreground" />
                         )}
-                        <span className="font-bold">{adv.id}</span>
+                        
                       </div>
                       <Badge
                         variant="outline"
@@ -59,7 +59,7 @@ export function AdvisoryList({
                             : 'border-line text-muted-foreground'
                         }`}
                       >
-                        {isFired ? 'Fired / Active' : 'Idle / Armed'}
+                        {isFired ? 'Do this now' : 'Not needed yet'}
                       </Badge>
                     </div>
 
@@ -67,13 +67,13 @@ export function AdvisoryList({
 
                     {adv.ledgerEntryIds.length > 0 && (
                       <div className="flex flex-wrap items-center gap-1.5 pt-1 border-t border-line/40 text-xs">
-                        <span className="text-muted-foreground">Action Triggers:</span>
+                        <span className="text-muted-foreground">Related work:</span>
                         {adv.ledgerEntryIds.map((lid) => (
                           <span
                             key={lid}
                             className="font-mono bg-canvas px-1.5 py-0.5 rounded border text-brand-900 font-medium"
                           >
-                            {lid}: {ledgerMap.get(lid) ?? 'Mitigation Action'}
+                            {ledgerMap.get(lid) ?? 'Mitigation Action'}
                           </span>
                         ))}
                       </div>

@@ -77,10 +77,10 @@ export function LedgerTransitionDialog({
       <DialogContent className="sm:max-w-lg bg-card text-xs">
         <DialogHeader>
           <DialogTitle className="text-base font-bold text-ink">
-            Transition Ledger State: {entry.title}
+            Move on: {entry.title}
           </DialogTitle>
           <DialogDescription className="text-xs">
-            Current State: <span className="font-semibold text-ink capitalize">{entry.state.replace('_', ' ')}</span> &bull; ID: {entry.id}
+            Now: <span className="font-semibold text-ink capitalize">{entry.state.replace('_', ' ')}</span>
           </DialogDescription>
         </DialogHeader>
 
@@ -93,7 +93,7 @@ export function LedgerTransitionDialog({
           )}
 
           <div className="space-y-1.5">
-            <Label className="text-xs">Target State</Label>
+            <Label className="text-xs">Next stage</Label>
             <Select
               value={targetState}
               onValueChange={(val) => {
@@ -102,7 +102,7 @@ export function LedgerTransitionDialog({
               }}
             >
               <SelectTrigger className="h-8 text-xs">
-                <SelectValue placeholder="Select target state" />
+                <SelectValue placeholder="Choose a stage" />
               </SelectTrigger>
               <SelectContent>
                 {allowed.map((s) => (
@@ -116,7 +116,7 @@ export function LedgerTransitionDialog({
 
           <div className="grid grid-cols-2 gap-3">
             <div className="space-y-1.5">
-              <Label className="text-xs">Actor / Reviewer</Label>
+              <Label className="text-xs">Your name</Label>
               <Input
                 value={actor}
                 onChange={(e) => setActor(e.target.value)}
@@ -125,11 +125,11 @@ export function LedgerTransitionDialog({
               />
             </div>
             <div className="space-y-1.5">
-              <Label className="text-xs">Transition Note</Label>
+              <Label className="text-xs">Note</Label>
               <Input
                 value={note}
                 onChange={(e) => setNote(e.target.value)}
-                placeholder="Audit log justification"
+                placeholder="Why it is moving"
                 className="h-8 text-xs"
               />
             </div>
@@ -147,7 +147,7 @@ export function LedgerTransitionDialog({
                 />
               </div>
               <div className="space-y-1.5">
-                <Label className="text-xs">Target Due Date</Label>
+                <Label className="text-xs">Due date</Label>
                 <Input
                   type="date"
                   value={dueDate}
@@ -160,7 +160,7 @@ export function LedgerTransitionDialog({
 
           {targetState === 'in_procurement' && (
             <div className="p-3 bg-canvas rounded border space-y-1.5">
-              <Label className="text-xs">Purchase Order Reference (PO Ref)</Label>
+              <Label className="text-xs">Purchase order number</Label>
               <Input
                 value={poRef}
                 onChange={(e) => setPoRef(e.target.value)}
@@ -174,7 +174,7 @@ export function LedgerTransitionDialog({
             <div className="p-3 bg-canvas rounded border space-y-3">
               <div className="grid grid-cols-2 gap-3">
                 <div className="space-y-1.5">
-                  <Label className="text-xs">Verification Method</Label>
+                  <Label className="text-xs">How it was checked</Label>
                   <Select
                     value={method}
                     onValueChange={(val) => setMethod(val as VerificationMethod)}
@@ -193,7 +193,7 @@ export function LedgerTransitionDialog({
                   </Select>
                 </div>
                 <div className="space-y-1.5">
-                  <Label className="text-xs">Verifier / Inspector</Label>
+                  <Label className="text-xs">Checked by</Label>
                   <Input
                     value={verifier}
                     onChange={(e) => setVerifier(e.target.value)}
@@ -203,7 +203,7 @@ export function LedgerTransitionDialog({
                 </div>
               </div>
               <div className="space-y-1.5">
-                <Label className="text-xs">Evidence Description</Label>
+                <Label className="text-xs">What the evidence shows</Label>
                 <Input
                   value={evidenceDesc}
                   onChange={(e) => setEvidenceDesc(e.target.value)}
@@ -221,7 +221,7 @@ export function LedgerTransitionDialog({
 
           {targetState === 'retired' && (
             <div className="p-3 bg-canvas rounded border space-y-1.5">
-              <Label className="text-xs">Retirement Reason</Label>
+              <Label className="text-xs">Why it is being dropped</Label>
               <Input
                 value={retireReason}
                 onChange={(e) => setRetireReason(e.target.value)}
@@ -246,7 +246,7 @@ export function LedgerTransitionDialog({
               size="sm"
               className="bg-brand-500 hover:bg-brand-500 text-black font-display font-bold uppercase tracking-wider text-xs h-8"
             >
-              Submit Transition
+              Save
             </Button>
           </DialogFooter>
         </form>

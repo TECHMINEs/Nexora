@@ -37,7 +37,7 @@ export default function EmergencyAccessibilityPage({
 
           </div>
           <p className="text-xs text-muted-foreground">
-            Response time decomposition, percentile transit distributions, and capability-matched resource dispatch.
+            How quickly ambulances and fire engines could reach the site, and which ones suit each emergency.
           </p>
         </div>
       </div>
@@ -45,7 +45,7 @@ export default function EmergencyAccessibilityPage({
       {/* KPI Strip */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
         <Metric
-          label="Accessibility Score"
+          label="Access score"
           tracked={accessibility.score}
           kind="score100"
           band={accessibility.band}
@@ -54,7 +54,7 @@ export default function EmergencyAccessibilityPage({
           caption={accessibility.partial ? 'Partial: reliability excluded' : 'Multi-factor composite score'}
         />
         <Metric
-          label="Designated Access Routes"
+          label="Ways in"
           tracked={{
             value: facility.accessRoutes,
             confidence: 0.8,
@@ -65,10 +65,10 @@ export default function EmergencyAccessibilityPage({
           kind="count"
           size="md"
           facilityId={facilityId}
-          caption="Corridor redundancy"
+          caption="Separate roads to the site"
         />
         <Metric
-          label="Primary Capabilities"
+          label="Skills needed"
           tracked={{
             value: facility.requiredCapabilities.length,
             confidence: 0.9,
@@ -82,7 +82,7 @@ export default function EmergencyAccessibilityPage({
           caption={facility.primaryIncident === 'hazmat' ? 'Hazmat triage' : 'Medical triage'}
         />
         <Metric
-          label="Registered Responders"
+          label="Nearby responders"
           tracked={{
             value: accessibility.resources.length,
             confidence: 0.9,
@@ -114,9 +114,9 @@ export default function EmergencyAccessibilityPage({
 
       {/* Spatial Responder Overlay */}
       <SectionCard
-        title="Emergency Responder Base Locations"
+        title="Where responders are based"
 
-        description="Spatial distribution of medical, municipal fire, and hazardous materials response stations."
+        description="Ambulance and fire bases near the site. A sketch, not a map."
       >
         <SchematicMap
           layout={facility.schematic}
@@ -129,16 +129,16 @@ export default function EmergencyAccessibilityPage({
 
       {/* Capability Matched Resource Table */}
       <SectionCard
-        title="Responder Telemetry & Empirical Transit Percentiles"
+        title="Recorded response times"
 
-        description="P50/P90/P95 response distributions calculated from partner GPS telemetry."
+        description="Sample records. Half of responses are faster than P50, and nine in ten are faster than P90."
       >
         {currentSelection.selectedResourceId === null && incidentType === 'hazmat' ? (
           <div className="space-y-4">
             <EmptyState
-              title="No hazmat-capable resource in the register"
-              reason="No registered unit within regional proximity possesses certified chemical/hazmat suppression capabilities."
-              nextStep="Coordinate with district disaster management authority for mutual aid protocol"
+              title="No responder here can handle chemicals"
+              reason="None of the listed units is equipped for a chemical fire or leak."
+              nextStep="Ask the district disaster authority who would come"
             />
             <ResourceTable stats={accessibility.resources} facilityId={facilityId} />
           </div>
@@ -151,15 +151,15 @@ export default function EmergencyAccessibilityPage({
         <SectionCard
           title="Response Time Breakdown"
 
-          description="Decomposed into call dispatch, crew turnout mobilization, and physical transit time."
+          description="Time to take the call, get the crew moving, and drive."
         >
           <ResponseDecomposition stats={accessibility.resources} />
         </SectionCard>
 
         <SectionCard
-          title="Accessibility Subscore Synthesis"
+          title="How the access score is made"
 
-          description="Coverage, speed, reliability, route redundancy, and capability triage weighted factors."
+          description="Five factors, each with its own weight."
         >
           <AccessibilityScoreCard result={accessibility} facilityId={facilityId} />
         </SectionCard>

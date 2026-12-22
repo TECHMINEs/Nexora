@@ -15,7 +15,7 @@ export function ResponseDecomposition({ stats }: ResponseDecompositionProps): JS
   return (
     <div className="space-y-2">
       <div className="flex items-center justify-between text-xs font-semibold text-muted-foreground pb-1">
-        <span>Mean response time by stage</span>
+        <span>Average response time</span>
         <span className="font-mono text-xs">Dispatch + Mobilisation + Transit</span>
       </div>
 

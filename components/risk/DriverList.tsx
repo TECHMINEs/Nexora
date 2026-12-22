@@ -17,7 +17,7 @@ export function DriverList({ risk }: DriverListProps): JSX.Element {
           <TableHeader className="bg-canvas">
             <TableRow>
               <TableHead className="text-xs">Variable</TableHead>
-              <TableHead className="text-xs">Failure Condition</TableHead>
+              <TableHead className="text-xs">What is wrong</TableHead>
               <TableHead className="text-xs">Weight</TableHead>
               <TableHead className="text-xs text-right">Score</TableHead>
               <TableHead className="text-xs text-right">Share</TableHead>

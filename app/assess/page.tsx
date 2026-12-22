@@ -3,7 +3,11 @@
 import { useTr } from '@/lib/i18n';
 import React, { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
-import { Download, Link2, Printer } from 'lucide-react';
+import { FileText, Link2 } from 'lucide-react';
+import { ClimatePanel } from '@/components/assess/ClimatePanel';
+import { PolicyCheck } from '@/components/assess/PolicyCheck';
+import { blankFactory, MAX_FACTORIES, newId, useFactory } from '@/lib/factory';
+import { newAction } from '@/lib/engines/actions';
 import { CheckField, LevelField, NumberField } from '@/components/assess/Fields';
 import { BandBadge } from '@/components/common/BandBadge';
 import { LossBar } from '@/components/home/LossBar';
@@ -11,7 +15,6 @@ import { Input } from '@/components/ui/input';
 import { assess, bestPlan, BLANK_INPUT, EXAMPLE_INPUT, HAZARD_LABEL, sanitizeInput, type AssessmentInput } from '@/lib/engines/assessment';
 import { formatINR } from '@/lib/format';
 
-const KEY = 'nexora-assessment-v1';
 const PARTS = [
   ['physical', 'Building and machines'], ['inventory', 'Stock'], ['bi', 'Lost earnings'],
   ['extraExpense', 'Extra running costs'], ['recovery', 'Clean-up and restart'], ['supplyChain', 'Supplier delays'],
@@ -29,41 +32,30 @@ function Group({ title, children }: { title: string; children: React.ReactNode }
 
 export default function AssessPage(): JSX.Element {
   const tr = useTr();
-  const [input, setInput] = useState<AssessmentInput>(EXAMPLE_INPUT);
-  const [isExample, setIsExample] = useState(true);
-  const [loaded, setLoaded] = useState(false);
+  const { ready, factory, factories, update, setInput, add, select } = useFactory();
+  const { input, isExample } = factory;
   const [costs, setCosts] = useState<Record<string, number>>({});
   const [budget, setBudget] = useState(0);
   const [planNote, setPlanNote] = useState('');
   const [note, setNote] = useState('');
   const [applied, setApplied] = useState<string[]>([]);
 
-  useEffect(() => {
-    try {
-      let saved: string | null = null;
-      try { saved = localStorage.getItem(KEY); } catch {}
-      // Shared answers travel after the #, which browsers never send to the server.
-      const shared = window.location.hash.startsWith('#a=') ? decodeURIComponent(window.location.hash.slice(3)) : null;
-      if (shared) {
-        window.history.replaceState(null, '', window.location.pathname);
-        JSON.parse(shared);
-        if (!saved || saved === shared || window.confirm('Open the shared answers? They will replace yours.')) saved = shared;
-      }
-      if (saved) {
-        setInput(sanitizeInput(JSON.parse(saved)));
-        setIsExample(false);
-      }
-    } catch {}
-    setLoaded(true);
-  }, []);
+  useEffect(() => { setApplied([]); setCosts({}); setPlanNote(''); setNote(''); }, [factory.id]);
 
+  // Shared answers travel after the #, which browsers never send to the server. They open as a separate factory.
   useEffect(() => {
-    if (!loaded) return;
+    if (!ready || !window.location.hash.startsWith('#a=')) return;
+    const text = window.location.hash.slice(3);
+    window.history.replaceState(null, '', window.location.pathname);
     try {
-      if (isExample) localStorage.removeItem(KEY);
-      else localStorage.setItem(KEY, JSON.stringify(input));
-    } catch {}
-  }, [loaded, isExample, input]);
+      const shared = sanitizeInput(JSON.parse(decodeURIComponent(text)));
+      const same = factories.find((f) => !f.isExample && JSON.stringify(f.input) === JSON.stringify(shared));
+      if (same) select(same.id);
+      else if (factories.length >= MAX_FACTORIES) window.alert(tr('You already have {n} factories. Delete one to open this link.', { n: MAX_FACTORIES }));
+      else if (factories.length === 1 && isExample) update((f) => ({ ...f, isExample: false, input: shared }));
+      else add({ ...blankFactory(newId()), isExample: false, input: shared });
+    } catch { window.alert(tr('That shared link is damaged, so nothing was opened.')); }
+  }, [ready]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const now = useMemo(() => assess(input), [input]);
   const active = now.fixes.filter((f) => applied.includes(f.id));
@@ -73,18 +65,16 @@ export default function AssessPage(): JSX.Element {
   );
 
   const set = <K extends keyof AssessmentInput>(key: K) => (value: AssessmentInput[K]) => {
-    setIsExample(false);
     setPlanNote('');
     setNote('');
-    setInput((p) => ({ ...p, [key]: value }));
+    setInput({ [key]: value });
   };
   const num = (key: keyof AssessmentInput & string, label: string, unit: string, max?: number) => (
     <NumberField label={label} unit={unit} max={max} value={input[key] as number} onChange={set(key) as (v: number) => void} />
   );
   const start = (next: AssessmentInput, example: boolean) => {
-    if (!isExample && !window.confirm('Replace the answers you have entered?')) return;
-    setInput(next);
-    setIsExample(example);
+    if (!isExample && !window.confirm(tr('Replace the answers you have entered?'))) return;
+    update((f) => ({ ...f, input: next, isExample: example }));
     setApplied([]);
     setCosts({});
     setPlanNote('');
@@ -94,9 +84,9 @@ export default function AssessPage(): JSX.Element {
     const url = `${window.location.origin}${window.location.pathname}#a=${encodeURIComponent(JSON.stringify(input))}`;
     try {
       await navigator.clipboard.writeText(url);
-      setNote('Link copied. Anyone with it can see your figures.');
+      setNote(tr('Link copied. Anyone with it can see your figures.'));
     } catch {
-      window.prompt('Copy this link. Anyone with it can see your figures.', url);
+      window.prompt(tr('Copy this link. Anyone with it can see your figures.'), url);
     }
   };
   const plan = () => {
@@ -104,16 +94,14 @@ export default function AssessPage(): JSX.Element {
     setApplied(ids);
     const spend = ids.reduce((s, id) => s + costs[id], 0);
     setNote('');
-    setPlanNote(ids.length ? `Best plan ticked above: ${ids.length} ${ids.length === 1 ? 'fix' : 'fixes'} for ₹${spend} lakh.` : 'No priced fix fits that budget.');
+    setPlanNote(ids.length ? tr('The best plan is ticked above. It costs ₹{s} lakh.', { s: spend }) : tr('No priced fix fits that budget.'));
   };
 
-  const download = () => {
-    const url = URL.createObjectURL(new Blob([JSON.stringify({ input, today: now, appliedFixes: active.map((f) => f.title), afterFixes: then.outcomes }, null, 2)], { type: 'application/json' }));
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = 'nexora-assessment.json';
-    a.click();
-    URL.revokeObjectURL(url);
+  const listed = new Set(factory.actions.map((a) => a.fixId));
+  const toAdd = active.filter((f) => !listed.has(f.id));
+  const addActions = () => {
+    update((f) => ({ ...f, actions: [...f.actions, ...toAdd.map((x) => ({ ...newAction(newId(), x.title, x.id), cost: costs[x.id] ?? 0 }))] }));
+    setApplied([]);
   };
 
   const worst = now.outcomes[0];
@@ -127,12 +115,12 @@ export default function AssessPage(): JSX.Element {
         <div>
           <h1 className="font-display text-3xl font-bold text-white">{input.name && !isExample ? input.name : tr('Assess your factory')}</h1>
           <p className="mt-2 max-w-2xl text-base text-body">
-            {tr(isExample ? 'These are example figures. Change any of them, or clear the form and enter your own.' : 'Results update as you type, and your answers are saved in this browser.')}
+            {tr(isExample ? 'These are example figures. Change any of them, or clear the form and enter your own.' : 'Results update as you type, and your answers are saved in this browser.')} <Link href="/methodology" className="underline hover:text-white">{tr('How the model works')}</Link>
           </p>
         </div>
         <div className="no-print flex flex-wrap gap-2">
           <button type="button" onClick={() => start(BLANK_INPUT, false)} className="min-h-11 border border-stroke px-4 text-sm font-bold text-white hover:border-white">{tr('Clear form')}</button>
-          {!isExample && <button type="button" onClick={() => start(EXAMPLE_INPUT, true)} className="min-h-11 border border-stroke px-4 text-sm font-bold text-white hover:border-white">{tr('Load example')}</button>}
+          {!isExample && factory.actions.length === 0 && <button type="button" onClick={() => start(EXAMPLE_INPUT, true)} className="min-h-11 border border-stroke px-4 text-sm font-bold text-white hover:border-white">{tr('Load example')}</button>}
         </div>
       </div>
 
@@ -150,6 +138,7 @@ export default function AssessPage(): JSX.Element {
             {num('marginPct', 'Margin after variable costs', '%', 100)}
           </Group>
           <Group title="What could hit you">
+            <ClimatePanel />
             <LevelField label="Flood" value={input.flood} onChange={set('flood')} />
             <LevelField label="Cyclone" value={input.cyclone} onChange={set('cyclone')} />
             <LevelField label="Long power outage" value={input.power} onChange={set('power')} />
@@ -209,6 +198,7 @@ export default function AssessPage(): JSX.Element {
                           <span className="min-w-0 flex-1">
                             <span className="block font-medium text-white">{tr(f.title)}</span>
                             <span className="block text-sm text-dim">{tr(f.detail)}</span>
+                            {listed.has(f.id) && <span className="block text-sm text-body">{tr('On your action list')}</span>}
                           </span>
                           <span className="shrink-0 text-right">
                             <span className="block font-display font-bold tabular-nums text-white">{formatINR(Math.max(f.lossCut, f.uninsuredCut))}</span>
@@ -218,6 +208,11 @@ export default function AssessPage(): JSX.Element {
                       </li>
                     ))}
                   </ol>
+                  <div className="no-print mt-4" aria-live="polite">
+                    {isExample ? <p className="text-sm text-dim">{tr('Enter your own figures to turn fixes into an action list.')}</p>
+                      : toAdd.length > 0 ? <button type="button" className="tm-btn tm-btn--solid" onClick={addActions}>{tr('Add ticked fixes to my action list')}</button>
+                      : factory.actions.length > 0 && <Link href="/actions" className="font-bold text-brand-500 underline">{tr('Open my action list ({n})', { n: factory.actions.length })}</Link>}
+                  </div>
                   <details className="no-print mt-4">
                     <summary className="cursor-pointer font-medium text-white hover:text-brand-500">{tr('Plan with a budget')}</summary>
                     <p className="mt-2 text-sm text-dim">{tr('Enter your budget and what each fix would cost. Fixes left at 0 are skipped.')}</p>
@@ -247,16 +242,18 @@ export default function AssessPage(): JSX.Element {
                           ))}
                           <dt>{tr('Risk level')}</dt><dd className="text-right"><BandBadge band={o.band} /></dd>
                         </dl>
-                        {!o.perilCovered && <p className="mt-2 text-dim">{o.hazard === 'power' ? 'Standard policies rarely pay for an outage without physical damage, so this counts as uninsured.' : 'You said storm and flood are not covered, so all of this is uninsured.'}</p>}
+                        {!o.perilCovered && <p className="mt-2 text-dim">{tr(o.hazard === 'power' ? 'Standard policies rarely pay for an outage without physical damage, so this counts as uninsured.' : 'You said storm and flood are not covered, so all of this is uninsured.')}</p>}
+                        {o.averageCut > 0 && <p className="mt-2 text-dim">{tr('{a} of the uninsured part is there only because items are insured for too little.', { a: formatINR(o.averageCut) })}</p>}
                       </details>
                     </div>
                   ))}
                 </div>
               </section>
 
+              <PolicyCheck input={input} />
+
               <div className="no-print flex flex-wrap gap-2">
-                <button type="button" onClick={() => window.print()} className="inline-flex min-h-11 items-center gap-2 border border-stroke px-4 text-sm font-bold text-white hover:border-white"><Printer className="h-4 w-4" aria-hidden /> {tr('Print or save PDF')}</button>
-                <button type="button" onClick={download} className="inline-flex min-h-11 items-center gap-2 border border-stroke px-4 text-sm font-bold text-white hover:border-white"><Download className="h-4 w-4" aria-hidden /> {tr('Download data')}</button>
+                <Link href="/report" className="inline-flex min-h-11 items-center gap-2 border border-stroke px-4 text-sm font-bold text-white hover:border-white"><FileText className="h-4 w-4" aria-hidden /> {tr('Full report')}</Link>
                 <button type="button" onClick={share} className="inline-flex min-h-11 items-center gap-2 border border-stroke px-4 text-sm font-bold text-white hover:border-white"><Link2 className="h-4 w-4" aria-hidden /> {tr('Copy share link')}</button>
                 <Link href="/plan" className="inline-flex min-h-11 items-center border border-stroke px-4 font-display text-sm font-bold text-white hover:border-white">{tr('Make an emergency plan')}</Link>
                 <p className="w-full text-sm text-body" aria-live="polite">{note}</p>

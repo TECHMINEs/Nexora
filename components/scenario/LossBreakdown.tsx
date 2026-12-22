@@ -72,8 +72,8 @@ export function LossBreakdown({ view, facilityId }: LossBreakdownProps): JSX.Ele
             <TableRow>
               <TableHead className="text-xs">Component</TableHead>
               <TableHead className="text-xs">Gross Exposure</TableHead>
-              <TableHead className="text-xs">Residual (Verified)</TableHead>
-              <TableHead className="text-xs">If Committed Verified</TableHead>
+              <TableHead className="text-xs">With today’s fixes</TableHead>
+              <TableHead className="text-xs">With agreed fixes</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>

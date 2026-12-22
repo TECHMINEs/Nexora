@@ -63,7 +63,7 @@ export function LedgerTable({
                   </Badge>
                 </TableCell>
                 <TableCell className="font-semibold text-ink">{e.title}</TableCell>
-                <TableCell className="capitalize text-muted-foreground">{e.target}</TableCell>
+                <TableCell className="capitalize text-muted-foreground">{e.target.replace('_', ' ')}</TableCell>
                 <TableCell>
                   <span
                     className={cn(

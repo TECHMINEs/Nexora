@@ -25,7 +25,8 @@ export function formatINR(
   const sign = r < 0 ? '-' : '';
 
   if (unit === 'auto') {
-    if (abs >= 1_000_000) {
+    // Lakh up to one crore, as people say it. The margin stops 99.99 lakh printing as "100.0 L".
+    if (abs >= CRORE - 5_000) {
       const crVal = Math.round(r / 100_000) / 100;
       return `${sign}₹${Math.abs(crVal).toFixed(opts?.digits ?? 2)} Cr`;
     }
@@ -223,4 +224,9 @@ export function windowLabel(w: MonitoringWindow): string {
     case 'post_event':
       return 'Post-event';
   }
+}
+
+/** 2020-05-20 -> 20 May 2020 */
+export function formatDay(d: string): string {
+  return new Date(`${d}T12:00:00`).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
 }

@@ -17,8 +17,8 @@ export function DrillTable({ drills, facilityId }: DrillTableProps): JSX.Element
             <TableHead className="text-xs">Last Run Date</TableHead>
             <TableHead className="text-xs">Next Due</TableHead>
             <TableHead className="text-xs">Status</TableHead>
-            <TableHead className="text-xs">Speed Effectiveness</TableHead>
-            <TableHead className="text-xs">Audit Gaps Identified</TableHead>
+            <TableHead className="text-xs">Speed against target</TableHead>
+            <TableHead className="text-xs">Problems found</TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
@@ -26,7 +26,6 @@ export function DrillTable({ drills, facilityId }: DrillTableProps): JSX.Element
             <TableRow key={d.drill.id}>
               <TableCell className="font-semibold text-ink">
                 <div>{d.drill.type}</div>
-                <span className="font-mono text-xs text-muted-foreground">{d.drill.id}</span>
               </TableCell>
               <TableCell className="font-mono text-muted-foreground">
                 {d.drill.intervalDays} days

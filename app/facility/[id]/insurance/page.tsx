@@ -31,11 +31,11 @@ export default function InsuranceAdequacyPage({
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div className="space-y-1">
           <div className="flex flex-wrap items-center gap-2">
-            <h1 className="text-2xl font-bold font-display text-ink">Insurance Adequacy</h1>
+            <h1 className="text-2xl font-bold font-display text-ink">Insurance</h1>
 
           </div>
           <p className="text-xs text-muted-foreground">
-            Comparison of pre-disaster gross & residual asset exposures against extracted commercial policy schedules.
+            What the factory could lose, against what its policy would pay.
           </p>
         </div>
       </div>
@@ -61,54 +61,54 @@ export default function InsuranceAdequacyPage({
       {/* Headline Metric Strip */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
         <Metric
-          label="Total Assessed Exposure"
+          label="Could lose"
           tracked={active.totals.exposure}
           kind="inr"
           size="md"
           facilityId={facilityId}
-          caption="Gross unhedged scenario basis"
+          caption="Before any insurance"
         />
         <Metric
-          label="Usable Insurance Protection"
+          label="Policy would pay"
           tracked={active.totals.protection}
           kind="inr"
           size="md"
           facilityId={facilityId}
-          caption="Subject to limits, excess and deductibles"
+          caption="After limits and what you pay first"
         />
         <Metric
-          label="Potential Protection Gap"
+          label="Not insured"
           tracked={active.totals.gap}
           kind="inr"
           size="md"
           facilityId={facilityId}
-          caption="Requires adviser review"
+          caption="Check with an adviser"
         />
       </div>
 
       {/* Gap bars */}
       <SectionCard
-        title="Exposure vs Usable Insurance Coverage"
+        title="Paid and not paid, by type of loss"
 
-        description="Teal indicates usable recovery within policy limits; red highlights the unhedged potential protection gap."
+        description="Red is the part the policy would not pay."
       >
         <GapBars gap={active} />
       </SectionCard>
 
       {/* Detailed Coverage Class Gap Table */}
       <SectionCard
-        title="Protection Gap by Coverage Class"
+        title="The same figures in a table"
 
-        description="Detailed deduction breakdown accounting for sublimits, STFI limits, and BI time excess."
+        description="Includes policy limits, storm and flood limits, and waiting days."
       >
         <GapTable gap={active} facilityId={facilityId} />
       </SectionCard>
 
-      {/* Extracted Policy Schedule */}
+      {/* Limits */}
       <SectionCard
-        title="Extracted Policy Terms & Inclusions"
+        title="What the policy says"
 
-        description="Machine-extracted limits, deductibles, and indemnity periods subject to adviser verification."
+        description="Terms of the made-up policy used in this example."
       >
         <PolicyScheduleCard policy={policy} />
       </SectionCard>

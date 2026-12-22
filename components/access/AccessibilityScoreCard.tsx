@@ -22,7 +22,7 @@ export function AccessibilityScoreCard({
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3 bg-canvas border rounded-lg">
         <div>
           <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wider block">
-            Overall Accessibility Score
+            Overall access score
           </span>
           <div className="flex items-center gap-2 mt-0.5">
             <span className="text-2xl font-bold font-display text-ink">
@@ -45,7 +45,7 @@ export function AccessibilityScoreCard({
         <Table className="min-w-[580px]">
           <TableHeader className="bg-canvas">
             <TableRow>
-              <TableHead className="text-xs">Subscore Factor</TableHead>
+              <TableHead className="text-xs">Factor</TableHead>
               <TableHead className="text-xs text-center">Weight</TableHead>
               <TableHead className="text-xs text-right">Factor Value</TableHead>
               <TableHead className="text-xs">Audit Note</TableHead>

@@ -33,7 +33,7 @@ export default function ScenarioStudioPage({
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div className="space-y-1">
           <div className="flex flex-wrap items-center gap-2">
-            <h1 className="text-2xl font-bold font-display text-ink">Scenario Studio</h1>
+            <h1 className="text-2xl font-bold font-display text-ink">What it would cost</h1>
 
           </div>
           <p className="text-sm text-muted-foreground">Choose a disruption, change its inputs, and compare the estimated losses below.</p>
@@ -81,15 +81,15 @@ export default function ScenarioStudioPage({
 
         <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
           <Metric
-            label="Residual Scenario Loss"
+            label="Estimated loss"
             tracked={residual.total}
             kind="inr"
             size="md"
             facilityId={facilityId}
-            caption="Verified controls in place"
+            caption="With today's proven fixes"
           />
           <Metric
-            label="Modeled Downtime"
+            label="Days shut"
             tracked={{
               value: effective.downtimeDays,
               confidence: 0.555,
@@ -100,10 +100,10 @@ export default function ScenarioStudioPage({
             kind="days"
             size="md"
             facilityId={facilityId}
-            caption="Facility halt duration"
+            caption="Factory stopped"
           />
           <Metric
-            label="Inventory Loss Fraction"
+            label="Stock lost"
             tracked={{
               value: effective.inventoryLossFraction,
               confidence: 0.555,
@@ -114,7 +114,7 @@ export default function ScenarioStudioPage({
             kind="pct"
             size="md"
             facilityId={facilityId}
-            caption="Stock write-off share"
+            caption="Share of stock written off"
           />
           <Metric
             label="Supplier Interruption"
@@ -128,7 +128,7 @@ export default function ScenarioStudioPage({
             kind="days"
             size="md"
             facilityId={facilityId}
-            caption="Route/supply disruption"
+            caption="Days without supplies"
           />
         </div>
       </div>
@@ -137,7 +137,7 @@ export default function ScenarioStudioPage({
       <SectionCard
         title="Loss, with and without protection"
 
-        description="Gross vulnerability exposure vs residual (verified controls) vs fully implemented mitigation plan."
+        description="With no protection, with today’s proven fixes, and with every agreed fix finished."
       >
         <LossBreakdown view={currentView} facilityId={facilityId} />
       </SectionCard>
@@ -147,7 +147,7 @@ export default function ScenarioStudioPage({
         <SectionCard
           title="What changes the loss most"
 
-          description="Driver elasticity ranking: downtime vs inventory damage vs external supplier dependencies."
+          description="How far the loss moves when each input changes."
         >
           <SensitivityTornado result={sensitivity} />
         </SectionCard>
@@ -155,15 +155,15 @@ export default function ScenarioStudioPage({
         <SectionCard
           title="How damage spreads"
 
-          description="Topological propagation from initiating hazard through utility nodes to critical financial contribution."
+          description="How one failure leads to the next, ending in lost earnings."
         >
           {cascade.chains.length > 0 ? (
             <CascadeGraph cascade={cascade} />
           ) : (
             <EmptyState
               title="No cascade chains detected"
-              reason="No directed paths exist between modelled hazards and financial/people endpoints."
-              nextStep="Verify dependency links in the facility cascade configuration"
+              reason="No link joins this hazard to earnings or people."
+              nextStep="Check the links between systems"
             />
           )}
         </SectionCard>

@@ -92,7 +92,7 @@ export function CascadeGraph({ cascade }: CascadeGraphProps): JSX.Element {
 
       {compoundChains.length > 0 && (
         <div className="p-3 bg-panel-2/50 border border-stroke rounded-md text-xs text-white">
-          <span className="font-semibold">Compound Pathways Identified: </span>
+          <span className="font-semibold">Paths that join up: </span>
           {compoundChains.length} sequence(s) intersect utility dependencies spanning &ge; 5 infrastructure nodes.
         </div>
       )}

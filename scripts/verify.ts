@@ -10,7 +10,10 @@ import { demoReducer, initialDemoState, parseSavedState } from '../lib/store';
 import { dependencyEdges, dependencyNodes } from '../data';
 import { dominoChances, dominoRows } from '../lib/engines/domino';
 import { emergencyPlan } from '../lib/engines/emergencyPlan';
-import { assess, bestPlan, BLANK_INPUT, EXAMPLE_INPUT, sanitizeInput } from '../lib/engines/assessment';
+import { assess, bestPlan, BLANK_INPUT, checkPolicy, EXAMPLE_INPUT, sanitizeInput } from '../lib/engines/assessment';
+import { isLate, newAction, progress, setStatus, toCalendar } from '../lib/engines/actions';
+import { suggestLevels, summariseClimate, weatherLevel } from '../lib/engines/climate';
+import { blankFactory, parseSaved } from '../lib/factory';
 
 let passed = 0;
 let failed = 0;
@@ -190,7 +193,8 @@ const sb2 = modelB.scenarios.find((s) => s.scenario.id === 'sb2-cyclone-power')!
 const sb3 = modelB.scenarios.find((s) => s.scenario.id === 'sb3-process-fire')!;
 
 approxRupees('E-SC-1-sa1-gross-total', sa1.gross.total.value, 77_00_000);
-assert('E-SC-1-sa1-gross-display', formatINR(sa1.gross.total.value) === '₹0.77 Cr');
+assert('E-SC-1-sa1-gross-display', formatINR(sa1.gross.total.value) === '₹77.0 L');
+assert('FMT-lakh-crore', formatINR(9_994_000) === '₹99.9 L' && formatINR(9_996_000) === '₹1.00 Cr' && formatINR(10_000_000) === '₹1.00 Cr' && formatINR(93_45_000) === '₹93.5 L');
 approxRupees('E-SC-2-sa1-res-total', sa1.residual.total.value, 77_00_000);
 approxRupees('E-SC-3-sa1-comm-total', sa1.committed.total.value, 37_00_000);
 
@@ -845,6 +849,55 @@ approxRupees('E-IX-6-res', sb1_ix6.residual.total.value, 2_38_50_000);
   const bad = sanitizeInput({ building: -5, marginPct: 900, stock: 'x', flood: 'zzz', name: 7 });
   assert('OWN-sanitize', bad.building === 0 && bad.marginPct === 100 && bad.stock === 0 && bad.flood === 'none' && bad.name === '');
   assert('OWN-sanitize-null', sanitizeInput(null).building === 0);
+}
+
+// Underinsurance and policy type
+{
+  // Stock worth 100 L insured for 50 L: a claim is paid at half. Fire at medium, untested: 0.5 x 0.55 x 100 L = 27.5 L loss.
+  const half = assess({ ...BLANK_INPUT, stock: 100, fire: 'medium', insuredStock: 50, deductible: 1 }).outcomes[0];
+  approxRupees('AVG-loss', half.loss, 27_50_000);
+  approxRupees('AVG-paid', half.insured, 12_75_000); // 27.5 / 2 - 1
+  approxRupees('AVG-cut', half.averageCut, 13_75_000); // (27.5 - 1) - 12.75
+  approxRupees('AVG-sum', half.insured + half.uninsured, half.loss);
+  const waived = assess({ ...BLANK_INPUT, stock: 100, fire: 'medium', insuredStock: 85, deductible: 1 }).outcomes[0];
+  approxRupees('AVG-waived', waived.insured, 26_50_000);
+  assert('AVG-none', waived.averageCut === 0);
+  assert('POL-sookshma', checkPolicy({ ...BLANK_INPUT, building: 500 }).kind === 'sookshma');
+  assert('POL-laghu', checkPolicy({ ...BLANK_INPUT, building: 501 }).kind === 'laghu' && checkPolicy({ ...BLANK_INPUT, building: 5000 }).kind === 'laghu');
+  assert('POL-large', checkPolicy({ ...BLANK_INPUT, building: 5001, insuredBuilding: 4900 }).items[0].payShare < 1);
+  assert('POL-empty', checkPolicy(BLANK_INPUT).items.every((x) => x.payShare === 1));
+}
+
+// Action list: finishing work changes the estimate, reopening it changes it back
+{
+  const start = { input: EXAMPLE_INPUT, actions: [newAction('a', 'Raise', 'raise'), newAction('b', 'Cover', 'stfi'), newAction('c', 'Own idea')] };
+  const one = setStatus(start, 'a', 'done', '2026-12-22');
+  assert('ACT-patch', !one.input.equipmentOnGround && one.actions[0].saved > 0 && one.actions[0].doneOn === '2026-12-22');
+  const two = setStatus(one, 'b', 'done', '2026-12-22');
+  const p = progress(two);
+  assert('ACT-progress', p.before > p.now && p.before === progress(start).now);
+  assert('ACT-undo', JSON.stringify(setStatus(setStatus(two, 'b', 'todo', ''), 'a', 'doing', '').input) === JSON.stringify(EXAMPLE_INPUT));
+  assert('ACT-custom', JSON.stringify(setStatus(start, 'c', 'done', '2026-12-22').input) === JSON.stringify(EXAMPLE_INPUT));
+  // An answer edited after the action was finished is the visitor's, and stays
+  const power = setStatus({ input: EXAMPLE_INPUT, actions: [newAction('d', 'Power', 'backup')] }, 'd', 'done', '2026-12-22');
+  assert('ACT-keep-edit', setStatus({ ...power, input: { ...power.input, backupHours: 60 } }, 'd', 'todo', '').input.backupHours === 60);
+  assert('ACT-late', isLate({ ...start.actions[0], due: '2026-12-21' }, '2026-12-22') && !isLate({ ...start.actions[0], due: '2026-12-22' }, '2026-12-22'));
+  const cal = toCalendar([{ id: 'x', title: 'Pump, drains; test', owner: 'A', due: '2027-01-05' }], '20261222T000000Z');
+  assert('ACT-calendar', cal.includes('DTSTART;VALUE=DATE:20270105') && cal.includes('Pump\\, drains\\; test') && cal.endsWith('END:VCALENDAR\r\n'));
+}
+
+// Climate history and saved factories
+{
+  const c = summariseClimate(['2001-01-01', '2001-01-02', '2001-01-03'], [10, 130, null], [40, 95, 20])!;
+  assert('CLI-summary', c.heavyDays === 1 && c.veryHeavyDays === 1 && c.wettest.date === '2001-01-02' && c.windiest.kmh === 95);
+  assert('CLI-suggest', suggestLevels(c).flood === 'medium' && suggestLevels(c).cyclone === 'medium');
+  assert('CLI-empty', summariseClimate([], [], []) === null);
+  assert('CLI-level', weatherLevel(64.4, 61) === 'Normal' && weatherLevel(64.5, 0) === 'Watch' && weatherLevel(0, 88) === 'Alert');
+  const f = { ...blankFactory('q'), isExample: false, actions: [newAction('a', 'Raise', 'raise')] };
+  const text = JSON.stringify({ activeId: 'q', factories: [setStatus(f, 'a', 'done', '2026-12-22')] });
+  assert('SAVE-roundtrip', JSON.stringify(parseSaved(text)) === text);
+  assert('SAVE-bad', parseSaved('{') === null && parseSaved(null) === null && parseSaved('{"factories":[]}') === null);
+  assert('SAVE-junk', parseSaved('{"factories":[{"input":7,"actions":[5],"place":{"name":"x","lat":999}}]}')!.factories[0].place === null);
 }
 
 // Domino effect

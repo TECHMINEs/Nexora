@@ -81,9 +81,9 @@ export default function ReplayConsolePage(): JSX.Element {
 
       {/* State Machine Transition Diagram */}
       <SectionCard
-        title="Event State Machine Propagation"
+        title="Stage of the emergency"
 
-        description="Tracks escalation from normal baseline through watch, alert, incident, stabilisation, and post-mortem review."
+        description="The highlighted stage changes as you step through."
       >
         <StateMachineDiagram
           current={replayState.eventState}
@@ -93,9 +93,9 @@ export default function ReplayConsolePage(): JSX.Element {
 
       {/* Telemetry Signals Chart */}
       <SectionCard
-        title="Regional Signals vs Facility Thresholds"
+        title="Readings against warning levels"
 
-        description="Telemetry signals during the event window. Signal values are illustrative, not historical readings."
+        description="Rain, wind or gas readings during the event. Signal values are illustrative, not historical readings."
       >
         <SignalChart
           replayCase={currentCase}
@@ -106,9 +106,9 @@ export default function ReplayConsolePage(): JSX.Element {
 
       {/* Triggered Advisories & Actions */}
       <SectionCard
-        title="Time-Phased Triggered Advisories"
+        title="Instructions, as they are triggered"
 
-        description="Window-specific instructions released to plant operations as signal thresholds were breached."
+        description="What the factory is told to do at each stage."
       >
         <AdvisoryList
           advisories={advisories}
@@ -126,9 +126,9 @@ export default function ReplayConsolePage(): JSX.Element {
 
       {/* Quality Checks */}
       <SectionCard
-        title="Alert Quality Standards & Rule Audit"
+        title="Are these alerts any good?"
 
-        description="Escalation sustained alert checks and suppression auditing."
+        description="Checks that each alert is relevant, useful and not repeated."
       >
         <AlertQualityChecks checks={qualityChecks} />
       </SectionCard>

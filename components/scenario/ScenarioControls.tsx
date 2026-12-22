@@ -31,7 +31,7 @@ export function ScenarioControls({
           size="sm"
           onClick={onReset}
           disabled={!override}
-          className="h-7 text-xs text-muted-foreground hover:text-ink flex items-center gap-1"
+          className="h-10 text-sm text-muted-foreground hover:text-ink flex items-center gap-1"
         >
           <RotateCcw className="w-3 h-3" />
           <span>Reset Sliders</span>
@@ -42,10 +42,11 @@ export function ScenarioControls({
         {/* Downtime Slider */}
         <div className="space-y-2">
           <div className="flex justify-between font-mono">
-            <span className="text-muted-foreground">Downtime</span>
+            <span className="text-muted-foreground">Days shut</span>
             <span className="font-bold text-ink">{effective.downtimeDays} days</span>
           </div>
           <Slider
+            aria-label="Days shut"
             value={[effective.downtimeDays]}
             min={0}
             max={90}
@@ -59,10 +60,11 @@ export function ScenarioControls({
         {/* Inventory Loss Slider */}
         <div className="space-y-2">
           <div className="flex justify-between font-mono">
-            <span className="text-muted-foreground">Inventory Loss</span>
+            <span className="text-muted-foreground">Stock lost</span>
             <span className="font-bold text-ink">{(effective.inventoryLossFraction * 100).toFixed(0)}%</span>
           </div>
           <Slider
+            aria-label="Stock lost, percent"
             value={[effective.inventoryLossFraction * 100]}
             min={0}
             max={100}
@@ -76,10 +78,11 @@ export function ScenarioControls({
         {/* Supplier Interruption Slider */}
         <div className="space-y-2">
           <div className="flex justify-between font-mono">
-            <span className="text-muted-foreground">Supplier Interruption</span>
+            <span className="text-muted-foreground">Days without supplies</span>
             <span className="font-bold text-ink">{effective.supplierInterruptionDays} days</span>
           </div>
           <Slider
+            aria-label="Days without supplies"
             value={[effective.supplierInterruptionDays]}
             min={0}
             max={60}
@@ -87,7 +90,7 @@ export function ScenarioControls({
             onValueChange={(val) => onChange({ supplierInterruptionDays: val[0] })}
             className="w-full"
           />
-          <span className="text-xs text-muted-foreground block text-right">0 - 60 days</span>
+          <span className="text-xs text-muted-foreground block text-right">0 - 60 days. Adds loss only once it outlasts the shutdown and the stock on hand.</span>
         </div>
       </div>
     </div>

@@ -16,7 +16,7 @@ export function BasisSelector({
   return (
     <div className="flex flex-col gap-4 rounded-lg border border-line bg-card p-4 text-xs lg:flex-row lg:items-center lg:justify-between">
       <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-4">
-        <span className="shrink-0 font-semibold text-ink">Assessment Basis:</span>
+        <span className="shrink-0 font-semibold text-ink">Compare against:</span>
         <div className="grid gap-2 sm:grid-cols-2 sm:gap-4">
           <label className="flex min-h-9 items-center gap-2 cursor-pointer">
             <input
@@ -24,9 +24,9 @@ export function BasisSelector({
               name="basis_kind"
               checked={isMaxExposure}
               onChange={() => onChange({ kind: 'max_exposure' })}
-              className="text-brand-500 focus:ring-brand-500"
+              className="h-4 w-4 accent-[#FF2626]"
             />
-            <span className="font-medium text-ink">Max-Exposure Horizon (90d)</span>
+            <span className="font-medium text-ink">Worst case, 90 days shut</span>
           </label>
 
           <label className="flex min-h-9 items-center gap-2 cursor-pointer">
@@ -35,16 +35,16 @@ export function BasisSelector({
               name="basis_kind"
               checked={!isMaxExposure}
               onChange={() => onChange({ kind: 'scenario', scenarioId: selectedScenarioId })}
-              className="text-brand-500 focus:ring-brand-500"
+              className="h-4 w-4 accent-[#FF2626]"
             />
-            <span className="font-medium text-ink">Scenario Loss Basis</span>
+            <span className="font-medium text-ink">One event</span>
           </label>
         </div>
       </div>
 
       {!isMaxExposure && (
         <div className="flex min-w-0 flex-col gap-2 sm:flex-row sm:items-center">
-          <span className="shrink-0 text-muted-foreground">Select Scenario:</span>
+          <span className="shrink-0 text-muted-foreground">Event:</span>
           <Select
             value={selectedScenarioId}
             onValueChange={(val) => onChange({ kind: 'scenario', scenarioId: val })}

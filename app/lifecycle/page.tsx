@@ -30,17 +30,17 @@ export default function LifecyclePage(): JSX.Element {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div className="space-y-1">
           <div className="flex flex-wrap items-center gap-2">
-            <h1 className="text-2xl font-bold font-display text-ink">Lifecycle & Event State Machine</h1>
+            <h1 className="text-2xl font-bold font-display text-ink">Response plan</h1>
 
           </div>
           <p className="text-xs text-muted-foreground">
-            Four operating modes and a seven-state emergency escalation protocol with assigned role owners.
+            Who takes charge at each stage, and whether the team is ready.
           </p>
         </div>
 
         {/* Facility Selector */}
         <div className="flex items-center gap-2">
-          <span className="text-xs font-semibold text-muted-foreground">Active Facility:</span>
+          <span className="text-xs font-semibold text-muted-foreground">Factory:</span>
           <Select
             value={selectedFacilityId}
             onValueChange={(val) => setSelectedFacilityId(val as FacilityId)}
@@ -65,12 +65,12 @@ export default function LifecyclePage(): JSX.Element {
       {/* KPI Strip */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
         <Metric
-          label="Preparedness Index"
+          label="Preparedness"
           tracked={preparedness}
           kind="score100"
           size="md"
           facilityId={selectedFacilityId}
-          caption="Weighted active controls"
+          caption="Safety checks, weighted by proof"
         />
         <Metric
           label="Critical Processes"
@@ -84,7 +84,7 @@ export default function LifecyclePage(): JSX.Element {
           kind="count"
           size="md"
           facilityId={selectedFacilityId}
-          caption="Protected RTO/MTPD operations"
+          caption="Must restart first"
         />
         <Metric
           label="Overdue Drills"
@@ -112,15 +112,15 @@ export default function LifecyclePage(): JSX.Element {
           kind="count"
           size="md"
           facilityId={selectedFacilityId}
-          caption="Shift coverage vulnerability"
+          caption="Gaps in shift cover"
         />
       </div>
 
       {/* State Machine Transition Diagram */}
       <SectionCard
-        title="Command Event State Machine"
+        title="Who is in charge, stage by stage"
 
-        description="The seven sequential event states and designated role owners. Current state reflects active replay position."
+        description="Seven stages from normal to lessons learned. The highlighted stage follows the replay."
       >
         <StateMachineDiagram
           current={currentReplayState}
@@ -130,27 +130,27 @@ export default function LifecyclePage(): JSX.Element {
 
       {/* Four Operating Modes */}
       <SectionCard
-        title="Continuous Operational Modes"
+        title="Four kinds of work"
 
-        description="Four operating phases across pre-disaster planning, active hazard mitigation, emergency response, and recovery learning."
+        description="Preparing, preventing, responding and recovering."
       >
         <ModeCards facilityId={selectedFacilityId} current={currentReplayState} />
       </SectionCard>
 
       {/* BCP Processes & Roles */}
       <SectionCard
-        title="Business Continuity Plan (BCP) & Shift Roles"
+        title="Restart targets and shift roles"
 
-        description="Recovery Time Objectives (RTO), Maximum Tolerable Period of Disruption (MTPD), and designated emergency role holders."
+        description="How soon each process must restart, and who holds each emergency role."
       >
         <BcpPanel bcp={bcp} />
       </SectionCard>
 
       {/* Testing & Drills Registry */}
       <SectionCard
-        title="Testing & Emergency Evacuation Drills"
+        title="Drills"
 
-        description="Empirical drill timing, participant compliance, and speed effectiveness audits."
+        description="When each drill last ran, how it went, and what is overdue."
       >
         <DrillTable drills={drills} facilityId={selectedFacilityId} />
       </SectionCard>

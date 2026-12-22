@@ -28,7 +28,6 @@ export function ResourceTable({ stats }: ResourceTableProps): JSX.Element {
             <TableRow key={st.resource.id}>
               <TableCell className="font-semibold text-ink">
                 <div>{st.resource.label}</div>
-                <span className="font-mono text-xs text-muted-foreground">{st.resource.id}</span>
               </TableCell>
               <TableCell>
                 <div className="flex flex-wrap gap-1">

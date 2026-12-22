@@ -16,7 +16,7 @@ export function OutcomePanel({
       <CardHeader className="pb-3 border-b border-line/60">
         <div className="flex items-center justify-between">
           <CardTitle className="text-sm font-bold text-ink">
-            Outcome Learning &amp; Recalibration
+            What was learned
           </CardTitle>
           <Badge
             variant="outline"
@@ -26,7 +26,7 @@ export function OutcomePanel({
                 : 'border-line text-muted-foreground'
             }
           >
-            {reached ? 'Post-Mortem Completed' : 'Pending Replay Post-Mortem'}
+            {reached ? 'Comparison ready' : 'Step to the end first'}
           </Badge>
         </div>
       </CardHeader>
@@ -36,21 +36,21 @@ export function OutcomePanel({
           <div className="space-y-4">
             <div className="grid grid-cols-2 md:grid-cols-4 gap-3 p-3 bg-canvas rounded-lg border border-line">
               <div>
-                <span className="text-muted-foreground text-xs block">Modelled Predicted</span>
+                <span className="text-muted-foreground text-xs block">Estimate before</span>
                 <TrackedCell tracked={outcome.predicted} kind="inr" facilityId={replayCase.facilityId} />
               </div>
               <div>
-                <span className="text-muted-foreground text-xs block">Observed Field Loss</span>
+                <span className="text-muted-foreground text-xs block">Recorded loss</span>
                 <TrackedCell tracked={outcome.observed} kind="inr" facilityId={replayCase.facilityId} />
               </div>
               <div>
-                <span className="text-muted-foreground text-xs block">Initial Error</span>
+                <span className="text-muted-foreground text-xs block">First estimate was off by</span>
                 <span className="font-mono font-bold text-band-high">
                   {(outcome.error * 100).toFixed(1)}%
                 </span>
               </div>
               <div>
-                <span className="text-muted-foreground text-xs block">Post-Event Recalibrated</span>
+                <span className="text-muted-foreground text-xs block">Estimate after learning</span>
                 <div className="flex items-center gap-1">
                   <TrackedCell tracked={outcome.recalibrated} kind="inr" facilityId={replayCase.facilityId} />
                   <span className="font-mono text-xs text-green-400">
@@ -62,7 +62,7 @@ export function OutcomePanel({
 
             {/* Unmodelled Consequence Observations */}
             <div className="space-y-1.5">
-              <span className="font-semibold text-ink block">Unmodelled Secondary Losses Discovered:</span>
+              <span className="font-semibold text-ink block">Losses the estimate missed:</span>
               <ul className="list-disc pl-4 space-y-1 text-muted-foreground text-xs">
                 {outcome.unmodelled.map((un, idx) => (
                   <li key={idx}>{un}</li>
@@ -72,7 +72,7 @@ export function OutcomePanel({
           </div>
         ) : (
           <div className="p-6 text-center text-muted-foreground italic text-xs bg-canvas rounded border border-dashed">
-            Outcome comparison recorded after reaching the final T+ post-mortem step.
+            Step to the end to compare the estimate with what happened.
           </div>
         )}
       </CardContent>

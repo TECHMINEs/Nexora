@@ -72,13 +72,13 @@ export function SensitivityTornado({ result }: SensitivityTornadoProps): JSX.Ele
       </div>
 
       <div className="space-y-1 text-xs text-muted-foreground bg-canvas p-2 rounded border border-line">
-        <div className="font-semibold text-ink">Driver Dominance Hierarchy:</div>
+        <div className="font-semibold text-ink">Biggest first:</div>
         <div className="font-mono text-xs">
           {result.ranking.map((r, i) => `${i + 1}. ${driverLabels[r]}`).join(' > ')}
         </div>
         {chartData.some((d) => d.outside) && (
           <p className="text-white text-xs pt-1">
-            Red drivers contain baseline scenario values outside the standard sensitivity test bounds.
+            Red means the starting value is outside the tested range.
           </p>
         )}
       </div>

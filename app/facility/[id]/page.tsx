@@ -33,10 +33,10 @@ export default function FacilityOverviewPage({
   return (
     <div className="space-y-6">
       <section className="border border-line bg-card p-5 sm:p-6">
-        <p className="font-mono text-xs font-bold uppercase tracking-widest text-brand-400">Facility selected</p>
+        <p className="font-mono text-xs font-bold uppercase tracking-widest text-brand-400">Worked example</p>
         <h2 className="mt-2 font-display text-xl font-bold text-ink">What could disrupt this factory?</h2>
         <p className="mt-2 max-w-3xl text-sm leading-relaxed text-muted-foreground">
-          The leading modelled hazard is <strong className="text-ink">{topRisk.label}</strong>. Its comparative risk score is <strong className="text-ink">{formatScore100(topRisk.Rnorm.value, 0)} / 100</strong>. This score ranks sample hazards; it is not the chance of a disaster.
+          The biggest risk here is <strong className="text-ink">{topRisk.label}</strong>. Its comparative risk score is <strong className="text-ink">{formatScore100(topRisk.Rnorm.value, 0)} / 100</strong>. This score ranks sample hazards; it is not the chance of a disaster.
         </p>
         <p className="mt-2 text-sm text-muted-foreground">The factory contributes about <strong className="text-ink">{formatINR(contributionPerDay.value)} per day</strong>, which helps explain why downtime matters in the next steps.</p>
         <Link href={`/facility/${facilityId}/risk`} className="mt-5 inline-flex min-h-11 items-center justify-center border border-brand-500 bg-brand-500 px-5 py-2 font-display text-sm font-bold uppercase text-black hover:bg-white">Explore this facility&apos;s risks →</Link>
@@ -56,15 +56,15 @@ export default function FacilityOverviewPage({
           caption="17 areas checked"
         />
         <Metric
-          label="Controls Preparedness"
+          label="Preparedness"
           tracked={preparedness}
           kind="score100"
           size="md"
           facilityId={facilityId}
-          caption="Weighted active controls"
+          caption="Safety checks, weighted by proof"
         />
         <Metric
-          label="Contribution Per Day"
+          label="Earned per day"
           tracked={contributionPerDay}
           kind="inr"
           size="md"
@@ -86,9 +86,9 @@ export default function FacilityOverviewPage({
       <div className="grid grid-cols-1 2xl:grid-cols-3 gap-6">
         <div className="2xl:col-span-2 min-w-0 space-y-6">
           <SectionCard
-            title="Facility Layout & Hazard Zones"
+            title="Site sketch and danger zones"
 
-            description="Geocoded spatial boundary with hazard footprints and access points."
+            description="Which parts of the site each hazard would reach."
           >
             <SchematicMap
               layout={facility.schematic}
@@ -102,7 +102,7 @@ export default function FacilityOverviewPage({
           <SectionCard
             title="Data checklist"
 
-            description="Operational data readiness across physical, operational and financial domains."
+            description="What is known about the factory, and what is still missing."
           >
             <ChecklistTable
               items={facility.checklist}
@@ -115,9 +115,9 @@ export default function FacilityOverviewPage({
         <div className="min-w-0 space-y-6">
           {/* Status snapshot */}
           <SectionCard
-            title="Resilience Snapshot"
+            title="At a glance"
 
-            description="Pre-disaster posture summary"
+            description="Where the factory stands today"
           >
             <StatusList model={model} />
           </SectionCard>
@@ -126,7 +126,7 @@ export default function FacilityOverviewPage({
           <SectionCard
             title={`Top Risk: ${topRisk.label}`}
 
-            description="Primary vulnerability drivers contributing to exposure."
+            description="What makes the biggest risk worse."
           >
             <DriverList risk={topDrivers} facilityId={facilityId} />
           </SectionCard>
@@ -134,7 +134,7 @@ export default function FacilityOverviewPage({
           {/* Infrastructure & Operations Card */}
           <Card className="bg-card border-line shadow-sm">
             <CardHeader className="pb-3 border-b border-line/60">
-              <CardTitle className="text-sm font-bold text-ink">Operational Identity</CardTitle>
+              <CardTitle className="text-sm font-bold text-ink">Key facts</CardTitle>
             </CardHeader>
             <CardContent className="pt-3 space-y-2.5 text-xs">
               <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)] items-start gap-3">
@@ -165,7 +165,7 @@ export default function FacilityOverviewPage({
                 </span>
               </div>
               <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)] items-start gap-3">
-                <span className="text-muted-foreground">MTPD / RTO</span>
+                <span className="text-muted-foreground">Longest it can stop / target restart</span>
                 <span className="font-semibold text-ink text-right break-words">
                   {facility.mtpdDays} day(s) / {facility.rtoDays} day(s)
                 </span>
@@ -196,13 +196,13 @@ export default function FacilityOverviewPage({
                   <span className="font-semibold text-ink">{facility.hazardousInventory.quantityTonnes.toLocaleString('en-IN')} tonnes</span>
                 </div>
                 <div className="flex items-center justify-between">
-                  <span className="text-muted-foreground">Exclusion Radius:</span>
+                  <span className="text-muted-foreground">Keep-out distance:</span>
                   <Badge variant="outline" className="border-stroke text-white font-mono">
                     {facility.hazardousInventory.exclusionRadiusKm} km
                   </Badge>
                 </div>
                 <div className="flex items-center justify-between pt-1 border-t border-stroke/50">
-                  <span className="text-muted-foreground">Community Population in Zone:</span>
+                  <span className="text-muted-foreground">People living in that zone:</span>
                   <span className="font-bold text-band-high font-mono">
                     {facility.hazardousInventory.communityPopulationInZone.toLocaleString('en-IN')}
                   </span>

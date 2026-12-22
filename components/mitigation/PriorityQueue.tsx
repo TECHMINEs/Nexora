@@ -21,15 +21,15 @@ export function PriorityQueue({
             <TableHead className="text-xs">Mitigation Action</TableHead>
             <TableHead className="text-xs">Target</TableHead>
             <TableHead className="text-xs">State</TableHead>
-            <TableHead className="text-xs text-center">I</TableHead>
-            <TableHead className="text-xs text-center">L</TableHead>
-            <TableHead className="text-xs text-center">U (days)</TableHead>
-            <TableHead className="text-xs text-center">F</TableHead>
+            <TableHead className="text-xs text-center">Impact</TableHead>
+            <TableHead className="text-xs text-center">Likelihood</TableHead>
+            <TableHead className="text-xs text-center">Urgency</TableHead>
+            <TableHead className="text-xs text-center">Ease</TableHead>
             <TableHead className="text-xs text-center">Product</TableHead>
             <TableHead className="text-xs">Score</TableHead>
-            <TableHead className="text-xs">Avoided Loss</TableHead>
+            <TableHead className="text-xs">Loss avoided</TableHead>
             <TableHead className="text-xs">Estimated Cost</TableHead>
-            <TableHead className="text-xs text-right">Ledger</TableHead>
+            <TableHead className="text-xs text-right">Proof</TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
@@ -48,10 +48,9 @@ export function PriorityQueue({
                 </TableCell>
                 <TableCell className="font-semibold text-ink">
                   <div>{item.title}</div>
-                  <span className="font-mono text-xs text-muted-foreground">{item.entryId}</span>
                 </TableCell>
                 <TableCell className="capitalize font-medium text-muted-foreground">
-                  {item.target}
+                  {item.target.replace('_', ' ')}
                 </TableCell>
                 <TableCell>
                   <Badge variant="outline" className="text-xs capitalize font-mono">
@@ -73,7 +72,7 @@ export function PriorityQueue({
                     <TrackedCell tracked={item.avoidedLoss} kind="inr" facilityId={facilityId} />
                   ) : (
                     <span className="text-muted-foreground text-xs italic">
-                      Benefit not monetised in current scenarios
+                      No estimate
                     </span>
                   )}
                 </TableCell>

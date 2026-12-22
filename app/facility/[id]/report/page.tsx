@@ -11,7 +11,7 @@ import { ResourceTable } from '@/components/access/ResourceTable';
 import { TrackedCell } from '@/components/common/TrackedCell';
 import { Disclaimer } from '@/components/common/Disclaimer';
 import { Badge } from '@/components/ui/badge';
-import { MODEL_VERSION, DEMO_NOW } from '@/lib/constants';
+import { DEMO_NOW } from '@/lib/constants';
 import { formatDateIST } from '@/lib/format';
 import type { FacilityId } from '@/lib/types';
 
@@ -48,19 +48,11 @@ export default function EvidenceReportPage({
             <h1 className="text-2xl font-bold font-display text-ink">
               Factory resilience report
             </h1>
-
-            <Badge variant="outline" className="font-mono text-xs">
-              {facility.id}
-            </Badge>
           </div>
           <p className="text-xs text-muted-foreground">
             {facility.name} &bull; {facility.district}, {facility.state} &bull; Built {facility.yearBuilt}
           </p>
-          <div className="flex items-center gap-3 pt-1 text-xs font-mono text-muted-foreground">
-            <span>Model Engine: {MODEL_VERSION}</span>
-            <span>&bull;</span>
-            <span>Frozen Clock: {formatDateIST(DEMO_NOW)}</span>
-          </div>
+          <p className="pt-1 text-xs text-muted-foreground">Sample date: {formatDateIST(DEMO_NOW)}</p>
         </div>
 
         <ExportButtons model={model} />
@@ -73,14 +65,14 @@ export default function EvidenceReportPage({
       </div>
 
       {/* Section 1: Executive Posture */}
-      <ReportSection id="executive-summary" title="1. Executive Resilience Summary">
+      <ReportSection id="executive-summary" title="1. Summary">
         <div className="grid grid-cols-2 md:grid-cols-4 gap-3 p-4 bg-canvas rounded-lg border border-line text-xs">
           <div>
             <span className="text-muted-foreground text-xs block">Preparedness Score</span>
             <TrackedCell tracked={preparedness} kind="score100" facilityId={facilityId} />
           </div>
           <div>
-            <span className="text-muted-foreground text-xs block">Max-Exposure Gap</span>
+            <span className="text-muted-foreground text-xs block">Not insured, worst case</span>
             <TrackedCell tracked={insurance.maxExposure.totals.gap} kind="inr" facilityId={facilityId} />
           </div>
           <div>
@@ -88,7 +80,7 @@ export default function EvidenceReportPage({
             <TrackedCell tracked={accessibility.score} kind="score100" facilityId={facilityId} />
           </div>
           <div>
-            <span className="text-muted-foreground text-xs block">Selected Scenario Loss</span>
+            <span className="text-muted-foreground text-xs block">Loss in chosen event</span>
             <TrackedCell tracked={currentScenario.residual.total} kind="inr" facilityId={facilityId} />
           </div>
         </div>
@@ -105,22 +97,22 @@ export default function EvidenceReportPage({
       </ReportSection>
 
       {/* Section 3: Scenario Stress Testing */}
-      <ReportSection id="scenario-loss" title="3. Scenario Stress Testing Loss Decomposition">
+      <ReportSection id="scenario-loss" title="3. Loss in the chosen event">
         <div className="space-y-2 text-xs">
           <div className="font-semibold text-ink">
             Active Scenario: {currentScenario.scenario.name}
           </div>
           <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 p-3 bg-canvas rounded-lg border border-line">
             <div>
-              <span className="text-muted-foreground block text-xs">Gross Exposure:</span>
+              <span className="text-muted-foreground block text-xs">With no protection:</span>
               <TrackedCell tracked={currentScenario.gross.total} kind="inr" facilityId={facilityId} />
             </div>
             <div>
-              <span className="text-muted-foreground block text-xs">Residual Loss (Verified):</span>
+              <span className="text-muted-foreground block text-xs">With today’s proven fixes:</span>
               <TrackedCell tracked={currentScenario.residual.total} kind="inr" facilityId={facilityId} />
             </div>
             <div>
-              <span className="text-muted-foreground block text-xs">If Committed Verified:</span>
+              <span className="text-muted-foreground block text-xs">With agreed fixes finished:</span>
               <TrackedCell tracked={currentScenario.committed.total} kind="inr" facilityId={facilityId} />
             </div>
           </div>
@@ -128,12 +120,12 @@ export default function EvidenceReportPage({
       </ReportSection>
 
       {/* Section 4: Insurance Adequacy */}
-      <ReportSection id="insurance-adequacy" title="4. Insurance Adequacy & Protection Gap">
+      <ReportSection id="insurance-adequacy" title="4. Insurance">
         <GapTable gap={insurance.maxExposure} facilityId={facilityId} />
       </ReportSection>
 
       {/* Section 5: Verified Controls & Evidence */}
-      <ReportSection id="ledger-evidence" title="5. Verified Physical Controls & Evidence Register">
+      <ReportSection id="ledger-evidence" title="5. Safety checks and evidence">
         <div className="space-y-2 text-xs">
           <div className="border border-line rounded-md overflow-hidden bg-card">
             <table className="w-full text-left text-xs">
@@ -167,12 +159,12 @@ export default function EvidenceReportPage({
       </ReportSection>
 
       {/* Section 6: Emergency Accessibility */}
-      <ReportSection id="accessibility-telemetry" title="6. Emergency Accessibility & Dispatch Telemetry">
+      <ReportSection id="accessibility-telemetry" title="6. Emergency access">
         <ResourceTable stats={accessibility.resources} facilityId={facilityId} />
       </ReportSection>
 
       {/* Section 7: Historical Outcome Recalibration */}
-      <ReportSection id="outcome-learning" title="7. Historical Outcome Learning & Recalibration">
+      <ReportSection id="outcome-learning" title="7. Lessons from the replay">
         <div className="p-4 bg-canvas rounded-lg border border-line space-y-3 text-xs">
           <div className="flex items-center justify-between pb-2 border-b border-line/60">
             <span className="font-semibold text-ink">
@@ -188,7 +180,7 @@ export default function EvidenceReportPage({
 
           <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
             <div>
-              <span className="text-muted-foreground text-xs block">Model Predicted</span>
+              <span className="text-muted-foreground text-xs block">Estimate before</span>
               <TrackedCell tracked={outcome.predicted} kind="inr" facilityId={facilityId} />
             </div>
             <div>
@@ -202,7 +194,7 @@ export default function EvidenceReportPage({
               </span>
             </div>
             <div>
-              <span className="text-muted-foreground text-xs block">Post-Disaster Recalibrated</span>
+              <span className="text-muted-foreground text-xs block">Estimate after learning</span>
               <div className="flex items-center gap-1">
                 <TrackedCell tracked={outcome.recalibrated} kind="inr" facilityId={facilityId} />
                 <span className="font-mono text-xs text-green-400">

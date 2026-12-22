@@ -35,17 +35,17 @@ export default function MonitoringPage({
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div className="space-y-1">
           <div className="flex flex-wrap items-center gap-2">
-            <h1 className="text-2xl font-bold font-display text-ink">Monitoring & Early Warning</h1>
+            <h1 className="text-2xl font-bold font-display text-ink">Warning signs</h1>
 
           </div>
           <p className="text-xs text-muted-foreground">
-            Operational translation of authoritative regional signals into facility-specific readiness windows.
+            Which readings should worry this factory, and what to do as a disaster gets closer.
           </p>
         </div>
         <Button asChild size="sm" className="bg-brand-500 hover:bg-brand-500 text-black font-display font-bold uppercase tracking-wider text-xs h-8">
           <Link href="/replay" className="flex items-center gap-1.5">
             <PlayCircle className="w-4 h-4" />
-            <span>Open Replay Console</span>
+            <span>Replay a disaster</span>
           </Link>
         </Button>
       </div>
@@ -57,7 +57,7 @@ export default function MonitoringPage({
       <div className="p-3 bg-card border border-line rounded-lg shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
         <div className="flex items-center gap-2">
           <span className="font-semibold text-muted-foreground uppercase text-xs tracking-wider">
-            Replay Engine State:
+            Replay status:
           </span>
           <Badge className="bg-brand-500 text-black font-mono text-xs">
             {replayStatus.state}
@@ -73,18 +73,18 @@ export default function MonitoringPage({
 
       {/* Threshold Configuration vs Latest Telemetry */}
       <SectionCard
-        title="Configured Facility Thresholds & Live Signal Status"
+        title="Warning levels"
 
-        description="Physical triggers calibrated to plant machinery elevation, storm wind speeds, and monomer stability."
+        description="The readings that move this factory to watch, alert or incident. They fill in as you step through the replay."
       >
         <ThresholdTable thresholds={thresholds} latest={latestSignals} />
       </SectionCard>
 
       {/* Windowed Advisories */}
       <SectionCard
-        title="Time-Phased Facility Action Advisories"
+        title="What to do, and when"
 
-        description="Translates 7-day to 1-hour strategic windows into specific checklist verifications and control actuations."
+        description="From a week before to the days after."
       >
         <AdvisoryList
           advisories={advisories}
@@ -95,9 +95,9 @@ export default function MonitoringPage({
 
       {/* Quality Checks */}
       <SectionCard
-        title="Alert Quality Standards & Escalation Audit"
+        title="Are these alerts any good?"
 
-        description="Verification of relevance, actionability, source traceability, and anti-fatigue alert suppression."
+        description="Checks that each alert is relevant, useful and not repeated."
       >
         <AlertQualityChecks checks={qualityChecks} />
       </SectionCard>
