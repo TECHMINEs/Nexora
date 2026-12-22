@@ -34,7 +34,9 @@ export function formatINR(
       const lVal = Math.round(r / 10_000) / 10;
       return `${sign}₹${Math.abs(lVal).toFixed(opts?.digits ?? 1)} L`;
     }
-    return `${sign}₹${abs.toLocaleString('en-IN')}`;
+    // These are estimates, so a figure like 58,160 would claim more accuracy than there is.
+    const shown = abs >= 1000 ? Math.round(abs / 100) * 100 : Math.round(abs);
+    return `${sign}₹${shown.toLocaleString('en-IN')}`;
   }
 
   if (unit === 'cr') {
@@ -120,12 +122,12 @@ export function formatDateIST(d: IsoDate | IsoDateTime): string {
 }
 
 export function formatOffsetHours(h: number): string {
-  if (h === 0) return 'T0';
+  if (h === 0) return 'Impact';
   if (Math.abs(h) >= 168 && h % 24 === 0) {
     const days = Math.round(h / 24);
-    return days > 0 ? `T+${days} d` : `T-${Math.abs(days)} d`;
+    return days > 0 ? `${days} d after` : `${Math.abs(days)} d before`;
   }
-  return h > 0 ? `T+${h} h` : `T-${Math.abs(h)} h`;
+  return h > 0 ? `${h} h after` : `${Math.abs(h)} h before`;
 }
 
 export function hazardLabel(h: HazardType): string {

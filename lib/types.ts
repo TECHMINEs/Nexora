@@ -430,7 +430,7 @@ export interface AccessibilityScoreCardProps { result: AccessibilityResult; faci
 export interface IncidentSelectorProps { value: IncidentType; onChange: (t: IncidentType) => void; selection: SelectionResult }
 // monitoring
 export interface ThresholdTableProps { thresholds: MonitoringThreshold[]; latest: SignalReading[] | null }
-export interface AdvisoryListProps { advisories: Advisory[]; firedIds: string[]; ledger: LedgerEntry[] }
+export interface AdvisoryListProps { advisories: Advisory[]; firedIds: string[]; ledger: LedgerEntry[] ; onlyFired?: boolean }
 export interface AlertQualityChecksProps { checks: AlertQualityCheck[] }
 // replay
 export interface CaseToggleProps { value: ReplayCaseId; onChange: (id: ReplayCaseId) => void }

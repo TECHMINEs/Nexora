@@ -29,7 +29,6 @@ const KEEP: Item[] = [
 const PRACTISE: Item[] = [
   { label: 'Disaster drill', href: '/drill', icon: PlaySquare },
   { label: 'Spot the danger', href: '/inspect', icon: Search },
-  { label: 'Domino effect', href: '/domino', icon: Network },
   { label: 'Replay a real disaster', href: '/replay', icon: RotateCw },
 ];
 
@@ -47,6 +46,7 @@ export function SideNav({ activeFacilityId }: SideNavProps): JSX.Element {
     { label: 'Emergency access', href: `${base}/accessibility`, icon: Ambulance },
     { label: 'Warning signs', href: `${base}/monitoring`, icon: Radio },
     { label: 'Sample report', href: `${base}/report`, icon: FileText },
+    { label: 'How one failure spreads', href: '/domino', icon: Network },
     { label: 'Response plan', href: '/lifecycle', icon: GitFork },
   ];
   const inSample = sample.some((x) => x.href === pathname);

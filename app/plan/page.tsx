@@ -2,7 +2,7 @@
 
 import { useTr } from '@/lib/i18n';
 import React, { useEffect, useState } from 'react';
-import { CONTACT_ROLES as ROLES, useBuilding } from '@/lib/buildings';
+import { contactRoles, useBuilding } from '@/lib/buildings';
 import Link from 'next/link';
 import { Input } from '@/components/ui/input';
 import { HAZARD_LABEL, HAZARDS, type AssessedHazard } from '@/lib/engines/assessment';
@@ -41,7 +41,7 @@ export default function PlanPage(): JSX.Element {
       <div>
         <h1 className="font-display text-3xl font-bold text-white">{input?.name ? tr('{h} plan for {n}', { h: tr(HAZARD_LABEL[hazard]), n: input.name }) : tr('{h} plan', { h: tr(HAZARD_LABEL[hazard]) })}</h1>
         <p className="mt-2 max-w-2xl text-base text-body">
-          {input ? tr('Built from your answers. Print it and put it on the wall.') : <>{tr('This is an example.')} <Link href="/assess" className="font-bold text-brand-500 underline">{tr('Check a building')}</Link></>}
+          {input ? tr('Built from your answers. Print it and put it on the wall.') : <>{tr('This is the plan for a typical house.')} <Link href="/assess" className="font-bold text-brand-500 underline">{tr('Make it yours')}</Link></>}
         </p>
       </div>
       <div className="no-print grid grid-cols-2 border border-line sm:grid-cols-5" role="group" aria-label={tr('Choose a disaster')}>
@@ -87,7 +87,7 @@ export default function PlanPage(): JSX.Element {
         <section className="break-inside-avoid border border-line bg-card p-5">
           <h2 className="font-display text-lg font-bold text-white">{tr('Your people')}</h2>
           <div className="mt-3 grid gap-3">
-            {ROLES.map((role, n) => (
+            {contactRoles(site.input.use).map((role, n) => (
               <label key={role} className="text-sm font-medium text-body">{tr(role)}
                 <Input className="mt-1 h-11 bg-black text-base" maxLength={80} placeholder={tr('Name and phone')} value={contacts[n]} onChange={(e) => update((f) => ({ ...f, contacts: f.contacts.map((c, k) => (k === n ? e.target.value : c)) }))} />
               </label>

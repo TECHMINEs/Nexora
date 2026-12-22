@@ -10,9 +10,13 @@ import { GuidedPath } from './GuidedPath';
 import { Sheet, SheetContent, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
 import { Button } from '@/components/ui/button';
 import { HomeLink } from './HomeLink';
+import { SampleNotice } from './SampleButton';
 import { Menu } from 'lucide-react';
 import BrandFooter from '@/components/brand/BrandFooter';
 import type { AppShellProps, FacilityId } from '@/lib/types';
+
+/** Pages that show the open building, where the example has to say it is one. */
+const OWN_PAGES = ['/', '/design', '/assess', '/actions', '/plan', '/weather', '/report', '/data'];
 
 export function AppShell({ children }: AppShellProps): JSX.Element {
   const pathname = usePathname();
@@ -92,6 +96,7 @@ export function AppShell({ children }: AppShellProps): JSX.Element {
         <main className="flex-1 min-w-0">
           <div className="max-w-[1500px] mx-auto p-4 sm:p-6 xl:p-8 space-y-7">
             <GuidedPath facilityId={activeFacilityId} />
+            {OWN_PAGES.includes(pathname.replace(/(.)\/$/, '$1')) && <SampleNotice />}
             {children}
           </div>
         </main>

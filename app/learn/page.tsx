@@ -13,7 +13,6 @@ import { EmptyState } from '@/components/common/EmptyState';
 import { Button } from '@/components/ui/button';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { ResponsiveContainer, BarChart, Bar, XAxis, YAxis, Tooltip, Cell } from 'recharts';
-import { StormToy } from '@/components/home/StormToy';
 import { formatINR } from '@/lib/format';
 import { RotateCcw } from 'lucide-react';
 import Link from 'next/link';
@@ -49,20 +48,17 @@ export default function LearnPage(): JSX.Element {
       </div>
       <section aria-labelledby="practise" className="space-y-4">
         <h2 id="practise" className="font-display text-2xl font-bold text-ink">{tr('Exercises')}</h2>
-        <div className="grid gap-4 sm:grid-cols-2">
+        <div className="grid gap-4 md:grid-cols-3">
           {[
             { href: '/drill', title: 'Play the disaster drill', body: 'Spend ₹20 lakh on protection, then face a disaster you did not see coming.' },
             { href: '/inspect', title: 'Spot the danger', body: 'Find eight hidden hazards in a factory before the clock runs out.' },
-            { href: '/domino', title: 'Start a domino effect', body: 'Break one thing in a building and try to stop the damage spreading.' },
             { href: '/replay', title: 'Replay a real disaster', body: 'Step through Cyclone Amphan or the 2020 Visakhapatnam gas release, hour by hour.' },
           ].map((item) => <ToolCard key={item.href} {...item} />)}
         </div>
       </section>
 
-      <StormToy />
-
       <section aria-labelledby="choose-facility" className="scroll-mt-16 space-y-4">
-        <div><h2 id="choose-facility" className="scroll-mt-20 font-display text-2xl font-bold text-ink">{tr('See a worked example')}</h2><p className="text-base text-body">{tr('Two fictional plants, worked through from risk to report.')}</p></div>
+        <div><h2 id="choose-facility" className="scroll-mt-20 font-display text-2xl font-bold text-ink">{tr('See a worked example')}</h2><p className="text-base text-body">{tr('Two made-up industrial sites taken further than the ordinary check: what depends on what, proof that each fix was done, emergency access, and who does what.')}</p></div>
         <div className="grid gap-4 md:grid-cols-2">
           {summary.rows.map((row) => (
             <div key={row.facilityId} className="flex min-w-0 flex-col border border-line bg-card p-5">
@@ -70,11 +66,18 @@ export default function LearnPage(): JSX.Element {
               <p className="mt-2 text-sm text-muted-foreground">{tr('Biggest risk:')} <strong className="text-ink">{row.topRisk.label}</strong></p>
               <p className="mt-1 text-sm text-muted-foreground">{tr('Insurance shortfall, worst case:')} <strong className="text-ink">{formatINR(row.maxExposureGap.value)}</strong></p>
               <p className="mt-2 text-xs leading-relaxed text-muted-foreground">{tr('Compares the most it could lose with what its policy would pay. Not insurance advice.')}</p>
-              <Link href={`/facility/${row.facilityId}`} className="mt-5 inline-flex min-h-11 items-center justify-center border border-brand-500 bg-brand-500 px-4 py-2 font-display text-sm font-bold text-black hover:bg-white">{tr('Open this building')}</Link>
+              <Link href={`/facility/${row.facilityId}`} className="mt-5 inline-flex min-h-11 items-center justify-center border border-brand-500 bg-brand-500 px-4 py-2 font-display text-sm font-bold text-black hover:bg-white">{tr('Open this site')}</Link>
             </div>
           ))}
         </div>
       </section>
+
+      <div className="grid gap-4 md:grid-cols-2">
+        {[
+          { href: '/domino', title: 'How one failure spreads', body: 'Break one part of either site and see what falls with it, then find the two best places to protect.' },
+          { href: '/lifecycle', title: 'Who does what in an emergency', body: 'The response plan: who takes charge at each stage, what restarts first, and which drills are overdue.' },
+        ].map((item) => <ToolCard key={item.href} {...item} />)}
+      </div>
 
       <details className="border border-line bg-card p-4 sm:p-5">
         <summary className="cursor-pointer font-display text-base font-bold text-ink">{tr('Compare both sample factories')}</summary>

@@ -282,6 +282,12 @@ export function assess(raw: AssessmentInput): AssessmentResult {
   return { outcomes, fixes };
 }
 
+/** The event that leaves the owner paying most, when that isn't the one with the largest loss. */
+export function biggestBill(outcomes: readonly HazardOutcome[]): HazardOutcome | null {
+  const top = [...outcomes].sort((a, b) => b.uninsured - a.uninsured)[0];
+  return top && top.uninsured > 0 && top.hazard !== outcomes[0].hazard ? top : null;
+}
+
 /** The affordable set of fixes that leaves the least uninsured loss, added up across all events. */
 export function bestPlan(input: AssessmentInput, fixes: readonly AssessmentFix[], costs: Record<string, number>, budget: number): string[] {
   const priced = fixes.filter((f) => costs[f.id] > 0);

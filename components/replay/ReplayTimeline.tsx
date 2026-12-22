@@ -28,7 +28,7 @@ export function ReplayTimeline({
             </Badge>
           </div>
           <p className="text-xs text-muted-foreground">
-            Start a week before (T&minus;7 d) and move forward or back.
+            {stepIndex < 0 ? 'Press Step forward to begin, a week before.' : 'Move forward or back through the event.'}
           </p>
         </div>
 
@@ -81,15 +81,12 @@ export function ReplayTimeline({
                 isCurrent
                   ? 'border-brand-500 bg-brand-50 shadow-sm ring-1 ring-brand-500'
                   : isPassed
-                  ? 'border-green-500/40 bg-green-950/40/40'
+                  ? 'border-green-500/40 bg-green-950/40'
                   : 'border-line/70 bg-canvas opacity-70'
               )}
             >
               <div className="font-mono font-bold text-xs text-ink">
                 {formatOffsetHours(st.offsetHours)}
-              </div>
-              <div className="font-mono text-xs text-muted-foreground block truncate">
-                {st.window}
               </div>
               {logEntry ? (
                 <Badge
@@ -103,7 +100,7 @@ export function ReplayTimeline({
                       : 'border-line text-ink'
                   )}
                 >
-                  {logEntry.to}
+                  {logEntry.to.replace('_', ' ')}
                 </Badge>
               ) : (
                 <span className="text-xs text-muted-foreground italic">—</span>

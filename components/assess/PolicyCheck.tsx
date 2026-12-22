@@ -34,13 +34,13 @@ export function PolicyCheck({ input }: { input: AssessmentInput }): JSX.Element 
               <th scope="row" className="py-2 pr-2 text-left font-medium text-white">{tr(name[x.item])}</th>
               <td className="whitespace-nowrap py-2 pr-2 text-right tabular-nums">{formatINR(x.value * 100_000)}</td>
               <td className="whitespace-nowrap py-2 pr-2 text-right tabular-nums">{formatINR(x.insured * 100_000)}</td>
-              <td className={`py-2 text-right font-bold tabular-nums ${x.payShare < 1 ? 'text-brand-500' : 'text-band-low'}`}>{x.insured === 0 ? tr('Not insured') : `${Math.round(x.payShare * 100)}%`}</td>
+              <td className={`py-2 text-right font-bold tabular-nums ${x.payShare < 1 || x.insured === 0 ? 'text-brand-500' : 'text-band-low'}`}>{x.insured === 0 ? tr('Not insured') : `${Math.round(x.payShare * 100)}%`}</td>
             </tr>
           ))}
         </tbody>
       </table>
       <p className="mt-3 text-sm text-dim">
-        {short ? tr('An item insured for much less than it is worth has every claim cut in the same proportion, even a small one.') : tr('Nothing here would be cut for being insured too low.')}{' '}
+        {short ? tr('An item insured for much less than it is worth has every claim cut in the same proportion, even a small one.') : rows.some((x) => x.insured === 0) ? tr('Anything marked not insured would be paid nothing.') : tr('Nothing here would be cut for being insured too low.')}{' '}
         {p.kind !== 'griha' && tr(p.kind === 'large' ? 'Assumes no allowance for underinsurance. Check your own policy wording.' : 'These policies overlook a shortfall of up to 15%. Check your own policy wording.')}
       </p>
     </section>

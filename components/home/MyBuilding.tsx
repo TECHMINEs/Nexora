@@ -4,7 +4,7 @@ import React, { useMemo } from 'react';
 import Link from 'next/link';
 import { checkDesign } from '@/lib/engines/design';
 import { profileOf } from '@/lib/engines/uses';
-import { assess } from '@/lib/engines/assessment';
+import { assess, biggestBill } from '@/lib/engines/assessment';
 import { isLate, progress } from '@/lib/engines/actions';
 import { isoDay, useBuilding } from '@/lib/buildings';
 import { useForecast, worstOf } from '@/lib/forecast';
@@ -23,6 +23,7 @@ export function MyBuilding(): JSX.Element {
   const today = isoDay();
 
   const worst = result.outcomes[0];
+  const bill = biggestBill(result.outcomes);
   const open = actions.filter((a) => a.status !== 'done');
   const late = open.filter((a) => isLate(a, today)).length;
   const due = open.filter((a) => a.due).sort((a, b) => a.due.localeCompare(b.due))[0] ?? open[0];
@@ -34,7 +35,7 @@ export function MyBuilding(): JSX.Element {
     <section className="space-y-6 py-4">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <h1 className="font-display text-4xl font-bold text-white">{input.name || tr(profileOf(input.use).label)}</h1>
-        {sites.length > 1 && <Link href="/data" className="inline-flex min-h-11 items-center text-sm font-bold text-body underline hover:text-white">{tr('Switch building')}</Link>}
+        {sites.filter((s) => !s.isExample).length > 1 && <Link href="/data" className="inline-flex min-h-11 items-center text-sm font-bold text-body underline hover:text-white">{tr('Switch building')}</Link>}
       </div>
       {design && (
         <div className="flex flex-wrap items-center justify-between gap-4 border border-line bg-card p-5">
@@ -49,6 +50,7 @@ export function MyBuilding(): JSX.Element {
             <>
               <p className="mt-1 font-display text-3xl font-bold tabular-nums text-white">{formatINR(worst.loss)}</p>
               <p className="mt-1 text-base text-body">{tr('{h}, with {b} not insured.', { h: tr(worst.label), b: formatINR(worst.uninsured) })}</p>
+              {bill && <p className="mt-1 text-base font-medium text-white">{tr('Your own biggest bill would be after: {h}, {a}.', { h: tr(bill.label).toLowerCase(), a: formatINR(bill.uninsured) })}</p>}
               {moved.before > moved.now && <p className="mt-1 text-sm text-dim">{tr('Was {a} before your fixes', { a: formatINR(moved.before) })}</p>}
             </>
           ) : <p className="mt-1 text-base text-white">{tr('Finish the assessment to see this.')}</p>}

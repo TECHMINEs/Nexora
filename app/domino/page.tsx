@@ -84,7 +84,7 @@ export default function DominoPage(): JSX.Element {
   return (
     <div className="mx-auto max-w-4xl space-y-5">
       <div>
-        <h1 className="font-display text-3xl font-bold text-white">{tr('Domino effect')}</h1>
+        <h1 className="font-display text-3xl font-bold text-white">{tr('How one failure spreads')}</h1>
         <p className="mt-2 text-base text-body">{tr('Break one thing and watch what falls with it. Then stop it with two shields.')}</p>
       </div>
       <div className="flex flex-wrap gap-3">

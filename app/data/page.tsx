@@ -3,6 +3,7 @@
 import React, { useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { blankBuilding, isoDay, MAX_BUILDINGS, newId, parseSaved, saveFile, useBuilding } from '@/lib/buildings';
+import { SampleButton } from '@/components/shell/SampleButton';
 import { profileOf } from '@/lib/engines/uses';
 import { useTr } from '@/lib/i18n';
 
@@ -41,20 +42,21 @@ export default function DataPage(): JSX.Element {
 
       <section className="border border-line bg-card p-5">
         <h2 className="font-display text-lg font-bold text-white">{tr('Your buildings')}</h2>
-        <ul className="mt-3 divide-y divide-line border-y border-line">
-          {sites.map((f) => (
+        {!own && <><p className="mt-1 text-base text-body">{tr('Nothing saved yet. A building you design or check appears here.')}</p><SampleButton /></>}
+        <ul className={own ? 'mt-3 divide-y divide-line border-y border-line' : 'hidden'}>
+          {sites.filter((f) => !f.isExample).map((f) => (
             <li key={f.id} className="flex flex-wrap items-center justify-between gap-3 py-3">
-              <span className="min-w-0"><strong className="block text-white">{f.isExample ? tr('Example building') : f.input.name || tr('Unnamed building')}</strong>
+              <span className="min-w-0"><strong className="block text-white">{f.input.name || tr('Unnamed building')}</strong>
                 <span className="text-sm text-dim">{[tr(profileOf(f.input.use).label), f.place?.name, f.design ? tr('Being designed') : null, tr('{n} actions', { n: f.actions.length })].filter(Boolean).join(', ')}</span></span>
               <span className="flex gap-2">
                 {f.id === site.id ? <span className="inline-flex min-h-11 items-center px-2 text-sm font-bold text-white">{tr('Open now')}</span>
                   : <button type="button" className={BTN} onClick={() => select(f.id)}>{tr('Open')}</button>}
-                {!f.isExample && <button type="button" className={BTN} onClick={() => { if (window.confirm(tr('Delete {n} and its actions? This can’t be undone.', { n: f.input.name || tr('Unnamed building') }))) remove(f.id); }}>{tr('Delete')}</button>}
+                <button type="button" className={BTN} onClick={() => { if (window.confirm(tr('Delete {n} and its actions? This can’t be undone.', { n: f.input.name || tr('Unnamed building') }))) remove(f.id); }}>{tr('Delete')}</button>
               </span>
             </li>
           ))}
         </ul>
-        <button type="button" className={`${BTN} mt-4`} disabled={!own || sites.length >= MAX_BUILDINGS} onClick={() => { add(blankBuilding(newId())); router.push('/assess'); }}>{tr('Add another building')}</button>
+        <button type="button" className={`${BTN} mt-4`} disabled={sites.length >= MAX_BUILDINGS} onClick={() => { add(blankBuilding(newId())); router.push('/assess'); }}>{tr('Add another building')}</button>
       </section>
 
       <section className="border border-line bg-card p-5">

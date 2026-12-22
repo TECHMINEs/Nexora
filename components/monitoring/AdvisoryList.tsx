@@ -10,15 +10,21 @@ export function AdvisoryList({
   advisories,
   firedIds,
   ledger,
+  onlyFired = false,
 }: AdvisoryListProps): JSX.Element {
-  const windowOrder: MonitoringWindow[] = ['7d', '72h', '24h', '6h', '1h', 'post_event'];
+  const all: MonitoringWindow[] = ['7d', '72h', '24h', '6h', '1h', 'post_event'];
+  const fired = all.filter((w) => advisories.some((a) => a.window === w && firedIds.includes(a.id)));
+  // During a replay the newest instruction leads, and nothing is shown before its time.
+  const windowOrder = onlyFired ? [...fired].reverse() : all;
+  const latest = fired[fired.length - 1];
+  if (windowOrder.length === 0) return <p className="text-base text-body">Nothing to do yet. Step forward to begin.</p>;
 
   const ledgerMap = new Map(ledger.map((l) => [l.id, l.title]));
 
   return (
     <div className="space-y-4">
       {windowOrder.map((win) => {
-        const winAdvisories = advisories.filter((a) => a.window === win);
+        const winAdvisories = advisories.filter((a) => a.window === win && (!onlyFired || firedIds.includes(a.id)));
         if (winAdvisories.length === 0) return null;
 
         return (
@@ -26,7 +32,7 @@ export function AdvisoryList({
             <div className="flex items-center gap-2 pb-1 border-b border-line">
               <Radio className="w-3.5 h-3.5 text-brand-700" />
               <span className="text-xs font-bold text-ink uppercase tracking-wider">
-                Window: {windowLabel(win)}
+                {win === 'post_event' ? 'Afterwards' : `${windowLabel(win)} before`}
               </span>
             </div>
 
@@ -45,7 +51,7 @@ export function AdvisoryList({
                     <div className="flex items-center justify-between">
                       <div className="flex items-center gap-1.5 font-mono text-xs">
                         {isFired ? (
-                          <BellRing className="w-3.5 h-3.5 text-white animate-pulse" />
+                          <BellRing className="w-3.5 h-3.5 text-white" />
                         ) : (
                           <CheckCircle className="w-3.5 h-3.5 text-muted-foreground" />
                         )}
@@ -59,7 +65,7 @@ export function AdvisoryList({
                             : 'border-line text-muted-foreground'
                         }`}
                       >
-                        {isFired ? 'Do this now' : 'Not needed yet'}
+                        {!isFired ? 'Not needed yet' : win === latest ? 'Do this now' : 'Told earlier'}
                       </Badge>
                     </div>
 

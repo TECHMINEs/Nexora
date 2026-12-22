@@ -6,11 +6,9 @@ import { useFacilityModel } from '@/lib/store';
 import { SectionCard } from '@/components/common/SectionCard';
 import { ThresholdTable } from '@/components/monitoring/ThresholdTable';
 import { AdvisoryList } from '@/components/monitoring/AdvisoryList';
-import { AlertQualityChecks } from '@/components/monitoring/AlertQualityChecks';
 import { Disclaimer } from '@/components/common/Disclaimer';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { alertQualityChecks } from '@/lib/engines/monitoring';
 import type { FacilityId } from '@/lib/types';
 import { PlayCircle } from 'lucide-react';
 
@@ -25,7 +23,6 @@ export default function MonitoringPage({
 
   const latestSignals = replayStatus.latestStep ? replayStatus.latestStep.signals : null;
 
-  const qualityChecks = alertQualityChecks(replayStatus.log);
 
   // Advisory IDs fired anywhere in the replay so far.
   const firedIds = replayStatus.log.flatMap((l) => l.advisoryIds);
@@ -93,14 +90,6 @@ export default function MonitoringPage({
         />
       </SectionCard>
 
-      {/* Quality Checks */}
-      <SectionCard
-        title="Are these alerts any good?"
-
-        description="Checks that each alert is relevant, useful and not repeated."
-      >
-        <AlertQualityChecks checks={qualityChecks} />
-      </SectionCard>
     </div>
   );
 }

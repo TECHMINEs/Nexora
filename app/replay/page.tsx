@@ -7,11 +7,8 @@ import { CaseToggle } from '@/components/replay/CaseToggle';
 import { ReplayTimeline } from '@/components/replay/ReplayTimeline';
 import { SignalChart } from '@/components/replay/SignalChart';
 import { OutcomePanel } from '@/components/replay/OutcomePanel';
-import { StateMachineDiagram } from '@/components/lifecycle/StateMachineDiagram';
 import { AdvisoryList } from '@/components/monitoring/AdvisoryList';
-import { AlertQualityChecks } from '@/components/monitoring/AlertQualityChecks';
 import { Disclaimer } from '@/components/common/Disclaimer';
-import { alertQualityChecks } from '@/lib/engines/monitoring';
 import { getReplayCase } from '@/data';
 import type { EventState } from '@/lib/types';
 
@@ -28,7 +25,6 @@ export default function ReplayConsolePage(): JSX.Element {
     if (!visitedStates.includes(l.to)) visitedStates.push(l.to);
   });
 
-  const qualityChecks = alertQualityChecks(replayState.log);
   const firedIds = replayState.log.flatMap((l) => l.advisoryIds);
   const isPostMortemReached = replayState.eventState === 'POST_MORTEM';
   const eventTime = new Intl.DateTimeFormat('en-IN', {
@@ -41,11 +37,11 @@ export default function ReplayConsolePage(): JSX.Element {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div className="space-y-1">
           <div className="flex flex-wrap items-center gap-2">
-            <h1 className="text-2xl font-bold font-display text-ink">Replay a disruption, step by step</h1>
+            <h1 className="text-3xl font-bold font-display text-ink">Replay a real disaster</h1>
 
           </div>
-          <p className="text-xs text-muted-foreground">
-            Choose an illustrative event, step through changing signals and responses, then compare the outcome.
+          <p className="max-w-2xl text-base text-body">
+            Two real events, with made-up readings for a made-up site. Step forward and see what it should be doing at each point.
           </p>
         </div>
       </div>
@@ -79,15 +75,17 @@ export default function ReplayConsolePage(): JSX.Element {
         onReset={resetReplay}
       />
 
-      {/* State Machine Transition Diagram */}
+      {/* Triggered Advisories & Actions */}
       <SectionCard
-        title="Stage of the emergency"
+        title="What to do now"
 
-        description="The highlighted stage changes as you step through."
+        description="New instructions appear as the event gets closer."
       >
-        <StateMachineDiagram
-          current={replayState.eventState}
-          visited={visitedStates}
+        <AdvisoryList
+          advisories={advisories}
+          firedIds={firedIds}
+          ledger={ledger}
+          onlyFired
         />
       </SectionCard>
 
@@ -104,19 +102,6 @@ export default function ReplayConsolePage(): JSX.Element {
         />
       </SectionCard>
 
-      {/* Triggered Advisories & Actions */}
-      <SectionCard
-        title="Instructions, as they are triggered"
-
-        description="What the building is told to do at each stage."
-      >
-        <AdvisoryList
-          advisories={advisories}
-          firedIds={firedIds}
-          ledger={ledger}
-        />
-      </SectionCard>
-
       {/* Outcome Recalibration Panel */}
       <OutcomePanel
         outcome={outcome}
@@ -124,14 +109,6 @@ export default function ReplayConsolePage(): JSX.Element {
         reached={isPostMortemReached}
       />
 
-      {/* Quality Checks */}
-      <SectionCard
-        title="Are these alerts any good?"
-
-        description="Checks that each alert is relevant, useful and not repeated."
-      >
-        <AlertQualityChecks checks={qualityChecks} />
-      </SectionCard>
     </div>
   );
 }

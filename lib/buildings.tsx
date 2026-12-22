@@ -3,6 +3,8 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { EXAMPLE_INPUT, sanitizeInput, type AssessmentInput } from './engines/assessment';
 import type { ActionItem, ActionStatus } from './engines/actions';
+import { exampleFor } from './engines/examples';
+import { isHome, type BuildingUse } from './engines/uses';
 import { cleanDesign, type Design } from './engines/design';
 import type { ClimateSummary } from './engines/climate';
 
@@ -18,12 +20,16 @@ interface Saved { activeId: string; factories: BuildingRecord[] }
 
 const KEY = 'nexora-own-v2';
 export const MAX_BUILDINGS = 20;
-export const CONTACT_ROLES = ['Person in charge', 'Night shift lead', 'Electrician', 'Insurer'];
+const NIGHT: BuildingUse[] = ['factory', 'hospital', 'hotel', 'warehouse'];
+/** Who to list on the plan. The four places are fixed, so changing the kind of building keeps what was typed. */
+export const contactRoles = (use: BuildingUse): string[] => (isHome(use)
+  ? ['Head of the household', 'Family or neighbour nearby', 'Electrician', 'Insurer']
+  : ['Person in charge', NIGHT.includes(use) ? 'Night shift lead' : 'Second in charge', 'Electrician', 'Insurer']);
 
 export const newId = (): string => Math.random().toString(36).slice(2, 10);
 export const isoDay = (d = new Date()): string => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 export const blankBuilding = (id = newId()): BuildingRecord => ({
-  id, isExample: true, input: EXAMPLE_INPUT, place: null, climate: null, actions: [], planDone: [], contacts: CONTACT_ROLES.map(() => ''), design: null,
+  id, isExample: true, input: exampleFor('house'), place: null, climate: null, actions: [], planDone: [], contacts: ['', '', '', ''], design: null,
 });
 
 type Raw = Record<string, unknown>;
@@ -59,7 +65,7 @@ function cleanRecord(v: unknown): BuildingRecord {
       };
     }),
     planDone: list(r.planDone).filter((x): x is string => typeof x === 'string').slice(0, 200),
-    contacts: CONTACT_ROLES.map((_, i) => str(contacts[i], 80)),
+    contacts: [0, 1, 2, 3].map((i) => str(contacts[i], 80)),
     design: cleanDesign(r.design),
   };
 }

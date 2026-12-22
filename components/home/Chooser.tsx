@@ -4,6 +4,7 @@ import React, { useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Building3D } from '@/components/design/Building3D';
 import { siteFacts, townPlace } from '@/components/design/StartDesign';
+import { SampleButton } from '@/components/shell/SampleButton';
 import { newDesign, requiredSetbacks } from '@/lib/engines/design';
 import { GROUPS, USES, profileOf, type BuildingGroup, type BuildingUse } from '@/lib/engines/uses';
 import { useTr } from '@/lib/i18n';
@@ -67,6 +68,7 @@ export function Chooser({ heading = true }: { heading?: boolean }): JSX.Element 
           <button type="submit" className="tm-btn tm-btn--solid w-full">{tr(fresh ? 'Start my design' : 'Check my building')}</button>
           <p className="text-sm text-dim">{tr('Free, no sign-up. You can choose any other town on the next page.')}</p>
         </form>
+        {heading && <SampleButton className="mt-3 inline-flex min-h-11 items-center text-base font-bold text-white underline hover:text-brand-500" />}
       </div>
 
       <div className="border border-line bg-card p-4 sm:p-5">

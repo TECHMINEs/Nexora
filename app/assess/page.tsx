@@ -17,7 +17,7 @@ import { isHome, isUse, profileOf, type BuildingUse } from '@/lib/engines/uses';
 import { UsePicker } from '@/components/design/UsePicker';
 import { townPlace } from '@/components/design/StartDesign';
 import { nearestTown, quakeLevel } from '@/lib/towns';
-import { assess, bestPlan, BLANK_INPUT, HAZARD_LABEL, sanitizeInput, type AssessmentInput } from '@/lib/engines/assessment';
+import { assess, bestPlan, biggestBill, BLANK_INPUT, HAZARD_LABEL, sanitizeInput, type AssessmentInput } from '@/lib/engines/assessment';
 import { formatINR } from '@/lib/format';
 
 const PARTS = [
@@ -136,6 +136,7 @@ export default function AssessPage(): JSX.Element {
   const unsafe = kind.safety.filter((s) => !input.safety.includes(s.id));
   const unlisted = unsafe.filter((s) => !listed.has(`safety:${s.id}`));
   const worst = now.outcomes[0];
+  const bill = biggestBill(now.outcomes);
   const worstThen = then.outcomes[0];
   const max = Math.max(1, ...now.outcomes.map((o) => o.loss));
   const hasLoss = !!worst && worst.loss > 0;
@@ -234,6 +235,7 @@ export default function AssessPage(): JSX.Element {
                 <p className="mt-2 text-base text-body">
                   {tr(home ? 'You would pay {a} of it yourself and be out for about {n} days.' : 'You would pay {a} of it yourself and shut for about {n} days.', { a: formatINR(worst.uninsured), n: worst.downtimeDays.toFixed(1) })}
                 </p>
+                {bill && <p className="mt-2 text-base font-medium text-white">{tr('Your own biggest bill would be after: {h}, {a}.', { h: tr(bill.label).toLowerCase(), a: formatINR(bill.uninsured) })}</p>}
                 {active.length > 0 && worstThen && (
                   <p className="mt-4 border-t border-line pt-4 text-base text-body">
                     {tr('With the fixes you ticked, the costliest event becomes {h} at {a}, with {b} uninsured.', { h: tr(worstThen.label).toLowerCase(), a: formatINR(worstThen.loss), b: formatINR(worstThen.uninsured) })}

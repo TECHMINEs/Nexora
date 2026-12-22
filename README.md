@@ -12,7 +12,7 @@
 ![React](https://img.shields.io/badge/React-18-61DAFB?logo=react&logoColor=black)
 ![Tailwind CSS](https://img.shields.io/badge/Tailwind-3-06B6D4?logo=tailwindcss&logoColor=white)
 ![Radix UI](https://img.shields.io/badge/Radix_UI-primitives-161618?logo=radixui)
-![Golden tests](https://img.shields.io/badge/golden_tests-606%2F606-39FF14)
+![Golden tests](https://img.shields.io/badge/golden_tests-610%2F606-39FF14)
 
 </div>
 
@@ -23,7 +23,7 @@ Nexora is a free site for anyone in India who is planning a building or already 
 
 It works in English and Hindi, in metres or feet, needs no account, and keeps working without internet.
 
-**Live site: https://techmines.github.io/Nexora/**
+**Live site: https://techmines.github.io/Nexora/** (choose "See a finished example" on the home page to see every page filled in)
 
 > A planning aid, not an approved drawing. Only a licensed architect and structural engineer can design a building, and only the local authority can approve it. Loss estimates use simplified damage assumptions that have not been calibrated against real claims.
 
@@ -51,7 +51,7 @@ flowchart LR
     Store["DemoStore<br/>worked example"]
     Met[("Open-Meteo<br/>town search · 30-year history · forecast")]
     UI["App Router pages<br/>Design · Rules · Check · Actions · Plan<br/>Weather · Report · Backup · Learn"]
-    Verify["scripts/verify.ts<br/>606 golden assertions"]
+    Verify["scripts/verify.ts<br/>610 golden assertions"]
 
     Data --> Engines --> Store --> UI
     Engines --> Own --> UI
@@ -86,7 +86,7 @@ npm run dev          # http://localhost:3000
 
 | Command | Purpose |
 |---|---|
-| `npm run verify` | Run the 606 golden-value engine assertions |
+| `npm run verify` | Run the 610 golden-value engine assertions |
 | `npm run typecheck` | Strict TypeScript check |
 | `npm run lint` | ESLint (`next/core-web-vitals` and `next/typescript`) |
 | `npm run build && npm start` | Production build and server |
@@ -108,9 +108,9 @@ npm run dev          # http://localhost:3000
 - **Backup:** several buildings, share links, backup, restore and delete.
 
 **Learn**
-- Disaster drill, Spot the danger, Domino effect, and a replay of Cyclone Amphan and the 2020 Visakhapatnam gas release.
+- Disaster drill, Spot the danger, and a replay of Cyclone Amphan and the 2020 Visakhapatnam gas release.
 
-- A worked example: two made-up factories taken through risks, losses, fixes, evidence, insurance, emergency access, warning signs and a report.
+- A worked example: two made-up industrial sites, showing how one failure spreads, proof that fixes were done, emergency access and the response plan.
 
 ## Rules Loaded
 
@@ -133,7 +133,7 @@ Everywhere else uses national minimums, and the owner can type in local figures.
 
 - **Provenance as a type.** Computed values are `Tracked<T>`, carrying their source IDs, assumption IDs and a confidence score derived from each source's authority and licence. The UI renders these as confidence chips and source badges, so no number appears without its lineage.
 - **Pure, deterministic engines.** There are more than 16 side-effect-free modules (risk, cascade, scenario, insurance, ledger, priority and more). They are trivially testable and shared by the UI and the verification suite.
-- **Golden-value regression suite.** `scripts/verify.ts` asserts 606 expected outputs across every engine. A change to any formula, threshold or dataset fails loudly.
+- **Golden-value regression suite.** `scripts/verify.ts` asserts 610 expected outputs across every engine. A change to any formula, threshold or dataset fails loudly.
 - **Graph analysis on dependency networks.** Chain enumeration and single-point-of-failure detection run over the facility dependency graph to explain *why* a scenario cascades.
 - **Event-sourced state machine.** Historical replay folds an ordered event stream through `nextEventState`, so any timeline step can be reconstructed exactly.
 

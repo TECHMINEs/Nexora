@@ -4,10 +4,10 @@ import React, { useMemo } from 'react';
 import { Printer } from 'lucide-react';
 import { PolicyCheck } from '@/components/assess/PolicyCheck';
 import { StartFirst } from '@/components/shell/StartFirst';
-import { assess } from '@/lib/engines/assessment';
+import { assess, biggestBill } from '@/lib/engines/assessment';
 import { profileOf } from '@/lib/engines/uses';
 import { progress } from '@/lib/engines/actions';
-import { CONTACT_ROLES, isoDay, useBuilding } from '@/lib/buildings';
+import { contactRoles, isoDay, useBuilding } from '@/lib/buildings';
 import { formatDay, formatINR } from '@/lib/format';
 import { useTr } from '@/lib/i18n';
 
@@ -32,7 +32,8 @@ export default function ReportPage(): JSX.Element {
   if (site.isExample || result.outcomes.length === 0) return <StartFirst title="Your report" body="Check your building and everything comes together here: losses, insurance, actions and contacts, ready to print for your bank, insurer or team." />;
 
   const worst = result.outcomes[0];
-  const people = CONTACT_ROLES.map((r, i) => [r, contacts[i]]).filter(([, v]) => v);
+  const bill = biggestBill(result.outcomes);
+  const people = contactRoles(input.use).map((r, i) => [r, contacts[i]]).filter(([, v]) => v);
   const next = result.fixes.filter((f) => !actions.some((a) => a.fixId === f.id)).slice(0, 3);
   return (
     <div className="mx-auto max-w-4xl space-y-5">
@@ -47,6 +48,7 @@ export default function ReportPage(): JSX.Element {
       <Part title={tr('In short')}>
         <p className="text-base text-body">
           {tr('The costliest event is {h}: about {a}, with {b} not insured and about {n} days shut.', { h: tr(worst.label).toLowerCase(), a: formatINR(worst.loss), b: formatINR(worst.uninsured), n: worst.downtimeDays.toFixed(1) })}{' '}
+          {bill && tr('Your own biggest bill would be after: {h}, {a}.', { h: tr(bill.label).toLowerCase(), a: formatINR(bill.uninsured) })}{' '}
           {moved.before > moved.now && tr('Finished fixes have cut the most you would pay yourself from {a} to {b}.', { a: formatINR(moved.before), b: formatINR(moved.now) })}
         </p>
       </Part>
