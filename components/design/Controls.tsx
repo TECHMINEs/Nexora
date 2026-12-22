@@ -15,7 +15,7 @@ export function LengthField({ label, value, min = 0, max = 500, hint, onChange }
   useEffect(() => { setText((t) => (Math.abs(read(Number(t)) - value) < 0.006 && t !== '' ? t : String(show(value)))); }, [value, unit]); // eslint-disable-line react-hooks/exhaustive-deps
   const ok = text !== '' && read(Number(text)) >= min - 0.001 && read(Number(text)) <= max + 0.001;
   return (
-    <div className="min-w-0">
+    <div className={`min-w-0 ${hint ? '' : 'flex h-full flex-col justify-end'}`}>
       <label htmlFor={id} className="block text-sm font-medium text-body">{tr(label)}</label>
       <div className="relative mt-1.5">
         <Input id={id} type="number" inputMode="decimal" step="any" value={text} aria-invalid={!ok} aria-describedby={`${id}h`} className={`h-11 bg-black pr-14 text-base ${ok ? '' : 'border-brand-500'}`}
@@ -47,7 +47,7 @@ export function Toggle({ label, detail, value, onChange, side }: { label: string
   const tr = useTr();
   return (
     <label className={`flex min-h-11 cursor-pointer items-start gap-3 border bg-black p-3 ${value ? 'border-white' : 'border-line hover:border-stroke'}`}>
-      <input type="checkbox" className="mt-1 h-4 w-4 shrink-0 accent-[#FF2626]" checked={value} onChange={(e) => onChange(e.target.checked)} />
+      <input type="checkbox" className="mt-1 h-4 w-4 shrink-0 accent-brand-500" checked={value} onChange={(e) => onChange(e.target.checked)} />
       <span className="min-w-0 flex-1"><span className="block text-base font-medium text-white">{tr(label)}</span>{detail && <span className="block text-sm text-dim">{tr(detail)}</span>}</span>
       {side && <span className="shrink-0 text-right">{side}</span>}
     </label>

@@ -8,7 +8,7 @@ import { useTr } from '@/lib/i18n';
 import { useUnits } from '@/lib/units';
 
 type P = [number, number, number];
-const FACE = ['#383838', '#262626', '#303030', '#1f1f1f'];
+const FACE = ['var(--w-rear)', 'var(--w-right)', 'var(--w-front)', 'var(--w-left)'];
 
 /** The building as a solid you can turn. With `open`, the roof comes off to show that floor's rooms. */
 export function Building3D({ design: d, open = null, label = true }: { design: Design; open?: LevelKey | null; label?: boolean }): JSX.Element {
@@ -21,7 +21,7 @@ export function Building3D({ design: d, open = null, label = true }: { design: D
   const cx = d.plotW / 2, cy = d.plotD / 2;
   const flat = ([x, y]: P | number[]) => [(x - cx) * cos - (y - cy) * sin, (x - cx) * sin + (y - cy) * cos];
   const pt = (p: P) => { const [a, b] = flat(p); return `${a.toFixed(2)},${(b * 0.5 - p[2] * 0.87).toFixed(2)}`; };
-  const poly = (ps: P[], fill: string, stroke = '#7a7a7a', sw = 0.05, extra: React.SVGProps<SVGPolygonElement> = {}) => <polygon points={ps.map(pt).join(' ')} fill={fill} stroke={stroke} strokeWidth={sw * unit} strokeLinejoin="round" {...extra} />;
+  const poly = (ps: P[], fill: string, stroke = 'var(--w-line)', sw = 0.05, extra: React.SVGProps<SVGPolygonElement> = {}) => <polygon points={ps.map(pt).join(' ')} fill={fill} stroke={stroke} strokeWidth={sw * unit} strokeLinejoin="round" {...extra} />;
   const span = Math.hypot(d.plotW, d.plotD), unit = span / 26;
 
   const base = d.plinth + (d.stilt ? STILT : 0);
@@ -33,7 +33,7 @@ export function Building3D({ design: d, open = null, label = true }: { design: D
   const corner: [number, number][] = [[X0, Y0], [X1, Y0], [X1, Y1], [X0, Y1]];
   const normal = [[0, -1], [1, 0], [0, 1], [-1, 0]];
   const seen = normal.map(([nx, ny]) => nx * sin + ny * cos > 0.001);
-  const box = (key: string, c: [number, number][], z0: number, z1: number, tone: (i: number) => string, lid: string | null, stroke = '#7a7a7a') => (
+  const box = (key: string, c: [number, number][], z0: number, z1: number, tone: (i: number) => string, lid: string | null, stroke = 'var(--w-line)') => (
     <g key={key}>
       {c.map((a, i) => { const b = c[(i + 1) % 4]; return seen[i] ? <React.Fragment key={i}>{poly([[a[0], a[1], z0], [b[0], b[1], z0], [b[0], b[1], z1], [a[0], a[1], z1]], tone(i), stroke)}</React.Fragment> : null; })}
       {lid && poly(c.map(([x, y]) => [x, y, z1] as P), lid, stroke)}
@@ -48,7 +48,7 @@ export function Building3D({ design: d, open = null, label = true }: { design: D
       const at = (t: number): [number, number] => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
       const p = at((k + 0.22) / count), q = at((k + 0.78) / count);
       const door = i === 2 && n === 0 && !d.stilt && k === Math.floor(count / 2);
-      return <React.Fragment key={`${i}-${k}`}>{poly([[...p, door ? z : lo], [...q, door ? z : lo], [...q, hi], [...p, hi]], door ? '#FF2626' : '#d9d9d9', 'none', 0, { opacity: door ? 1 : 0.82 })}</React.Fragment>;
+      return <React.Fragment key={`${i}-${k}`}>{poly([[...p, door ? z : lo], [...q, door ? z : lo], [...q, hi], [...p, hi]], door ? 'rgb(var(--k-red))' : 'var(--w-glass)', 'none', 0, { opacity: door ? 1 : 0.82 })}</React.Fragment>;
     });
   });
   const water = d.floodDepth;
@@ -61,27 +61,27 @@ export function Building3D({ design: d, open = null, label = true }: { design: D
     <div>
       <svg viewBox={`${-view.w / 2} ${-view.up} ${view.w} ${view.up + view.down}`} className="block max-h-[52dvh] w-full cursor-grab touch-pan-y select-none active:cursor-grabbing" role="img" aria-label={tr('Your building in 3D: {n} floors, {h} tall', { n: d.floors, h: len(h) })}
         onPointerDown={(e) => { drag.current = { x: e.clientX, turn }; e.currentTarget.setPointerCapture(e.pointerId); }} onPointerMove={(e) => { if (drag.current) setTurn((drag.current.turn - (e.clientX - drag.current.x) * 0.6 + 720) % 360); }} onPointerUp={() => { drag.current = null; }} onPointerCancel={() => { drag.current = null; }}>
-        {poly([[0, 0, 0], [d.plotW, 0, 0], [d.plotW, d.plotD, 0], [0, d.plotD, 0]], '#0E0E0E', '#A9A9A9', 0.07)}
-        {poly([[0, d.plotD, 0], [d.plotW, d.plotD, 0], [d.plotW, d.plotD + Math.min(d.road, span * 0.12), 0], [0, d.plotD + Math.min(d.road, span * 0.12), 0]], '#1c1c1c', 'none', 0)}
-        {water > 0 && poly([[0, 0, 0], [d.plotW, 0, 0], [d.plotW, d.plotD, 0], [0, d.plotD, 0]], wet ? 'rgba(255,38,38,0.22)' : 'rgba(226,226,226,0.16)', 'none', 0)}
-        {d.plinth > 0 && box('plinth', corner, 0, d.plinth, () => '#565656', '#2a2a2a')}
+        {poly([[0, 0, 0], [d.plotW, 0, 0], [d.plotW, d.plotD, 0], [0, d.plotD, 0]], 'var(--w-ground)', 'var(--w-edge)', 0.07)}
+        {poly([[0, d.plotD, 0], [d.plotW, d.plotD, 0], [d.plotW, d.plotD + Math.min(d.road, span * 0.12), 0], [0, d.plotD + Math.min(d.road, span * 0.12), 0]], 'var(--w-road)', 'none', 0)}
+        {water > 0 && poly([[0, 0, 0], [d.plotW, 0, 0], [d.plotW, d.plotD, 0], [0, d.plotD, 0]], wet ? 'rgb(var(--k-red) / 0.22)' : 'var(--w-water)', 'none', 0)}
+        {d.plinth > 0 && box('plinth', corner, 0, d.plinth, () => 'var(--w-plinth)', 'var(--w-plinth-top)')}
         {d.stilt && corner.concat([[(X0 + X1) / 2, Y0], [(X0 + X1) / 2, Y1], [X0, (Y0 + Y1) / 2], [X1, (Y0 + Y1) / 2]] as [number, number][])
           .sort((a, b) => flat([...a])[1] - flat([...b])[1])
           .map(([x, y], i) => { const s = Math.max(0.15, span / 120); return <React.Fragment key={i}>{box(`c${i}`, [[x - s, y - s], [x + s, y - s], [x + s, y + s], [x - s, y + s]], d.plinth, base, (k) => FACE[k], null)}</React.Fragment>; })}
         {Array.from({ length: floors }, (_, n) => (
           <g key={n}>
-            {box(`f${n}`, corner, base + n * d.floorH, base + (n + 1) * d.floorH, (i) => FACE[i], n === floors - 1 ? '#444' : null)}
+            {box(`f${n}`, corner, base + n * d.floorH, base + (n + 1) * d.floorH, (i) => FACE[i], n === floors - 1 ? 'var(--w-roof)' : null)}
             {windows(base + n * d.floorH, n)}
           </g>
         ))}
-        {rooms.length > 0 && poly(corner.map(([x, y]) => [x, y, top] as P), '#101010', '#fff', 0.08)}
+        {rooms.length > 0 && poly(corner.map(([x, y]) => [x, y, top] as P), 'var(--w-slab)', 'var(--w-edge)', 0.08)}
         {rooms.map((r) => {
           const x = X0 + r.x, y = Y0 + r.y, c: [number, number][] = [[x, y], [x + r.w, y], [x + r.w, y + r.d], [x, y + r.d]];
           const wall = Math.min(1.1, d.floorH * 0.35), core = r.kind === 'stair' || r.kind === 'lift';
-          return <g key={r.id}>{poly(c.map(([a, b]) => [a, b, top + 0.02] as P), core ? '#FF2626' : r.kind === 'corridor' ? '#161616' : '#333', 'none', 0, { opacity: core ? 0.75 : 1 })}
-            {r.kind !== 'corridor' && c.map((a, i) => { const b = c[(i + 1) % 4]; return <React.Fragment key={i}>{poly([[a[0], a[1], top], [b[0], b[1], top], [b[0], b[1], top + wall], [a[0], a[1], top + wall]], seen[i] ? 'rgba(120,120,120,0.28)' : 'rgba(90,90,90,0.4)', '#bdbdbd', 0.03)}</React.Fragment>; })}</g>;
+          return <g key={r.id}>{poly(c.map(([a, b]) => [a, b, top + 0.02] as P), core ? 'rgb(var(--k-red))' : r.kind === 'corridor' ? 'var(--w-corridor)' : 'var(--w-room)', 'none', 0, { opacity: core ? 0.75 : 1 })}
+            {r.kind !== 'corridor' && c.map((a, i) => { const b = c[(i + 1) % 4]; return <React.Fragment key={i}>{poly([[a[0], a[1], top], [b[0], b[1], top], [b[0], b[1], top + wall], [a[0], a[1], top + wall]], seen[i] ? 'var(--w-wall-a)' : 'var(--w-wall-b)', 'var(--w-wall-line)', 0.03)}</React.Fragment>; })}</g>;
         })}
-        {water > 0 && corner.map((a, i) => { const b = corner[(i + 1) % 4]; return seen[i] && !d.stilt ? <React.Fragment key={i}>{poly([[a[0], a[1], 0], [b[0], b[1], 0], [b[0], b[1], water], [a[0], a[1], water]], wet ? 'rgba(255,38,38,0.5)' : 'rgba(226,226,226,0.3)', wet ? '#FF2626' : '#fff', 0.06)}</React.Fragment> : null; })}
+        {water > 0 && corner.map((a, i) => { const b = corner[(i + 1) % 4]; return seen[i] && !d.stilt ? <React.Fragment key={i}>{poly([[a[0], a[1], 0], [b[0], b[1], 0], [b[0], b[1], water], [a[0], a[1], water]], wet ? 'rgb(var(--k-red) / 0.5)' : 'var(--w-water-face)', wet ? 'rgb(var(--k-red))' : 'var(--w-water-line)', 0.06)}</React.Fragment> : null; })}
       </svg>
       <div className="no-print flex items-center justify-between gap-3 border-t border-line pt-2">
         <button type="button" className="flex h-11 w-11 items-center justify-center text-body hover:text-white" aria-label={tr('Turn left')} onClick={() => setTurn((t) => (t + 330) % 360)}><RotateCcw className="h-4 w-4" aria-hidden /></button>

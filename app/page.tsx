@@ -67,8 +67,8 @@ export default function HomePage(): JSX.Element {
       <section>
         <h2 className="font-display text-2xl font-bold text-white">{tr('The rules depend on where you build')}</h2>
         <p className="mt-2 max-w-2xl text-base text-body">{tr('{a} of the {b} towns in Nexora’s earthquake list are in zone III, IV or V, where a building must be designed for shaking. Setbacks, height and exits change from one city to the next.', { a: SHAKEN, b: TOWNS.length })} {tr('Read from the published documents and last checked on {d}. Each one says what is included and what is not.', { d: formatDay(CHECKED) })}</p>
-        <ul className="mt-4 grid border-l border-t border-line sm:grid-cols-2 xl:grid-cols-4">
-          {BOOKS.map((b) => <li key={b.id} className="border-b border-r border-line bg-card"><Link href={`/rules#${b.id}`} className="group block h-full p-4"><span className="block font-display text-base font-bold text-white group-hover:text-brand-500">{tr(b.id === 'blr' ? 'Bengaluru' : b.id === 'kol' ? 'Kolkata' : b.state)}</span><span className="block text-sm text-body">{b.cities.length > 2 ? tr('{a}, {b} and {n} more', { a: tr(b.cities[0]), b: tr(b.cities[1]), n: b.cities.length - 2 }) : b.year}</span></Link></li>)}
+        <ul className="mt-4 grid gap-px overflow-hidden border border-line bg-line sm:grid-cols-2 xl:grid-cols-4">
+          {BOOKS.map((b) => <li key={b.id} className="bg-black"><Link href={`/rules#${b.id}`} className="group block h-full p-4"><span className="block font-display text-base font-bold text-white group-hover:text-brand-500">{tr(b.id === 'blr' ? 'Bengaluru' : b.id === 'kol' ? 'Kolkata' : b.state)}</span><span className="block text-sm text-body">{b.cities.length > 2 ? tr('{a}, {b} and {n} more', { a: tr(b.cities[0]), b: tr(b.cities[1]), n: b.cities.length - 2 }) : b.year}</span></Link></li>)}
         </ul>
       </section>
 

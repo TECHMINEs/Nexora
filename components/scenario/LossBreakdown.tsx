@@ -44,10 +44,10 @@ export function LossBreakdown({ view, facilityId }: LossBreakdownProps): JSX.Ele
       <div className="h-72 min-w-[620px] pt-1">
         <ResponsiveContainer width="100%" height="100%">
           <BarChart data={chartData} margin={{ top: 10, right: 20, left: 24, bottom: 28 }}>
-            <XAxis dataKey="name" tick={{ fontSize: 11, fill: '#FFFFFF' }} height={48} interval={0} />
+            <XAxis dataKey="name" tick={{ fontSize: 11, fill: 'rgb(var(--k-fg))' }} height={48} interval={0} />
             <YAxis
               tickFormatter={(v) => formatINR(v, { unit: 'cr', digits: 1 })}
-              tick={{ fontSize: 11, fill: '#A3A3A3' }}
+              tick={{ fontSize: 11, fill: 'rgb(var(--k-dim))' }}
             />
             <Tooltip
               formatter={(val: unknown) => [
@@ -55,11 +55,11 @@ export function LossBreakdown({ view, facilityId }: LossBreakdownProps): JSX.Ele
               ]}
             />
             <Legend wrapperStyle={{ fontSize: '11px', paddingTop: '8px' }} />
-            <Bar dataKey="physical" name="Physical Damage" fill="#FF2626" stackId="a" />
-            <Bar dataKey="inventory" name="Inventory Loss" fill="#FFFFFF" stackId="a" />
-            <Bar dataKey="bi" name="Business Interruption" fill="#A9A9A9" stackId="a" />
-            <Bar dataKey="extra" name="Extra Expense & Cleanup" fill="#757575" stackId="a" />
-            <Bar dataKey="supply" name="Supply-Chain Loss" fill="#C40F18" stackId="a" />
+            <Bar dataKey="physical" name="Physical Damage" fill="rgb(var(--k-red))" stackId="a" />
+            <Bar dataKey="inventory" name="Inventory Loss" fill="rgb(var(--k-fg))" stackId="a" />
+            <Bar dataKey="bi" name="Business Interruption" fill="rgb(var(--k-dim))" stackId="a" />
+            <Bar dataKey="extra" name="Extra Expense & Cleanup" fill="rgb(var(--k-grey))" stackId="a" />
+            <Bar dataKey="supply" name="Supply-Chain Loss" fill="rgb(var(--k-b300))" stackId="a" />
           </BarChart>
         </ResponsiveContainer>
       </div>

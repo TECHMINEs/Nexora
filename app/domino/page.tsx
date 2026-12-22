@@ -105,7 +105,7 @@ export default function DominoPage(): JSX.Element {
             const a = pos[e.from], b = pos[e.to], mid = (a.y + b.y) / 2;
             const hot = down(e.from) && down(e.to);
             return <path key={e.from + e.to} d={`M${a.x} ${a.y}C${a.x} ${mid} ${b.x} ${mid} ${b.x} ${b.y}`} fill="none" vectorEffect="non-scaling-stroke"
-              stroke={hot ? '#FF2626' : '#4D4D4D'} strokeWidth={hot ? 1.5 + e.weight * 4 : 1.5} style={{ transition: 'stroke .3s, stroke-width .3s' }} />;
+              stroke={hot ? 'rgb(var(--k-red))' : 'rgb(var(--k-stroke))'} strokeWidth={hot ? 1.5 + e.weight * 4 : 1.5} style={{ transition: 'stroke .3s, stroke-width .3s' }} />;
           })}
         </svg>
         {nodes.map((n) => {

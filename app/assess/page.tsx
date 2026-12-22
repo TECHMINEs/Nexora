@@ -251,7 +251,7 @@ export default function AssessPage(): JSX.Element {
                     {now.fixes.map((f) => (
                       <li key={f.id}>
                         <label className="flex cursor-pointer items-start gap-3 py-3">
-                          <input type="checkbox" className="mt-1 h-4 w-4 shrink-0 accent-[#FF2626]" checked={applied.includes(f.id)}
+                          <input type="checkbox" className="mt-1 h-4 w-4 shrink-0 accent-brand-500" checked={applied.includes(f.id)}
                             onChange={(e) => setApplied((p) => (e.target.checked ? [...p, f.id] : p.filter((x) => x !== f.id)))} />
                           <span className="min-w-0 flex-1">
                             <span className="block font-medium text-white">{tr(f.title)}</span>

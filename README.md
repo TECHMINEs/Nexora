@@ -21,7 +21,7 @@ Nexora is a free site for anyone in India who is planning a building or already 
 - **Before you build:** choose a city and a plot. Nexora draws a first version, checks setbacks, floor area, height, rooms, stairs and exits against the loaded rules, and shows what each protection is worth. Take the printed brief and the CAD file to an architect.
 - **Once it stands:** enter what the building is worth and how ready it is. Nexora estimates the loss from a flood, cyclone, earthquake, fire or long power cut, shows what insurance would not pay, ranks the fixes and tracks them to completion.
 
-It works in English and Hindi, in metres or feet, needs no account, and keeps working without internet.
+It works in English and Hindi, in metres or feet, in a light or dark theme, needs no account, and keeps working without internet.
 
 **Live site: https://techmines.github.io/Nexora/** (choose "See a finished example" on the home page to see every page filled in)
 
@@ -68,6 +68,7 @@ Nexora has no backend. All calculation runs in the browser. Only a town name and
 ## Tech Stack
 
 - **Framework:** Next.js 14 (App Router), React 18, TypeScript (strict)
+- **Themes:** light by default, dark on a switch; every colour is a CSS token in `app/globals.css`
 - **UI:** Tailwind CSS 3, Radix UI primitives (dialog, select, slider, tabs, tooltip and more), class-variance-authority, lucide-react
 - **Charts:** Recharts (stacked loss decomposition, tornado sensitivity, signal timelines) and custom SVG schematics
 - **State:** two React contexts, one for the visitor's buildings and one for the worked example, both saved to `localStorage`

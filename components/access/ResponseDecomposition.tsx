@@ -30,12 +30,12 @@ export function ResponseDecomposition({ stats }: ResponseDecompositionProps): JS
             <XAxis
               type="number"
               unit=" min"
-              tick={{ fontSize: 10, fill: '#A3A3A3' }}
+              tick={{ fontSize: 10, fill: 'rgb(var(--k-dim))' }}
             />
             <YAxis
               type="category"
               dataKey="name"
-              tick={{ fontSize: 11, fill: '#FFFFFF' }}
+              tick={{ fontSize: 11, fill: 'rgb(var(--k-fg))' }}
               width={130}
             />
             <Tooltip
@@ -44,9 +44,9 @@ export function ResponseDecomposition({ stats }: ResponseDecompositionProps): JS
               ]}
             />
             <Legend wrapperStyle={{ fontSize: '11px', paddingTop: '4px' }} />
-            <Bar dataKey="dispatch" name="Dispatch Triage" fill="#A9A9A9" stackId="a" />
-            <Bar dataKey="mobilise" name="Crew Mobilisation" fill="#FFFFFF" stackId="a" />
-            <Bar dataKey="travel" name="Road Transit" fill="#FF2626" stackId="a" />
+            <Bar dataKey="dispatch" name="Dispatch Triage" fill="rgb(var(--k-dim))" stackId="a" />
+            <Bar dataKey="mobilise" name="Crew Mobilisation" fill="rgb(var(--k-fg))" stackId="a" />
+            <Bar dataKey="travel" name="Road Transit" fill="rgb(var(--k-red))" stackId="a" />
           </BarChart>
         </ResponsiveContainer>
       </div>

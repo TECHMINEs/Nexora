@@ -43,29 +43,29 @@ function Scene({ hazard, t, picks }: { hazard: AssessedHazard | null; t: number;
   const lift = has('raise') ? 45 : 0;
   return (
     <svg viewBox="0 0 400 220" className="block w-full border border-line bg-black" role="img" aria-label={hazard ? `${HAZARD_LABEL[hazard]} hitting the site` : 'The building before the disaster'}>
-      <rect y="190" width="400" height="30" fill="#171717" />
-      <path d="M90 190V100l55-28v28l55-28v28l55-28v28h55v90z" fill="#0E0E0E" stroke="#A9A9A9" strokeWidth="2" transform={hazard === 'cyclone' && !has('roof') ? `rotate(${-3 * t} 310 190)` : undefined} />
-      {has('roof') && <path d="M90 100l55-28v28l55-28v28l55-28v28h55" fill="none" stroke="#fff" strokeWidth="4" />}
+      <rect y="190" width="400" height="30" fill="rgb(var(--k-panel2))" />
+      <path d="M90 190V100l55-28v28l55-28v28l55-28v28h55v90z" fill="rgb(var(--k-panel))" stroke="rgb(var(--k-dim))" strokeWidth="2" transform={hazard === 'cyclone' && !has('roof') ? `rotate(${-3 * t} 310 190)` : undefined} />
+      {has('roof') && <path d="M90 100l55-28v28l55-28v28l55-28v28h55" fill="none" stroke="rgb(var(--k-fg))" strokeWidth="4" />}
       {[115, 175, 235].map((x) => (
         <g key={x}>
-          {lift > 0 && <rect x={x} y="145" width="34" height="45" fill="#4D4D4D" />}
-          <rect x={x} y={162 - lift} width="34" height="28" fill="#E2E2E2" />
+          {lift > 0 && <rect x={x} y="145" width="34" height="45" fill="rgb(var(--k-stroke))" />}
+          <rect x={x} y={162 - lift} width="34" height="28" fill="var(--p-lit)" />
         </g>
       ))}
-      {has('drain') && <path d="M320 196h70" stroke="#fff" strokeWidth="4" strokeDasharray="8 5" />}
-      {has('buffer') && [0, 1].map((i) => <rect key={i} x={282} y={168 - i * 22} width="20" height="20" fill="#A9A9A9" />)}
-      {has('backup') && <rect x="36" y="160" width="36" height="30" fill="none" stroke="#39FF14" strokeWidth="2" />}
-      {has('fire') && <circle cx="270" cy="125" r="6" fill="#FF2626" />}
-      {hazard === 'flood' && <rect x="0" y={190 - water} width="400" height={water + 30} fill="#fff" opacity="0.4" />}
+      {has('drain') && <path d="M320 196h70" stroke="rgb(var(--k-fg))" strokeWidth="4" strokeDasharray="8 5" />}
+      {has('buffer') && [0, 1].map((i) => <rect key={i} x={282} y={168 - i * 22} width="20" height="20" fill="rgb(var(--k-dim))" />)}
+      {has('backup') && <rect x="36" y="160" width="36" height="30" fill="none" stroke="rgb(var(--k-ok))" strokeWidth="2" />}
+      {has('fire') && <circle cx="270" cy="125" r="6" fill="rgb(var(--k-red))" />}
+      {hazard === 'flood' && <rect x="0" y={190 - water} width="400" height={water + 30} fill="rgb(var(--k-fg))" opacity="0.4" />}
       {hazard === 'cyclone' && Array.from({ length: 14 }, (_, i) => {
         const x = ((i * 97 + t * 1600) % 520) - 100;
-        return <path key={i} d={`M${x} ${15 + i * 13}h70`} stroke="#fff" strokeWidth="2" opacity={0.6 * Math.sin(Math.PI * t) + 0.1} />;
+        return <path key={i} d={`M${x} ${15 + i * 13}h70`} stroke="rgb(var(--k-fg))" strokeWidth="2" opacity={0.6 * Math.sin(Math.PI * t) + 0.1} />;
       })}
       {hazard === 'fire' && [130, 180, 225, 275].slice(0, has('fire') ? 1 : 4).map((x, i) => {
         const h = (50 + i * 12) * t * (0.9 + 0.1 * Math.sin(t * 60 + i));
-        return <path key={x} d={`M${x - 18} 190Q${x - 14} ${190 - h / 2} ${x} ${190 - h}Q${x + 14} ${190 - h / 2} ${x + 18} 190z`} fill="#FF2626" opacity="0.85" />;
+        return <path key={x} d={`M${x - 18} 190Q${x - 14} ${190 - h / 2} ${x} ${190 - h}Q${x + 14} ${190 - h / 2} ${x + 18} 190z`} fill="rgb(var(--k-red))" opacity="0.85" />;
       })}
-      <rect width="400" height="220" fill="#000" opacity={dark} />
+      <rect width="400" height="220" fill="#0a0e12" opacity={dark} />
     </svg>
   );
 }

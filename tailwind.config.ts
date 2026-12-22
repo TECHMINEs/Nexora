@@ -17,11 +17,14 @@ const config: Config = {
     },
     extend: {
       colors: {
-        // TECHMINES portfolio tokens (techmines.github.io)
-        panel: { DEFAULT: '#0E0E0E', 2: '#171717' },
-        stroke: '#4D4D4D',
-        dim: '#A9A9A9',
-        body: '#E2E2E2',
+        // Every colour is a token with a light and a dark value, set in app/globals.css.
+        // `white` is the ink and `black` the surface behind it, so both swap with the theme.
+        white: 'rgb(var(--k-fg) / <alpha-value>)', black: 'rgb(var(--k-bg) / <alpha-value>)',
+        panel: { DEFAULT: 'rgb(var(--k-panel) / <alpha-value>)', 2: 'rgb(var(--k-panel2) / <alpha-value>)' },
+        stroke: 'rgb(var(--k-stroke) / <alpha-value>)', dim: 'rgb(var(--k-dim) / <alpha-value>)', body: 'rgb(var(--k-body) / <alpha-value>)',
+        neutral: { 200: 'rgb(var(--k-body) / <alpha-value>)', 300: 'rgb(var(--k-body) / <alpha-value>)', 400: 'rgb(var(--k-dim) / <alpha-value>)' },
+        red: { 100: 'rgb(var(--k-red-ink) / <alpha-value>)', 400: 'rgb(var(--k-red-ink) / <alpha-value>)', 500: 'rgb(var(--k-red) / <alpha-value>)', 600: 'rgb(var(--k-red) / <alpha-value>)', 950: 'rgb(var(--k-red-tint) / <alpha-value>)' },
+        green: { 400: 'rgb(var(--k-ok-ink) / <alpha-value>)', 500: 'rgb(var(--k-ok-ink) / <alpha-value>)', 600: 'rgb(var(--k-ok-ink) / <alpha-value>)', 950: 'rgb(var(--k-ok-tint) / <alpha-value>)' },
         border: 'hsl(var(--border))',
         input: 'hsl(var(--input))',
         ring: 'hsl(var(--ring))',
@@ -57,13 +60,11 @@ const config: Config = {
           DEFAULT: 'hsl(var(--card))',
           foreground: 'hsl(var(--card-foreground))',
         },
-        // Dark-theme brand scale: low shades are deep red tints (surfaces), high shades are bright
-        // reds (text) so legacy light-theme pairings like bg-brand-50 + text-brand-900 stay legible.
-        brand: { 50: '#140000', 100: '#1F0303', 200: '#2E2E2E', 300: '#991B1B', 500: '#FF2626', 700: '#FF3B3B', 900: '#FF6B6B' },
-        canvas: '#000000', ink: '#FFFFFF', line: '#2E2E2E',
-        band: { high: '#FF2626', medium: '#A9A9A9', low: '#39FF14', unknown: '#777777' },
-        conf: { strong: '#39FF14', fair: '#A9A9A9', weak: '#FF2626' },
-        gap: { protected: '#FFFFFF', exposed: '#FF2626' },
+        brand: { 50: 'rgb(var(--k-b50) / <alpha-value>)', 100: 'rgb(var(--k-b100) / <alpha-value>)', 200: 'rgb(var(--k-b200) / <alpha-value>)', 300: 'rgb(var(--k-b300) / <alpha-value>)', 400: 'rgb(var(--k-red) / <alpha-value>)', 500: 'rgb(var(--k-red) / <alpha-value>)', 700: 'rgb(var(--k-b700) / <alpha-value>)', 900: 'rgb(var(--k-b900) / <alpha-value>)' },
+        canvas: 'rgb(var(--k-canvas) / <alpha-value>)', ink: 'rgb(var(--k-fg) / <alpha-value>)', line: 'rgb(var(--k-line) / <alpha-value>)',
+        band: { high: 'rgb(var(--k-red) / <alpha-value>)', medium: 'rgb(var(--k-dim) / <alpha-value>)', low: 'rgb(var(--k-ok) / <alpha-value>)', unknown: 'rgb(var(--k-dim) / <alpha-value>)' },
+        conf: { strong: 'rgb(var(--k-ok) / <alpha-value>)', fair: 'rgb(var(--k-dim) / <alpha-value>)', weak: 'rgb(var(--k-red) / <alpha-value>)' },
+        gap: { protected: 'rgb(var(--k-cover) / <alpha-value>)', exposed: 'rgb(var(--k-red) / <alpha-value>)' },
       },
       fontFamily: {
         display: ['var(--font-chakra)', '"Chakra Petch"', '"Arial Narrow"', 'sans-serif'],

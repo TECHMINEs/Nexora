@@ -4,6 +4,7 @@ import './globals.css';
 import { DemoStoreProvider } from '@/lib/store';
 import { LangProvider } from '@/lib/i18n';
 import { BuildingProvider } from '@/lib/buildings';
+import { THEME_SCRIPT } from '@/lib/theme';
 import { UnitProvider } from '@/lib/units';
 import { OfflineReady } from '@/components/shell/OfflineReady';
 import { AppShell } from '@/components/shell/AppShell';
@@ -33,19 +34,18 @@ export const metadata: Metadata = {
     type: 'website', siteName: 'Nexora', url: '/Nexora',
     title: 'Nexora: build it safe, keep it safe',
     description: 'Plan a new building against your city’s rules, or see what a flood, storm, earthquake or fire would cost the one you have. Free, for homes, businesses and public buildings in India.',
-    images: [{ url: '/Nexora/og.png', width: 1200, height: 630 }],
+    images: [{ url: '/Nexora/og.png?v=2', width: 1200, height: 630 }],
   },
   twitter: { card: 'summary_large_image' },
   title: 'Nexora: build it safe, keep it safe',
   description: 'Design a safer building for your plot and city, check it against the rules, and see what disasters would cost and which protections are worth it.',
   icons: {
     icon: [
-      { url: '/Nexora/techmines-logo.jpg?v=20261115', type: 'image/jpeg' },
-      { url: '/Nexora/favicon.ico?v=20261115', sizes: 'any', type: 'image/x-icon' },
+      { url: '/Nexora/logo-mark-light.svg', type: 'image/svg+xml' },
     ],
-    apple: [{ url: '/Nexora/apple-touch-icon.png?v=20261115', sizes: '180x180', type: 'image/png' }],
+    apple: [{ url: '/Nexora/icon-180.png', sizes: '180x180', type: 'image/png' }],
   },
-  manifest: '/Nexora/site.webmanifest?v=20261115',
+  manifest: '/Nexora/site.webmanifest?v=20261222',
 };
 
 export default function RootLayout({
@@ -54,7 +54,8 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={`dark ${fontVariables}`}>
+    <html lang="en" className={`light ${fontVariables}`} suppressHydrationWarning>
+      <head><script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} /></head>
       <body className="antialiased min-h-screen text-white">
         <BrandBar project="Nexora — Resilience Intelligence" />
 

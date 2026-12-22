@@ -128,8 +128,8 @@ export default function DesignPage(): JSX.Element {
       </header>
 
       <nav aria-label={tr('Steps')} className="no-print overflow-x-auto">
-        <ol className="grid min-w-[36rem] grid-cols-5 border border-line">
-          {STEPS.map((s, n) => <li key={s} className={n ? 'border-l border-line' : ''}><button type="button" aria-current={step === n ? 'step' : undefined} onClick={() => setStep(n)} className={`min-h-12 w-full px-2 text-sm font-bold ${step === n ? 'bg-brand-500 text-black' : 'bg-black text-dim hover:text-white'}`}>{tr(s)}</button></li>)}
+        <ol className="steps grid min-w-[36rem] grid-cols-5 border border-line">
+          {STEPS.map((s, n) => <li key={s} className={n ? 'border-l border-line' : ''}><button type="button" aria-current={step === n ? 'step' : undefined} onClick={() => setStep(n)} className={`min-h-12 w-full px-2 text-sm font-bold ${step === n ? 'bg-brand-500 text-black' : 'bg-black text-dim hover:text-white'}`}>{n + 1}. {tr(s)}</button></li>)}
         </ol>
       </nav>
 
@@ -262,7 +262,7 @@ export default function DesignPage(): JSX.Element {
 
               <section className={`${CARD} break-inside-avoid`}>
                 <h2 className={H2}>{tr('What the protection is worth')}</h2>
-                <p className="mt-1 text-base text-body">{tr('Loss from one event. Red is the same building with nothing extra, the pale bar is yours.')}</p>
+                <p className="mt-1 text-base text-body">{tr('Loss from one event. Red is the same building with nothing extra, the grey bar is yours.')}</p>
                 <div className="mt-5 space-y-5">
                   {(bare?.outcomes ?? []).filter((o) => o.loss > 0).map((o) => {
                     const now = planned.outcomes.find((x) => x.hazard === o.hazard)?.loss ?? 0;
@@ -270,7 +270,7 @@ export default function DesignPage(): JSX.Element {
                       <div key={o.hazard}>
                         <div className="flex flex-wrap items-baseline justify-between gap-2"><span className="text-base font-medium text-white">{tr(HAZARD_LABEL[o.hazard])}</span><span className="text-sm tabular-nums text-body">{tr('{a} without, {b} as designed', { a: formatINR(o.loss), b: formatINR(now) })}</span></div>
                         <div className="mt-1.5 h-3 bg-panel-2" aria-hidden><div className="print-fill h-full bg-brand-500" style={{ width: `${(100 * o.loss) / max}%` }} /></div>
-                        <div className="mt-1 h-3 bg-panel-2" aria-hidden><div className="print-fill h-full bg-white transition-[width] motion-reduce:transition-none" style={{ width: `${(100 * now) / max}%` }} /></div>
+                        <div className="mt-1 h-3 bg-panel-2" aria-hidden><div className="print-fill h-full bg-gap-protected transition-[width] motion-reduce:transition-none" style={{ width: `${(100 * now) / max}%` }} /></div>
                       </div>
                     );
                   })}

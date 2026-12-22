@@ -20,41 +20,41 @@ const DANGERS: { id: string; box: [number, number, number, number]; name: string
 ];
 
 function Scene(): JSX.Element {
-  const line = { fill: 'none', stroke: '#A9A9A9', strokeWidth: 2 };
+  const line = { fill: 'none', stroke: 'rgb(var(--k-dim))', strokeWidth: 2 };
   return (
     <g aria-hidden>
-      <rect y="450" width="400" height="30" fill="#171717" />
-      <rect x="12" y="90" width="376" height="360" fill="#0E0E0E" stroke="#A9A9A9" strokeWidth="3" />
-      <rect x="12" y="266" width="376" height="8" fill="#4D4D4D" />
+      <rect y="450" width="400" height="30" fill="rgb(var(--k-panel2))" />
+      <rect x="12" y="90" width="376" height="360" fill="rgb(var(--k-panel))" stroke="rgb(var(--k-dim))" strokeWidth="3" />
+      <rect x="12" y="266" width="376" height="8" fill="rgb(var(--k-stroke))" />
       {/* roof, with one sheet lifting */}
-      {[0, 1, 2, 3, 4, 5].map((i) => <rect key={i} x={6 + i * 65} y={78} width="62" height="12" fill="#A9A9A9" transform={i === 1 ? 'rotate(-24 133 90)' : undefined} />)}
+      {[0, 1, 2, 3, 4, 5].map((i) => <rect key={i} x={6 + i * 65} y={78} width="62" height="12" fill="rgb(var(--k-dim))" transform={i === 1 ? 'rotate(-24 133 90)' : undefined} />)}
       {/* lamps, windows, fan, worker: all fine */}
-      {[120, 300].map((x) => <g key={x}>{[90, 274].map((y) => <path key={y} d={`M${x} ${y}v18m-14 10a14 10 0 0 1 28 0z`} fill="#E2E2E2" stroke="#E2E2E2" strokeWidth="2" />)}</g>)}
+      {[120, 300].map((x) => <g key={x}>{[90, 274].map((y) => <path key={y} d={`M${x} ${y}v18m-14 10a14 10 0 0 1 28 0z`} fill="var(--p-lit)" stroke="rgb(var(--k-body))" strokeWidth="2" />)}</g>)}
       {[165, 232].map((x) => <g key={x}><rect x={x} y="122" width="46" height="38" {...line} /><path d={`M${x + 23} 122v38M${x} 141h46`} {...line} /></g>)}
       {[110, 200].map((x) => <g key={x}><rect x={x} y="306" width="58" height="30" {...line} /><path d={`M${x + 29} 306v30`} {...line} /></g>)}
       <circle cx="334" cy="320" r="22" {...line} /><path d="M334 320l-12-14M334 320l18-5M334 320l-4 18" {...line} />
-      <g fill="#E2E2E2"><circle cx="346" cy="182" r="13" /><path d="M330 180a16 16 0 0 1 32 0z" fill="#fff" /><rect x="333" y="198" width="26" height="36" /><path d="M335 234h9v32h-9zM348 234h9v32h-9z" /></g>
+      <g fill="var(--p-lit)"><circle cx="346" cy="182" r="13" /><path d="M330 180a16 16 0 0 1 32 0z" fill="rgb(var(--k-fg))" /><rect x="333" y="198" width="26" height="36" /><path d="M335 234h9v32h-9zM348 234h9v32h-9z" /></g>
       {/* empty extinguisher hook */}
-      <rect x="36" y="150" width="42" height="22" fill="#FF2626" /><path d="M57 154c5 5 6 8 6 10a6 6 0 0 1-12 0c0-2 1-5 6-10z" fill="#000" />
-      <path d="M57 176v8q0 7 7 7t7-6" {...line} /><path d="M46 180h22v32H46z" fill="none" stroke="#4D4D4D" strokeWidth="1.5" strokeDasharray="4 4" />
+      <rect x="36" y="150" width="42" height="22" fill="rgb(var(--k-red))" /><path d="M57 154c5 5 6 8 6 10a6 6 0 0 1-12 0c0-2 1-5 6-10z" fill="rgb(var(--k-bg))" />
+      <path d="M57 176v8q0 7 7 7t7-6" {...line} /><path d="M46 180h22v32H46z" fill="none" stroke="rgb(var(--k-stroke))" strokeWidth="1.5" strokeDasharray="4 4" />
       {/* socket */}
-      <rect x="130" y="204" width="30" height="22" fill="#E2E2E2" />
+      <rect x="130" y="204" width="30" height="22" fill="var(--p-lit)" />
       {[-12, -6, 0, 6, 12].map((d) => <path key={d} d={`M${145 + d} 220q${d} 18 ${d * 1.8} 44`} {...line} />)}
-      <path d="M162 200l9-7-3 9 8-2" fill="none" stroke="#FF2626" strokeWidth="2.5" />
+      <path d="M162 200l9-7-3 9 8-2" fill="none" stroke="rgb(var(--k-red))" strokeWidth="2.5" />
       {/* drum and torch */}
-      <rect x="214" y="206" width="38" height="60" rx="3" fill="#4D4D4D" stroke="#A9A9A9" strokeWidth="2" /><path d="M214 224h38M214 248h38" {...line} /><path d="M233 228c5 6 5 8 5 10a5 5 0 0 1-10 0c0-2 0-4 5-10z" fill="#E2E2E2" />
-      <path d="M296 240h-18l-6 6" stroke="#E2E2E2" strokeWidth="5" fill="none" /><path d="M272 246q-14-2-16 10 10 2 18-4z" fill="#FF2626" />
+      <rect x="214" y="206" width="38" height="60" rx="3" fill="rgb(var(--k-stroke))" stroke="rgb(var(--k-dim))" strokeWidth="2" /><path d="M214 224h38M214 248h38" {...line} /><path d="M233 228c5 6 5 8 5 10a5 5 0 0 1-10 0c0-2 0-4 5-10z" fill="var(--p-lit)" />
+      <path d="M296 240h-18l-6 6" stroke="rgb(var(--k-body))" strokeWidth="5" fill="none" /><path d="M272 246q-14-2-16 10 10 2 18-4z" fill="rgb(var(--k-red))" />
       {/* door with crates in front */}
-      <rect x="30" y="372" width="46" height="78" fill="#171717" stroke="#E2E2E2" strokeWidth="2" /><rect x="34" y="356" width="38" height="13" fill="#E2E2E2" /><text x="53" y="366" textAnchor="middle" fontSize="10" fontWeight="700" fill="#000">EXIT</text>
-      {[[24, 418, 34], [60, 422, 30], [36, 388, 30]].map(([x, y, w]) => <g key={x}><rect x={x} y={y} width={w} height={w - 2} fill="#2E2E2E" stroke="#A9A9A9" strokeWidth="2" /><path d={`M${x} ${y}l${w} ${w - 2}`} stroke="#A9A9A9" /></g>)}
+      <rect x="30" y="372" width="46" height="78" fill="rgb(var(--k-panel2))" stroke="rgb(var(--k-body))" strokeWidth="2" /><rect x="34" y="356" width="38" height="13" fill="var(--p-lit)" /><text x="53" y="366" textAnchor="middle" fontSize="10" fontWeight="700" fill="rgb(var(--k-bg))">EXIT</text>
+      {[[24, 418, 34], [60, 422, 30], [36, 388, 30]].map(([x, y, w]) => <g key={x}><rect x={x} y={y} width={w} height={w - 2} fill="rgb(var(--k-line))" stroke="rgb(var(--k-dim))" strokeWidth="2" /><path d={`M${x} ${y}l${w} ${w - 2}`} stroke="rgb(var(--k-dim))" /></g>)}
       {/* panel */}
-      <rect x="116" y="400" width="40" height="50" fill="#171717" stroke="#E2E2E2" strokeWidth="2" /><path d="M139 408l-10 18h8l-4 16 12-20h-8z" fill="#FF2626" />
+      <rect x="116" y="400" width="40" height="50" fill="rgb(var(--k-panel2))" stroke="rgb(var(--k-body))" strokeWidth="2" /><path d="M139 408l-10 18h8l-4 16 12-20h-8z" fill="rgb(var(--k-red))" />
       {/* generator */}
-      <rect x="188" y="410" width="72" height="34" fill="#4D4D4D" stroke="#A9A9A9" strokeWidth="2" />{[196, 204, 212].map((x) => <path key={x} d={`M${x} 418v18`} {...line} />)}<circle cx="240" cy="427" r="9" {...line} />
-      <path d="M196 444v6M252 444v6M252 410v-12" stroke="#A9A9A9" strokeWidth="4" />
-      {[[254, 390, 7], [262, 376, 9], [254, 362, 10]].map(([x, y, r]) => <circle key={y} cx={x} cy={y} r={r} fill="#A9A9A9" opacity="0.45" />)}
+      <rect x="188" y="410" width="72" height="34" fill="rgb(var(--k-stroke))" stroke="rgb(var(--k-dim))" strokeWidth="2" />{[196, 204, 212].map((x) => <path key={x} d={`M${x} 418v18`} {...line} />)}<circle cx="240" cy="427" r="9" {...line} />
+      <path d="M196 444v6M252 444v6M252 410v-12" stroke="rgb(var(--k-dim))" strokeWidth="4" />
+      {[[254, 390, 7], [262, 376, 9], [254, 362, 10]].map(([x, y, r]) => <circle key={y} cx={x} cy={y} r={r} fill="rgb(var(--k-dim))" opacity="0.45" />)}
       {/* sacks */}
-      {[[304, 438], [336, 438], [366, 438], [320, 420], [352, 420], [336, 402]].map(([x, y]) => <ellipse key={`${x}${y}`} cx={x} cy={y} rx="17" ry="10" fill="#A9A9A9" stroke="#0E0E0E" strokeWidth="2" />)}
+      {[[304, 438], [336, 438], [366, 438], [320, 420], [352, 420], [336, 402]].map(([x, y]) => <ellipse key={`${x}${y}`} cx={x} cy={y} rx="17" ry="10" fill="rgb(var(--k-dim))" stroke="rgb(var(--k-panel))" strokeWidth="2" />)}
     </g>
   );
 }
@@ -128,14 +128,14 @@ export default function InspectPage(): JSX.Element {
                 const got = found.includes(d.id);
                 const show = got || stage === 'over';
                 return (
-                  <rect key={d.id} x={x} y={y} width={w} height={h} fill="transparent" stroke={show ? (got ? '#39FF14' : '#FF2626') : 'transparent'} strokeWidth="3"
+                  <rect key={d.id} x={x} y={y} width={w} height={h} fill="transparent" stroke={show ? (got ? 'rgb(var(--k-ok))' : 'rgb(var(--k-red))') : 'transparent'} strokeWidth="3"
                     role="button" tabIndex={stage === 'play' && !got ? 0 : -1} aria-label={show ? tr(d.name) : tr('Spot {n}', { n: n + 1 })}
-                    className="cursor-pointer outline-none focus-visible:[stroke:#fff]"
+                    className="cursor-pointer outline-none focus-visible:[stroke:rgb(var(--k-red))]"
                     onClick={(e) => { e.stopPropagation(); hit(d.id); }}
                     onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); hit(d.id); } }} />
                 );
               })}
-              {miss && stage === 'play' && <g key={miss.n} className="pointer-events-none animate-out fade-out fill-mode-forwards duration-1000"><path d={`M${miss.x - 9} ${miss.y - 9}l18 18m0-18l-18 18`} stroke="#FF2626" strokeWidth="4" /><text x={miss.x + 14} y={miss.y + 5} fill="#FF2626" fontSize="18" fontWeight="700">-{PENALTY}</text></g>}
+              {miss && stage === 'play' && <g key={miss.n} className="pointer-events-none animate-out fade-out fill-mode-forwards duration-1000"><path d={`M${miss.x - 9} ${miss.y - 9}l18 18m0-18l-18 18`} stroke="rgb(var(--k-red))" strokeWidth="4" /><text x={miss.x + 14} y={miss.y + 5} fill="rgb(var(--k-red))" fontSize="18" fontWeight="700">-{PENALTY}</text></g>}
             </svg>
             {stage === 'ready' && (
               <div className="absolute inset-0 flex items-center justify-center bg-black/85">

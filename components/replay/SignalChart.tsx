@@ -33,7 +33,7 @@ export function SignalChart({ replayCase, thresholds, stepIndex }: SignalChartPr
           }));
 
           return (
-            <div key={signal} className="min-w-0 border border-line bg-[#080808] p-3 sm:p-4">
+            <div key={signal} className="min-w-0 border border-line bg-canvas p-3 sm:p-4">
               <div className="flex flex-wrap items-baseline justify-between gap-2">
                 <h3 className="text-sm font-semibold text-white">{signalNames[signal] ?? signal}</h3>
                 <span className="text-xs font-mono text-neutral-400">{unit}</span>
@@ -41,19 +41,19 @@ export function SignalChart({ replayCase, thresholds, stepIndex }: SignalChartPr
               <div className="mt-3 h-56 w-full min-w-0">
                 <ResponsiveContainer width="100%" height="100%">
                   <LineChart data={data} margin={{ top: 12, right: 14, left: 0, bottom: 2 }}>
-                    <XAxis dataKey="offset" tick={{ fontSize: 10, fill: '#A9A9A9' }} minTickGap={18} interval="preserveStartEnd" />
-                    <YAxis width={42} tick={{ fontSize: 10, fill: '#A9A9A9' }} />
+                    <XAxis dataKey="offset" tick={{ fontSize: 10, fill: 'rgb(var(--k-dim))' }} minTickGap={18} interval="preserveStartEnd" />
+                    <YAxis width={42} tick={{ fontSize: 10, fill: 'rgb(var(--k-dim))' }} />
                     <Tooltip formatter={(value: unknown) => [`${value} ${unit}`, signalNames[signal] ?? signal]} />
-                    {threshold && <ReferenceLine y={threshold.watchAt} stroke="#A9A9A9" strokeDasharray="4 4" />}
-                    {threshold && <ReferenceLine y={threshold.alertAt} stroke="#FF2626" strokeDasharray="4 4" />}
-                    {currentOffset && <ReferenceLine x={currentOffset} stroke="#FF2626" strokeDasharray="2 3" />}
-                    <Line type="monotone" dataKey="value" name={signalNames[signal] ?? signal} stroke="#FFFFFF" strokeWidth={2.5} dot={{ r: 3 }} connectNulls={false} />
+                    {threshold && <ReferenceLine y={threshold.watchAt} stroke="rgb(var(--k-dim))" strokeDasharray="4 4" />}
+                    {threshold && <ReferenceLine y={threshold.alertAt} stroke="rgb(var(--k-red))" strokeDasharray="4 4" />}
+                    {currentOffset && <ReferenceLine x={currentOffset} stroke="rgb(var(--k-red))" strokeDasharray="2 3" />}
+                    <Line type="monotone" dataKey="value" name={signalNames[signal] ?? signal} stroke="rgb(var(--k-fg))" strokeWidth={2.5} dot={{ r: 3 }} connectNulls={false} />
                   </LineChart>
                 </ResponsiveContainer>
               </div>
               {threshold && <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-neutral-400">
                 <span>Watch: {threshold.watchAt} {unit}</span>
-                <span className="text-[#FF6B6B]">Alert: {threshold.alertAt} {unit}</span>
+                <span className="text-brand-900">Alert: {threshold.alertAt} {unit}</span>
               </div>}
             </div>
           );

@@ -66,7 +66,7 @@ export default function PlanPage(): JSX.Element {
                 {list.map((t) => (
                   <li key={t.id}>
                     <label className="flex min-h-11 cursor-pointer items-start gap-3 py-2 text-base text-body">
-                      <input type="checkbox" className="mt-1 h-4 w-4 shrink-0 accent-[#FF2626]" checked={done.includes(t.id)}
+                      <input type="checkbox" className="mt-1 h-4 w-4 shrink-0 accent-brand-500" checked={done.includes(t.id)}
                         onChange={(e) => setDone((p) => (e.target.checked ? [...p, t.id] : p.filter((x) => x !== t.id)))} />
                       <span className={done.includes(t.id) ? 'line-through opacity-60' : ''}>{tr(t.text)}</span>
                     </label>

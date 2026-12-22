@@ -18,13 +18,13 @@ export function LedgerTable({
   });
 
   const stateColors: Record<LedgerState, string> = {
-    recommended: 'bg-[#0a0a0a] text-neutral-200 border-line',
+    recommended: 'bg-canvas text-neutral-200 border-line',
     accepted: 'bg-panel-2 text-white border-stroke',
     in_procurement: 'bg-panel-2 text-white border-stroke',
     implemented: 'bg-panel-2 text-white border-stroke',
     verified: 'bg-green-950/40 text-green-400 border-green-500/40',
     drift_detected: 'bg-red-950/40 text-red-400 border-red-500/40',
-    retired: 'bg-[#0a0a0a] text-neutral-400 border-line line-through',
+    retired: 'bg-canvas text-neutral-400 border-line line-through',
   };
 
   return (

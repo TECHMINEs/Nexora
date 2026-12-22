@@ -18,7 +18,7 @@ export function LossBar({ label, insured, uninsured, max }: {
       </div>
       <div className="mt-1.5 flex h-5 bg-panel-2" aria-hidden>
         <div className="print-fill bg-brand-500 transition-[width] duration-500 motion-reduce:transition-none" style={{ width: w(uninsured) }} />
-        <div className="print-fill bg-white transition-[width] duration-500 motion-reduce:transition-none" style={{ width: w(insured) }} />
+        <div className="print-fill bg-gap-protected transition-[width] duration-500 motion-reduce:transition-none" style={{ width: w(insured) }} />
       </div>
       <p className="mt-1 text-xs text-dim">
         {tr('{a} uninsured, {b} insured', { a: formatINR(uninsured), b: formatINR(insured) })}

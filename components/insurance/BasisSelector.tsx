@@ -24,7 +24,7 @@ export function BasisSelector({
               name="basis_kind"
               checked={isMaxExposure}
               onChange={() => onChange({ kind: 'max_exposure' })}
-              className="h-4 w-4 accent-[#FF2626]"
+              className="h-4 w-4 accent-brand-500"
             />
             <span className="font-medium text-ink">Worst case, 90 days shut</span>
           </label>
@@ -35,7 +35,7 @@ export function BasisSelector({
               name="basis_kind"
               checked={!isMaxExposure}
               onChange={() => onChange({ kind: 'scenario', scenarioId: selectedScenarioId })}
-              className="h-4 w-4 accent-[#FF2626]"
+              className="h-4 w-4 accent-brand-500"
             />
             <span className="font-medium text-ink">One event</span>
           </label>

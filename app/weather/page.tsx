@@ -55,7 +55,7 @@ export default function WeatherPage(): JSX.Element {
                     {jobs.map((t) => (
                       <li key={t.id}>
                         <label className="flex min-h-11 cursor-pointer items-start gap-3 py-2 text-base text-body">
-                          <input type="checkbox" className="mt-1 h-4 w-4 shrink-0 accent-[#FF2626]" checked={site.planDone.includes(t.id)}
+                          <input type="checkbox" className="mt-1 h-4 w-4 shrink-0 accent-brand-500" checked={site.planDone.includes(t.id)}
                             onChange={(e) => update((f) => ({ ...f, planDone: e.target.checked ? [...f.planDone, t.id] : f.planDone.filter((x) => x !== t.id) }))} />
                           <span className={site.planDone.includes(t.id) ? 'line-through opacity-60' : ''}>{tr(t.text)}</span>
                         </label>

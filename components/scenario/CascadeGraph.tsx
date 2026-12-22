@@ -29,7 +29,7 @@ export function CascadeGraph({ cascade }: CascadeGraphProps): JSX.Element {
               <AlertCircle className="w-4 h-4 text-red-600 shrink-0" />
               <div>
                 <span className="font-bold block break-words">{s.label}</span>
-                <span className="font-mono text-xs text-red-300">{(s.share * 100).toFixed(1)}% of paths · {s.chainCount} paths</span>
+                <span className="font-mono text-xs text-red-400">{(s.share * 100).toFixed(1)}% of paths · {s.chainCount} paths</span>
               </div>
             </div>
           ))}
@@ -48,9 +48,9 @@ export function CascadeGraph({ cascade }: CascadeGraphProps): JSX.Element {
         </span>
         <p className="text-xs text-muted-foreground">Path weight multiplies the modelled link weights; it is not an observed event probability.</p>
         <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground" aria-label="Pathway legend">
-          <span><span className="text-[#FF6B6B]">■</span> Hazard</span>
+          <span><span className="text-brand-900">■</span> Hazard</span>
           <span><span className="text-white">■</span> Dependency</span>
-          <span><span className="text-[#A9A9A9]">■</span> Outcome</span>
+          <span><span className="text-dim">■</span> Outcome</span>
         </div>
         <div className="space-y-3">
           {topChains.map((c, idx) => (
@@ -76,7 +76,7 @@ export function CascadeGraph({ cascade }: CascadeGraphProps): JSX.Element {
               <div className="flex flex-wrap items-center gap-2 text-xs leading-relaxed">
                 {c.nodeIds.map((nid, nidx) => (
                   <React.Fragment key={nid}>
-                    <span className={`max-w-full border px-2 py-1.5 font-medium break-words ${nodeMap.get(nid)?.type === 'hazard' ? 'border-red-500/50 bg-red-950/30 text-red-100' : nodeMap.get(nid)?.type === 'financial' || nodeMap.get(nid)?.type === 'people' ? 'border-line bg-[#080808] text-neutral-300' : 'border-line bg-panel-2 text-white'}`}>
+                    <span className={`max-w-full border px-2 py-1.5 font-medium break-words ${nodeMap.get(nid)?.type === 'hazard' ? 'border-red-500/50 bg-red-950/30 text-red-100' : nodeMap.get(nid)?.type === 'financial' || nodeMap.get(nid)?.type === 'people' ? 'border-line bg-canvas text-neutral-300' : 'border-line bg-panel-2 text-white'}`}>
                       {nodeMap.get(nid)?.label ?? nid}
                     </span>
                     {nidx < c.nodeIds.length - 1 && (

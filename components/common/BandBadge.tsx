@@ -7,10 +7,10 @@ export function BandBadge({ band }: BandBadgeProps): JSX.Element {
     High: 'bg-red-950/40 text-band-high border-red-500/40',
     Medium: 'bg-panel-2 text-band-medium border-stroke',
     Low: 'bg-green-950/40 text-band-low border-green-500/40',
-    Unknown: 'bg-[#0a0a0a] text-band-unknown border-line',
+    Unknown: 'bg-canvas text-band-unknown border-line',
     Good: 'bg-green-950/40 text-band-low border-green-500/40',
     Poor: 'bg-red-950/40 text-band-high border-red-500/40',
-  }[band] ?? 'bg-[#0a0a0a] text-band-unknown border-line';
+  }[band] ?? 'bg-canvas text-band-unknown border-line';
 
   return (
     <span

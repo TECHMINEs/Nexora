@@ -44,12 +44,12 @@ export function SensitivityTornado({ result }: SensitivityTornadoProps): JSX.Ele
             <XAxis
               type="number"
               tickFormatter={(v) => formatINR(v, { unit: 'cr', digits: 1 })}
-              tick={{ fontSize: 10, fill: '#A3A3A3' }}
+              tick={{ fontSize: 10, fill: 'rgb(var(--k-dim))' }}
             />
             <YAxis
               type="category"
               dataKey="name"
-              tick={{ fontSize: 11, fill: '#FFFFFF' }}
+              tick={{ fontSize: 11, fill: 'rgb(var(--k-fg))' }}
               width={160}
             />
             <Tooltip
@@ -58,11 +58,11 @@ export function SensitivityTornado({ result }: SensitivityTornadoProps): JSX.Ele
                 'Loss Swing Range',
               ]}
             />
-            <Bar dataKey="swing" fill="#FFFFFF" radius={0}>
+            <Bar dataKey="swing" fill="rgb(var(--k-fg))" radius={0}>
               {chartData.map((entry, index) => (
                 <Cell
                   key={`cell-${index}`}
-                  fill={entry.outside ? '#FF2626' : '#FFFFFF'}
+                  fill={entry.outside ? 'rgb(var(--k-red))' : 'rgb(var(--k-fg))'}
                 />
               ))}
             </Bar>

@@ -237,47 +237,185 @@ body::after {
 }
 
 /* ---------------------------------------------------------------------------
-   Nexora: shadcn/Radix variables mapped onto the shared TECHMINES tokens
+   Nexora colour tokens. Light is the default: an architect's sheet, white paper,
+   ink lines and one red pencil. `html.dark` keeps the original portfolio look.
+   --k-* are r g b channels, so Tailwind can add opacity. --w-* draw the 3D model
+   and --p-* the floor plans.
    --------------------------------------------------------------------------- */
+:root {
+  --k-fg: 20 24 29;          --k-bg: 255 255 255;       --k-canvas: 245 246 248;
+  --k-panel: 255 255 255;    --k-panel2: 236 239 242;   --k-line: 221 225 230;
+  --k-stroke: 163 172 181;   --k-body: 57 66 76;        --k-dim: 92 102 112;      --k-grey: 104 114 124;
+  --k-red: 200 20 30;        --k-red-ink: 168 17 25;    --k-red-tint: 246 206 208;
+  --k-ok: 21 118 54;         --k-ok-ink: 21 104 50;     --k-ok-tint: 198 230 208;
+  --k-cover: 126 141 156;
+  --k-b50: 253 243 243;      --k-b100: 250 230 231;     --k-b200: 238 206 208;
+  --k-b300: 128 14 20;       --k-b700: 168 17 25;       --k-b900: 150 15 22;
+
+  --w-rear: #dfe4e9;  --w-right: #cfd6dd;  --w-front: #eef1f4;  --w-left: #c3cbd3;
+  --w-roof: #ffffff;  --w-line: #8b96a1;   --w-glass: #5f7183;  --w-edge: #7d8893;
+  --w-ground: #f1f3f5; --w-road: #dce1e6;  --w-plinth: #aab4be; --w-plinth-top: #cfd6dd;
+  --w-slab: #ffffff;  --w-corridor: #ffffff; --w-room: #e6eaee;
+  --w-wall-a: rgba(120, 134, 148, 0.16); --w-wall-b: rgba(120, 134, 148, 0.3); --w-wall-line: #7d8893;
+  --w-water: rgba(44, 111, 172, 0.2); --w-water-face: rgba(44, 111, 172, 0.34); --w-water-line: #2c6fac;
+
+  --p-room: #ffffff;  --p-corridor: #f1f3f5; --p-core: #d9dfe5; --p-service: #e8ecf0; --p-parking: #f6f8f9;
+  --p-void: #eceff2;  --p-tread: #a3acb5;    --p-line: #5c6670; --p-mass: #dfe4e9;    --p-lit: #c4ced7;
+  --bar: 0rem;
+}
+
+html.dark {
+  --k-fg: 255 255 255;       --k-bg: 0 0 0;             --k-canvas: 0 0 0;
+  --k-panel: 14 14 14;       --k-panel2: 23 23 23;      --k-line: 46 46 46;
+  --k-stroke: 77 77 77;      --k-body: 226 226 226;     --k-dim: 169 169 169;     --k-grey: 135 135 135;
+  --k-red: 255 38 38;        --k-red-ink: 248 113 113;  --k-red-tint: 69 10 10;
+  --k-ok: 57 255 20;         --k-ok-ink: 74 222 128;    --k-ok-tint: 5 46 22;
+  --k-cover: 255 255 255;
+  --k-b50: 20 0 0;           --k-b100: 31 3 3;          --k-b200: 46 46 46;
+  --k-b300: 196 15 24;       --k-b700: 255 59 59;       --k-b900: 255 107 107;
+
+  --w-rear: #383838;  --w-right: #262626;  --w-front: #303030;  --w-left: #1f1f1f;
+  --w-roof: #444;     --w-line: #7a7a7a;   --w-glass: #d9d9d9;  --w-edge: #a9a9a9;
+  --w-ground: #0e0e0e; --w-road: #1c1c1c;  --w-plinth: #565656; --w-plinth-top: #2a2a2a;
+  --w-slab: #101010;  --w-corridor: #161616; --w-room: #333;
+  --w-wall-a: rgba(120, 120, 120, 0.28); --w-wall-b: rgba(90, 90, 90, 0.4); --w-wall-line: #bdbdbd;
+  --w-water: rgba(226, 226, 226, 0.16); --w-water-face: rgba(226, 226, 226, 0.3); --w-water-line: #fff;
+
+  --p-room: #2e2e2e;  --p-corridor: #1c1c1c; --p-core: #3a3a3a; --p-service: #242424; --p-parking: #121212;
+  --p-void: #050505;  --p-tread: #5c5c5c;    --p-line: #bdbdbd; --p-mass: #2e2e2e;    --p-lit: #e2e2e2;
+  --bar: 2.75rem;
+}
+
 @layer base {
+  /* shadcn/Radix variables */
   :root {
-    --background: 0 0% 0%;
-    --foreground: 0 0% 100%;
-    --card: 0 0% 5.5%;
-    --card-foreground: 0 0% 100%;
-    --popover: 0 0% 5.5%;
-    --popover-foreground: 0 0% 100%;
-    --primary: 0 100% 57.5%;
-    --primary-foreground: 0 0% 0%;
-    --secondary: 0 0% 9%;
-    --secondary-foreground: 0 0% 100%;
-    --muted: 0 0% 9%;
-    --muted-foreground: 0 0% 66%;
-    --accent: 0 0% 9%;
-    --accent-foreground: 0 0% 100%;
-    --destructive: 0 100% 57.5%;
-    --destructive-foreground: 0 0% 0%;
-    --border: 0 0% 18%;
-    --input: 0 0% 18%;
-    --ring: 0 100% 57.5%;
-    --radius: 0px;
+    --background: 0 0% 100%;            --foreground: 213 18% 10%;
+    --card: 0 0% 100%;                  --card-foreground: 213 18% 10%;
+    --popover: 0 0% 100%;               --popover-foreground: 213 18% 10%;
+    --primary: 357 82% 43%;             --primary-foreground: 0 0% 100%;
+    --secondary: 210 14% 94%;           --secondary-foreground: 213 18% 10%;
+    --muted: 210 14% 94%;               --muted-foreground: 210 10% 40%;
+    --accent: 210 14% 94%;              --accent-foreground: 213 18% 10%;
+    --destructive: 357 82% 43%;         --destructive-foreground: 0 0% 100%;
+    --border: 213 15% 88%;              --input: 213 15% 88%;
+    --ring: 357 82% 43%;                --radius: 8px;
+  }
+  html.dark {
+    --background: 0 0% 0%;              --foreground: 0 0% 100%;
+    --card: 0 0% 5.5%;                  --card-foreground: 0 0% 100%;
+    --popover: 0 0% 5.5%;               --popover-foreground: 0 0% 100%;
+    --primary: 0 100% 57.5%;            --primary-foreground: 0 0% 0%;
+    --secondary: 0 0% 9%;               --secondary-foreground: 0 0% 100%;
+    --muted: 0 0% 9%;                   --muted-foreground: 0 0% 66%;
+    --accent: 0 0% 9%;                  --accent-foreground: 0 0% 100%;
+    --destructive: 0 100% 57.5%;        --destructive-foreground: 0 0% 0%;
+    --border: 0 0% 18%;                 --input: 0 0% 18%;
+    --ring: 0 100% 57.5%;               --radius: 0px;
   }
 
   * { @apply border-border; }
 }
 
-/* Cards: slightly see-through panel so the backdrop reads through, as on the portfolio */
-.bg-card {
+/* Dark cards let the backdrop read through, as on the portfolio */
+html.dark .bg-card {
   background: color-mix(in srgb, var(--tm-panel) 82%, transparent);
   -webkit-backdrop-filter: blur(14px);
   backdrop-filter: blur(14px);
 }
 
+/* ---- Light theme ---------------------------------------------------------- */
+html.light {
+  --tm-bg: #f5f6f8;     --tm-bg-2: #ffffff;   --tm-panel: #ffffff; --tm-panel-2: #eceff2;
+  --tm-line: #dde1e6;   --tm-stroke: #a3acb5; --tm-text: #14181d;  --tm-body: #39424c; --tm-dim: #5c6670;
+  --tm-red: #c8141e;    --tm-red-2: #c8141e;  --tm-on-red: #ffffff; --tm-green: #157636;
+  --tm-grid: transparent; --tm-glow: transparent;
+  --tm-lift: 0 8px 24px -12px rgb(20 24 29 / 0.2);
+  --tm-font-display: var(--font-plex), 'IBM Plex Sans', system-ui, sans-serif;
+  color-scheme: light;
+}
+html.light body::before,
+html.light body::after { display: none; }
+html.light .only-dark,
+html.dark .only-light,
+html.light .tm-brandbar { display: none !important; }
+
+/* One family and two weights. The logo keeps its own lettering. */
+html.light :is(.font-display, .font-mono):not(.wordmark) { font-family: var(--tm-font-display); font-variant-numeric: tabular-nums; }
+html.light .font-bold { font-weight: 600; }
+html.light :is(h1, h2, h3, h4, button) { letter-spacing: 0; }
+html.light h1 { letter-spacing: -0.015em; }
+html.light .uppercase:not(.wordmark) { text-transform: none; }
+html.light [class*='tracking-']:not(.wordmark) { letter-spacing: 0; }
+
+/* The shared theme squares every corner. On paper, controls and cards are eased a little. */
+html.light :is(input, select, textarea):not([type='checkbox'], [type='radio']),
+html.light :is(a, button, label).border,
+html.light :is(div, section, aside, details, ul, svg, article, li, p, form).border:is(.bg-black, .bg-canvas),
+html.light .tm-btn { border-radius: 8px !important; }
+html.light :is(section, div, details, aside, article, form, dl, li).border.bg-card,
+html.light .tm-card { border-radius: 12px !important; box-shadow: 0 1px 2px rgb(20 24 29 / 0.04); }
+html.light .rounded { border-radius: 4px !important; }
+html.light .rounded-md { border-radius: 6px !important; }
+html.light :is(.rounded-lg, .rounded-xl) { border-radius: 8px !important; }
+html.light .rounded-full { border-radius: 9999px !important; }
+html.light [role='group'].border,
+html.light nav ol.border,
+html.light dl.border { border-radius: 8px !important; overflow: hidden; }
+html.light [role='group'].border > button { border-radius: 0 !important; }
+html.light [role='group'].border > button:focus-visible { outline-offset: -3px; }
+html.light [role='dialog'] { border-radius: 14px !important; }
+html.light [role='dialog'].inset-y-0 { border-radius: 0 !important; }
+
+html.light .tm-btn {
+  min-height: 2.75rem;
+  padding: 0.55rem 1.15rem;
+  border-width: 1px;
+  border-color: var(--tm-stroke);
+  background: #fff;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  letter-spacing: 0;
+  text-transform: none;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+html.light .tm-btn:hover:not(:disabled) { transform: none; box-shadow: none; border-color: var(--tm-text); }
+html.light .tm-btn--solid { background: var(--tm-red); border-color: var(--tm-red); box-shadow: none; }
+html.light .tm-btn--solid:hover:not(:disabled) { background: #a81119; border-color: #a81119; box-shadow: none; }
+html.light .tm-card { background: #fff; transition: border-color 0.15s ease, box-shadow 0.15s ease; }
+html.light .tm-card:hover { border-color: var(--tm-stroke); box-shadow: var(--tm-lift); }
+
+/* Red is for acting and for problems. A chosen option is ink. */
+html.light :is(button[aria-pressed='true'], [role='tab'][data-state='active'], fieldset label).bg-brand-500 { background: rgb(var(--k-fg)); border-color: rgb(var(--k-fg)); color: #fff; }
+html.light :is(button[aria-pressed='true'], [role='tab'][data-state='active']).bg-brand-500 .text-black { color: rgb(255 255 255 / 0.8); }
+html.light label.border-white { border-color: rgb(var(--k-stroke)); }
+html.light fieldset > div.border { border-radius: 8px !important; overflow: hidden; }
+
+/* The five steps of a design read as a line you move along */
+html.light .steps button { color: rgb(var(--k-dim)); }
+html.light .steps button[aria-current='step'] { background: #fff; color: rgb(var(--k-fg)); box-shadow: inset 0 -3px 0 rgb(var(--k-red)); }
+
+/* Plain chevrons in place of the browser's own arrows */
+html.light select { appearance: none; padding-right: 2.25rem; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%235c6670' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m4 6 4 4 4-4'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 0.75rem center; }
+html.light summary { list-style: none; }
+html.light summary::-webkit-details-marker { display: none; }
+html.light summary::before { content: ''; display: inline-block; width: 0.4em; height: 0.4em; margin: 0 0.7em 0.15em 0.1em; border: solid currentColor; border-width: 0 1.5px 1.5px 0; transform: rotate(-45deg); transition: transform 0.15s ease; }
+html.light details[open] > summary::before { transform: rotate(45deg); }
+
+/* Where you are is marked by a tint and a line, not a block of red. */
+html.light nav a[aria-current='page'] { background: rgb(var(--k-b100)); color: rgb(var(--k-b700)); border-radius: 8px !important; }
+html.light nav a[aria-current='page'] svg { color: inherit; }
+html.light nav a:not([aria-current='page']):hover { border-radius: 8px !important; }
+
+html.light .demo-banner.own { display: none; }
+html.light .demo-banner { background: rgb(var(--k-panel2)); color: rgb(var(--k-body)); border-color: rgb(var(--k-line)); font-weight: 500; }
+html.light .tm-brandfooter { background: transparent; -webkit-backdrop-filter: none; backdrop-filter: none; }
+html.light ::-webkit-scrollbar-thumb { background: var(--tm-stroke); }
+
 @media print {
   body::before,
   body::after { display: none; }
   .no-print { display: none !important; }
-  .demo-banner { display: block !important; }
+  .demo-banner, html.light .demo-banner.own { display: block !important; }
   /* The theme is white-on-black; paper needs the reverse. Chart bars keep their own fills. */
   html:root { color-scheme: light; }
   html, html:root, body { background: #fff !important; }
@@ -287,16 +425,19 @@ body::after {
     box-shadow: none !important;
     border-color: #bbb !important;
   }
-  /* Floor plans turn themselves inside out for paper, so their white text must stay white here. */
+  /* Dark floor plans turn themselves inside out for paper, so their white text must stay white here. */
+  html.dark .plan-print { filter: invert(1) hue-rotate(180deg); }
   svg:not(.plan-print) text { fill: #000 !important; }
   .print-fill { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
-  .print-fill.bg-white { background: #bbb !important; }
+  .print-fill:is(.bg-white, .bg-gap-protected) { background: #bbb !important; }
   .print-fill.bg-brand-500 { background: #d11 !important; }
   main button { display: none !important; }
   /* Wide tables scroll on screen; on paper they must shrink and wrap instead. */
   main .overflow-x-auto, main .overflow-auto { overflow: visible !important; }
-  main table { min-width: 0 !important; width: 100% !important; font-size: 8px !important; }
-  main table * { font-size: 8px !important; white-space: normal !important; }
+  main table { min-width: 0 !important; width: 100% !important; font-size: 11px !important; }
+  main table * { font-size: 11px !important; white-space: normal !important; }
+  /* The worked example has tables with up to ten columns. */
+  main table.caption-bottom, main table.caption-bottom * { font-size: 8px !important; }
   main th, main td { padding: 3px 4px !important; height: auto !important; }
   main tr { break-inside: avoid; }
   .tm-brandbar, details > summary { display: none !important; }

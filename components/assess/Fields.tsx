@@ -22,7 +22,7 @@ export function NumberField({ label, unit, value: raw, max, scale = 1, onChange:
   }, [value]);
 
   return (
-    <div className="min-w-0">
+    <div className="flex h-full min-w-0 flex-col justify-end">
       <label htmlFor={id} className="block text-sm font-medium text-body">{tr(label)}</label>
       <div className="relative mt-1.5">
         <Input
@@ -53,7 +53,7 @@ export function LevelField({ label, value, onChange }: {
   return (
     <fieldset className="min-w-0">
       <legend className="text-sm font-medium text-body">{tr(label)}</legend>
-      <div className="mt-1.5 grid grid-cols-4 border border-line">
+      <div className="mt-1.5 grid grid-cols-[1fr_1fr_1.35fr_1fr] border border-line">
         {LEVELS.map((l) => (
           <label key={l.id} className={`flex min-h-11 cursor-pointer items-center justify-center text-sm font-medium has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-white ${value === l.id ? 'bg-brand-500 text-black' : 'bg-black text-dim hover:text-white'}`}>
             <input type="radio" name={name} className="sr-only" checked={value === l.id} onChange={() => onChange(l.id)} />
@@ -71,7 +71,7 @@ export function CheckField({ label, value, onChange }: {
   const tr = useTr();
   return (
     <label className="flex min-h-11 cursor-pointer items-center gap-3 border border-line bg-black px-3 py-2 text-sm text-body hover:border-stroke">
-      <input type="checkbox" className="h-4 w-4 shrink-0 accent-[#FF2626]" checked={value} onChange={(e) => onChange(e.target.checked)} />
+      <input type="checkbox" className="h-4 w-4 shrink-0 accent-brand-500" checked={value} onChange={(e) => onChange(e.target.checked)} />
       {tr(label)}
     </label>
   );

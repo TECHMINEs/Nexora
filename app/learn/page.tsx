@@ -241,10 +241,10 @@ export default function LearnPage(): JSX.Element {
         <div className="h-64 w-full pt-2">
           <ResponsiveContainer width="100%" height="100%">
             <BarChart data={chartData} margin={{ top: 10, right: 20, left: 20, bottom: 20 }}>
-              <XAxis dataKey="name" tick={{ fontSize: 12, fill: '#FFFFFF' }} />
+              <XAxis dataKey="name" tick={{ fontSize: 12, fill: 'rgb(var(--k-fg))' }} />
               <YAxis
                 tickFormatter={(v) => formatINR(v, { unit: 'cr', digits: 1 })}
-                tick={{ fontSize: 11, fill: '#A3A3A3' }}
+                tick={{ fontSize: 11, fill: 'rgb(var(--k-dim))' }}
               />
               <Tooltip
                 formatter={(value: unknown, _name: unknown, entry: unknown) => {
@@ -257,9 +257,9 @@ export default function LearnPage(): JSX.Element {
                   ];
                 }}
               />
-              <Bar dataKey="gapRupees" fill="#FF2626" radius={0}>
+              <Bar dataKey="gapRupees" fill="rgb(var(--k-red))" radius={0}>
                 {chartData.map((_entry, index) => (
-                  <Cell key={`cell-${index}`} fill="#FF2626" stroke="#A9A9A9" strokeWidth={1} />
+                  <Cell key={`cell-${index}`} fill="rgb(var(--k-red))" stroke="rgb(var(--k-dim))" strokeWidth={1} />
                 ))}
               </Bar>
             </BarChart>

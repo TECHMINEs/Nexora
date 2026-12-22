@@ -435,7 +435,7 @@ export const HINDI: Record<string, string> = {
   'Fix them here, or decide with your architect.': 'यहीं सुधारें, या आर्किटेक्ट के साथ तय करें।',
   'Fix what can be fixed': 'जो सुधर सकता है, सुधारें',
   'What the protection is worth': 'बचाव कितने काम का है',
-  'Loss from one event. Red is the same building with nothing extra, the pale bar is yours.': 'एक आपदा का नुकसान। लाल: यही इमारत बिना किसी बचाव के। हल्के रंग की पट्टी: आपकी इमारत।',
+  'Loss from one event. Red is the same building with nothing extra, the grey bar is yours.': 'एक आपदा का नुकसान। लाल: यही इमारत बिना किसी बचाव के। दूसरी पट्टी: आपकी इमारत।',
   '{a} without, {b} as designed': 'बिना बचाव {a}, आपके डिज़ाइन में {b}',
   'Planning estimates from simplified damage assumptions that have not been checked against real claims.': 'आसान मान्यताओं पर बने अनुमान, जिन्हें असली दावों से नहीं मिलाया गया है।',
   'Rule by rule': 'हर नियम',
@@ -1063,4 +1063,5 @@ export const HINDI: Record<string, string> = {
   'Example: family home in Chennai': 'नमूना: चेन्नई में पारिवारिक घर',
   'Your own biggest bill would be after: {h}, {a}.': 'आपकी जेब से सबसे ज़्यादा ख़र्च इसके बाद होगा: {h}, {a}।',
   'Anything marked not insured would be paid nothing.': 'जिसके आगे बीमा नहीं लिखा है, उसके लिए कुछ नहीं मिलेगा।',
+  'Use the dark theme': 'गहरा रंग चुनें', 'Use the light theme': 'हल्का रंग चुनें', 'Building safety, planned': 'सुरक्षित इमारत की योजना',
 };

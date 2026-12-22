@@ -17,23 +17,23 @@ export function SchematicMap({
   const hazardColor = (hazard: string) => {
     switch (hazard) {
       case 'flood':
-        return { fill: 'rgba(255, 255, 255, 0.10)', stroke: '#FFFFFF' };
+        return { fill: 'rgb(var(--k-fg) / 0.10)', stroke: 'rgb(var(--k-fg))' };
       case 'toxic_release':
-        return { fill: 'rgba(255, 38, 38, 0.25)', stroke: '#FF2626' };
+        return { fill: 'rgb(var(--k-red) / 0.25)', stroke: 'rgb(var(--k-red))' };
       case 'cyclone':
-        return { fill: 'rgba(169, 169, 169, 0.12)', stroke: '#A9A9A9' };
+        return { fill: 'rgb(var(--k-dim) / 0.12)', stroke: 'rgb(var(--k-dim))' };
       case 'fire':
-        return { fill: 'rgba(255, 38, 38, 0.10)', stroke: '#F5141F' };
+        return { fill: 'rgb(var(--k-red) / 0.10)', stroke: 'rgb(var(--k-red))' };
       case 'power':
-        return { fill: 'rgba(255, 255, 255, 0.05)', stroke: '#4D4D4D' };
+        return { fill: 'rgb(var(--k-fg) / 0.05)', stroke: 'rgb(var(--k-stroke))' };
       default:
-        return { fill: 'rgba(77, 77, 77, 0.2)', stroke: '#2E2E2E' };
+        return { fill: 'rgb(var(--k-stroke) / 0.2)', stroke: 'rgb(var(--k-line))' };
     }
   };
 
   return (
     <div className="flex min-w-0 flex-col gap-3 w-full">
-      <div className="relative w-full aspect-[5/3] min-h-[220px] bg-[#080808] border border-line overflow-hidden shadow-inner flex items-center justify-center p-3">
+      <div className="relative w-full aspect-[5/3] min-h-[220px] bg-canvas border border-line overflow-hidden shadow-inner flex items-center justify-center p-3">
         <svg
           viewBox={`0 0 ${vbW} ${vbH}`}
           className="w-full h-full select-none"
@@ -44,7 +44,7 @@ export function SchematicMap({
           {/* Grid lines */}
           <defs>
             <pattern id="grid" width="10" height="10" patternUnits="userSpaceOnUse">
-              <path d="M 10 0 L 0 0 0 10" fill="none" stroke="#171717" strokeWidth="0.5" />
+              <path d="M 10 0 L 0 0 0 10" fill="none" stroke="rgb(var(--k-panel2))" strokeWidth="0.5" />
             </pattern>
           </defs>
           <rect width={vbW} height={vbH} fill="url(#grid)" />
@@ -76,7 +76,7 @@ export function SchematicMap({
                 key={road.id}
                 points={pts}
                 fill="none"
-                stroke={road.kind === 'primary' ? '#4D4D4D' : '#2E2E2E'}
+                stroke={road.kind === 'primary' ? 'rgb(var(--k-stroke))' : 'rgb(var(--k-line))'}
                 strokeWidth={road.kind === 'primary' ? '2.5' : '1.5'}
                 strokeLinecap="round"
                 strokeLinejoin="round"
@@ -90,8 +90,8 @@ export function SchematicMap({
             y={layout.facility.y}
             width={layout.facility.w}
             height={layout.facility.h}
-            fill="#FFFFFF"
-            stroke="#F5141F"
+            fill="rgb(var(--k-fg))"
+            stroke="rgb(var(--k-red))"
             strokeWidth="1"
             rx="1"
           />
@@ -100,7 +100,7 @@ export function SchematicMap({
             y={layout.facility.y + layout.facility.h / 2 + 1}
             textAnchor="middle"
             fontSize="2.8"
-            fill="#000000"
+            fill="rgb(var(--k-bg))"
             className="font-bold font-sans"
           >
             SITE
@@ -117,8 +117,8 @@ export function SchematicMap({
                   cx={poi.at[0]}
                   cy={poi.at[1]}
                   r={isSelected ? 3.5 : 2.5}
-                  fill={isSelected ? '#FF2626' : '#4D4D4D'}
-                  stroke="#FFFFFF"
+                  fill={isSelected ? 'rgb(var(--k-red))' : 'rgb(var(--k-stroke))'}
+                  stroke="rgb(var(--k-fg))"
                   strokeWidth="0.75"
                 />
               </g>
@@ -135,10 +135,10 @@ export function SchematicMap({
           </span>
         ))}
         <span className="inline-flex items-center gap-2"><span className="h-2.5 w-2.5 bg-white" />Facility footprint</span>
-        {visiblePois.length > 0 && <span className="inline-flex items-center gap-2"><span className="h-2.5 w-2.5 rounded-full bg-[#FF2626]" />Response / community points</span>}
+        {visiblePois.length > 0 && <span className="inline-flex items-center gap-2"><span className="h-2.5 w-2.5 rounded-full bg-brand-500" />Response / community points</span>}
       </div>
       {visiblePois.length > 0 && <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-neutral-300">
-        {visiblePois.map((poi) => <span key={poi.id} className={poi.resourceId === selectedResourceId ? 'font-semibold text-[#FF2626]' : ''}>{poi.label}</span>)}
+        {visiblePois.map((poi) => <span key={poi.id} className={poi.resourceId === selectedResourceId ? 'font-semibold text-brand-500' : ''}>{poi.label}</span>)}
       </div>}
       <p className="text-xs leading-relaxed text-muted-foreground" title={layout.note}>{caption}. Illustrative schematic, not a geographic map.</p>
     </div>

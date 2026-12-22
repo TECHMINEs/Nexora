@@ -15,8 +15,8 @@ export function GapBars({ gap }: GapBarsProps): JSX.Element {
   return (
     <div className="min-w-0 space-y-3">
       <div className="flex flex-wrap gap-x-5 gap-y-1 text-xs text-neutral-300" aria-label="Insurance chart legend">
-        <span><span className="text-white">■</span> Usable protection</span>
-        <span><span className="text-[#FF2626]">■</span> Potential gap</span>
+        <span><span className="text-gap-protected">■</span> Usable protection</span>
+        <span><span className="text-brand-500">■</span> Potential gap</span>
         <span>Amounts in ₹ crore</span>
       </div>
       <div className="w-full overflow-x-auto" role="region" aria-label="Insurance gap chart, scroll horizontally on small screens">
@@ -30,12 +30,12 @@ export function GapBars({ gap }: GapBarsProps): JSX.Element {
           <XAxis
             type="number"
             tickFormatter={(v) => formatINR(v, { unit: 'cr', digits: 1 })}
-            tick={{ fontSize: 10, fill: '#A3A3A3' }}
+            tick={{ fontSize: 10, fill: 'rgb(var(--k-dim))' }}
           />
           <YAxis
             type="category"
             dataKey="name"
-            tick={{ fontSize: 11, fill: '#FFFFFF' }}
+            tick={{ fontSize: 11, fill: 'rgb(var(--k-fg))' }}
             width={150}
           />
           <Tooltip
@@ -46,14 +46,14 @@ export function GapBars({ gap }: GapBarsProps): JSX.Element {
           <Bar
             dataKey="usable"
             name="Policy would pay"
-            fill="#FFFFFF"
+            fill="rgb(var(--k-cover))"
             stackId="stack"
           />
           <Bar
             dataKey="gap"
             name="Not insured"
-            fill="#FF2626"
-            stroke="#A9A9A9"
+            fill="rgb(var(--k-red))"
+            stroke="rgb(var(--k-dim))"
             strokeWidth={1}
             stackId="stack"
           />
