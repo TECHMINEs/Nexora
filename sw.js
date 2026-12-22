@@ -1,8 +1,8 @@
 // Network first, saved copy second. A visitor online always gets the current site;
 // a visitor offline gets the pages below, plus anything else they have already opened.
-const CACHE = 'nexora-v1';
+const CACHE = 'nexora-v2';
 const BASE = '/Nexora';
-const PAGES = ['', '/assess', '/actions', '/plan', '/weather', '/report', '/data', '/methodology'];
+const PAGES = ['', '/design', '/rules', '/assess', '/actions', '/plan', '/weather', '/report', '/data', '/methodology'];
 
 async function savePage(cache, path) {
   // The home page needs its slash: a redirected copy can't be served to a page load.
