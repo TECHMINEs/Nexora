@@ -1,6 +1,7 @@
 'use client';
 
 import React from 'react';
+import { HomeLink } from '@/components/shell/HomeLink';
 import Link from 'next/link';
 import { useTr } from '@/lib/i18n';
 
@@ -11,7 +12,7 @@ export default function NotFound(): JSX.Element {
       <h1 className="font-display text-3xl font-bold text-white">{tr('That page isn’t here')}</h1>
       <p className="text-base text-body">{tr('The address may be mistyped, or the page has moved. Anything you saved is still in this browser.')}</p>
       <div className="flex flex-wrap gap-3">
-        <Link href="/" className="tm-btn tm-btn--solid">{tr('Go to the home page')}</Link>
+        <HomeLink className="tm-btn tm-btn--solid">{tr('Go to the home page')}</HomeLink>
         <Link href="/assess" className="tm-btn">{tr('Assess your factory')}</Link>
       </div>
     </div>

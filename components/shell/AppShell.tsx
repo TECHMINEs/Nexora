@@ -9,7 +9,7 @@ import { LangToggle } from '@/lib/i18n';
 import { GuidedPath } from './GuidedPath';
 import { Sheet, SheetContent, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
 import { Button } from '@/components/ui/button';
-import Link from 'next/link';
+import { HomeLink } from './HomeLink';
 import { Menu } from 'lucide-react';
 import BrandFooter from '@/components/brand/BrandFooter';
 import type { AppShellProps, FacilityId } from '@/lib/types';
@@ -43,7 +43,7 @@ export function AppShell({ children }: AppShellProps): JSX.Element {
               <SideNav activeFacilityId={activeFacilityId} />
             </SheetContent>
           </Sheet>
-          <Link href="/" className="flex items-center gap-2">
+          <HomeLink className="flex items-center gap-2">
             <img
               src="/Nexora/logo-mark.svg"
               alt="Nexora logo"
@@ -54,7 +54,7 @@ export function AppShell({ children }: AppShellProps): JSX.Element {
             <span className="font-display font-bold text-base tracking-[0.03em] uppercase text-white">
               NEX<span className="text-[#FF2626]">ORA</span>
             </span>
-          </Link>
+          </HomeLink>
         </div>
         <div className="min-w-0 flex-1 flex justify-end">
           {match ? <FacilitySwitcher currentId={activeFacilityId} /> : <LangToggle />}
@@ -64,7 +64,7 @@ export function AppShell({ children }: AppShellProps): JSX.Element {
       <div className="flex-1 flex">
         {/* Keep the navigation drawer on medium screens so analysis panels have room. */}
         <aside aria-label="Main menu" className="hidden lg:flex flex-col sticky top-11 h-[calc(100dvh-2.75rem)] w-[260px] shrink-0 bg-black/80 backdrop-blur-xl border-r border-line no-print">
-          <Link href="/" className="p-4 border-b border-line flex items-center gap-3">
+          <HomeLink className="p-4 border-b border-line flex items-center gap-3">
             <img
               src="/Nexora/logo-mark.svg"
               alt="Nexora logo"
@@ -80,7 +80,7 @@ export function AppShell({ children }: AppShellProps): JSX.Element {
                 By TECHMINES
               </span>
             </div>
-          </Link>
+          </HomeLink>
           <div className="border-b border-line p-4"><LangToggle /></div>
           <div className="flex-1 overflow-y-auto">
             <SideNav activeFacilityId={activeFacilityId} />

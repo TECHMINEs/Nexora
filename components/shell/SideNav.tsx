@@ -3,6 +3,7 @@
 import { useTr } from '@/lib/i18n';
 import React from 'react';
 import Link from 'next/link';
+import { HomeLink } from './HomeLink';
 import { usePathname } from 'next/navigation';
 import { cn } from '@/lib/utils';
 import type { SideNavProps } from '@/lib/types';
@@ -51,13 +52,14 @@ export function SideNav({ activeFacilityId }: SideNavProps): JSX.Element {
     <div className="flex flex-col gap-0.5">
       {items.map(({ label, href, icon: Icon }) => {
         const active = pathname === href;
+        const To = href === '/' ? HomeLink : Link;
         return (
-          <Link key={href} href={href} aria-current={active ? 'page' : undefined}
+          <To key={href} href={href} aria-current={active ? 'page' : undefined}
             className={cn('flex min-h-10 items-center gap-3 px-3 py-2 text-sm font-medium leading-snug transition-colors',
               active ? 'bg-brand-500 font-semibold text-black' : 'text-muted-foreground hover:bg-canvas hover:text-ink')}>
             <Icon className={cn('h-4 w-4 shrink-0', active ? 'text-black' : 'text-muted-foreground')} aria-hidden />
             <span>{tr(label)}</span>
-          </Link>
+          </To>
         );
       })}
     </div>
