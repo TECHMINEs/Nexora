@@ -12,7 +12,7 @@
 ![React](https://img.shields.io/badge/React-18-61DAFB?logo=react&logoColor=black)
 ![Tailwind CSS](https://img.shields.io/badge/Tailwind-3-06B6D4?logo=tailwindcss&logoColor=white)
 ![Radix UI](https://img.shields.io/badge/Radix_UI-primitives-161618?logo=radixui)
-![Golden tests](https://img.shields.io/badge/golden_tests-610%2F606-39FF14)
+![Golden tests](https://img.shields.io/badge/golden_tests-610%2F610-39FF14)
 
 </div>
 
@@ -69,7 +69,7 @@ Nexora has no backend. All calculation runs in the browser. Only a town name and
 
 - **Framework:** Next.js 14 (App Router), React 18, TypeScript (strict)
 - **Themes:** light by default, dark on a switch; every colour is a CSS token in `app/globals.css`
-- **UI:** Tailwind CSS 3, Radix UI primitives (dialog, select, slider, tabs, tooltip and more), class-variance-authority, lucide-react
+- **UI:** Tailwind CSS 3, Radix UI primitives (dialog, select, slider, tabs and label), class-variance-authority, lucide-react
 - **Charts:** Recharts (stacked loss decomposition, tornado sensitivity, signal timelines) and custom SVG schematics
 - **State:** two React contexts, one for the visitor's buildings and one for the worked example, both saved to `localStorage`
 - **Offline:** a small hand-written service worker, network first
@@ -110,7 +110,6 @@ npm run dev          # http://localhost:3000
 
 **Learn**
 - Disaster drill, Spot the danger, and a replay of Cyclone Amphan and the 2020 Visakhapatnam gas release.
-
 - A worked example: two made-up industrial sites, showing how one failure spreads, proof that fixes were done, emergency access and the response plan.
 
 ## Rules Loaded
