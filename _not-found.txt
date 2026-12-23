@@ -1,0 +1,45 @@
+1:"$Sreact.fragment"
+2:"/Nexora/_next/static/chunks/3vukeef84f3mg.js"
+3:"/Nexora/_next/static/chunks/2c9cfx2s84quq.js"
+4:"/Nexora/_next/static/chunks/1yhma6yv1atzu.js"
+5:"/Nexora/_next/static/chunks/0jud5crjnk23g.js"
+6:"/Nexora/_next/static/chunks/260qz5v26lc7v.js"
+7:"/Nexora/_next/static/chunks/3yp_kq83a98o6.js"
+8:"/Nexora/_next/static/chunks/15ey6gt0v3dp-.js"
+9:"/Nexora/_next/static/chunks/4080s6z1mk62y.js"
+a:"/Nexora/_next/static/chunks/0lzu1t3ettiq2.js"
+b:"/Nexora/_next/static/chunks/27e8ehlmozlmz.js"
+c:I[50208,["$2","$3","$4","$5","$6","$7","$8","$9","$a","$b"],"THEME_SCRIPT"]
+d:I[21687,["$2","$3","$4","$5","$6","$7","$8","$9","$a","$b"],"default"]
+e:"DemoStoreProvider"
+f:I[18589,["$2","$3","$4","$5","$6","$7","$8","$9","$a","$b"],"$e"]
+10:"BuildingProvider"
+11:I[67658,["$2","$3","$4","$5","$6","$7","$8","$9","$a","$b"],"$10"]
+12:I[7761,["$2","$3","$4","$5","$6","$7","$8","$9","$a","$b"],"LangProvider"]
+13:I[38334,["$2","$3","$4","$5","$6","$7","$8","$9","$a","$b"],"UnitProvider"]
+14:I[83036,["$2","$3","$4","$5","$6","$7","$8","$9","$a","$b"],"AppShell"]
+15:I[39756,["$2","$3","$4","$5","$6","$7","$8","$9","$a","$b"],"default"]
+16:I[37457,["$2","$3","$4","$5","$6","$7","$8","$9","$a","$b"],"default"]
+17:"/Nexora/_next/static/chunks/2-gzr08qrw5r6.js"
+18:I[36768,["$2","$3","$4","$5","$6","$7","$8","$9","$a","$b","$17"],"default"]
+19:I[94108,["$2","$3","$4","$5","$6","$7","$8","$9","$a","$b"],"OfflineReady"]
+1d:I[47257,["$2","$3","$4","$5","$6","$7","$8","$9","$a","$b"],"ClientPageRoot"]
+20:I[97367,["$2","$3","$4","$5","$6","$7","$8","$9","$a","$b"],"OutletBoundary"]
+21:"$Sreact.suspense"
+23:"ViewportBoundary"
+24:I[97367,["$2","$3","$4","$5","$6","$7","$8","$9","$a","$b"],"$23"]
+26:"MetadataBoundary"
+27:I[97367,["$2","$3","$4","$5","$6","$7","$8","$9","$a","$b"],"$26"]
+29:I[68027,["$2","$3","$4","$5","$6","$7","$8","$9","$a","$b"],"default",1]
+:HL["/Nexora/_next/static/chunks/04kliq8b8nnch.css","style"]
+1b:X
+1c:[["children",{"s":"__PAGE__","h":512,"d":{"r":["$","$1","c",{"children":[["$","$L1d",null,{"Component":"$18","serverProvidedParams":{"searchParams":{},"params":{},"promises":["$@1e","$@1f"]}}],[["$","script","script-0",{"src":"/Nexora/_next/static/chunks/2-gzr08qrw5r6.js","async":true,"nonce":"$undefined"}]],["$","$L20",null,{"children":["$","$21",null,{"name":"Next.MetadataOutlet","children":"$@22"}]}]]}],"p":false,"v":null}}]]
+1a:[["children",{"s":"/_not-found","h":512,"d":{"r":["$","$1","c",{"children":[null,["$","$L15",null,{"parallelRouterKey":"children","error":"$undefined","errorStyles":"$undefined","errorScripts":"$undefined","template":["$","$L16",null,{}],"templateStyles":"$undefined","templateScripts":"$undefined","notFound":"$undefined","forbidden":"$undefined","unauthorized":"$undefined"}]]}],"p":false,"v":"$1b"},"c":"$Q1c"}]]
+0:{"P":null,"c":["","_not-found"],"q":"","i":false,"t":{"t":{"s":"","h":528,"d":{"r":["$","$1","c",{"children":[[["$","link","0",{"rel":"stylesheet","href":"/Nexora/_next/static/chunks/04kliq8b8nnch.css","precedence":"next","crossOrigin":"$undefined","nonce":"$undefined"}],["$","script","script-0",{"src":"/Nexora/_next/static/chunks/3vukeef84f3mg.js","async":true,"nonce":"$undefined"}],["$","script","script-1",{"src":"/Nexora/_next/static/chunks/2c9cfx2s84quq.js","async":true,"nonce":"$undefined"}],["$","script","script-2",{"src":"/Nexora/_next/static/chunks/1yhma6yv1atzu.js","async":true,"nonce":"$undefined"}],["$","script","script-3",{"src":"/Nexora/_next/static/chunks/0jud5crjnk23g.js","async":true,"nonce":"$undefined"}],["$","script","script-4",{"src":"/Nexora/_next/static/chunks/260qz5v26lc7v.js","async":true,"nonce":"$undefined"}],["$","script","script-5",{"src":"/Nexora/_next/static/chunks/3yp_kq83a98o6.js","async":true,"nonce":"$undefined"}],["$","script","script-6",{"src":"/Nexora/_next/static/chunks/15ey6gt0v3dp-.js","async":true,"nonce":"$undefined"}],["$","script","script-7",{"src":"/Nexora/_next/static/chunks/4080s6z1mk62y.js","async":true,"nonce":"$undefined"}],["$","script","script-8",{"src":"/Nexora/_next/static/chunks/0lzu1t3ettiq2.js","async":true,"nonce":"$undefined"}],["$","script","script-9",{"src":"/Nexora/_next/static/chunks/27e8ehlmozlmz.js","async":true,"nonce":"$undefined"}]],["$","html",null,{"lang":"en","className":"light D_k8JG_variable _5FB7_q_variable FJLNtG_variable","suppressHydrationWarning":true,"children":[["$","head",null,{"children":["$","script",null,{"dangerouslySetInnerHTML":{"__html":"$c"}}]}],["$","body",null,{"className":"antialiased min-h-screen text-white","children":[["$","$Ld",null,{"project":"Nexora — Resilience Intelligence"}],["$","$Lf",null,{"children":[["$","$L11",null,{"children":["$","$L12",null,{"children":["$","$L13",null,{"children":["$","$L14",null,{"children":["$","$L15",null,{"parallelRouterKey":"children","error":"$undefined","errorStyles":"$undefined","errorScripts":"$undefined","template":["$","$L16",null,{}],"templateStyles":"$undefined","templateScripts":"$undefined","notFound":[["$","$L18",null,{}],[]],"forbidden":"$undefined","unauthorized":"$undefined"}]}]}]}]}],["$","$L19",null,{}]]}]]}]]}]]}],"p":false,"v":null},"c":"$Q1a"},"h":{"r":["$","$1","h",{"children":[["$","meta",null,{"name":"robots","content":"noindex"}],["$","$L24",null,{"children":"$L25"}],["$","$L27",null,{"children":[["$","div",null,{"hidden":true,"children":["$","$21",null,{"name":"Next.Metadata","children":"$L28"}]}],null]}],["$","meta",null,{"name":"next-size-adjust","content":""}]]}],"p":false,"v":null}},"m":"$undefined","G":["$29",[["$","link","0",{"rel":"stylesheet","href":"/Nexora/_next/static/chunks/04kliq8b8nnch.css","precedence":"next","crossOrigin":"$undefined","nonce":"$undefined"}]]],"S":true,"r":"$undefined","s":"$undefined","a":"$undefined","p":"$undefined","d":"$undefined","b":"qzqp4dRHkjMmaynXyJY9I"}
+1b:C
+1e:{}
+1f:"$1c:0:1:d:r:props:children:0:props:serverProvidedParams:params"
+25:[["$","meta","0",{"charSet":"utf-8"}],["$","meta","1",{"name":"viewport","content":"width=device-width, initial-scale=1"}]]
+2a:I[27201,["$2","$3","$4","$5","$6","$7","$8","$9","$a","$b"],"IconMark"]
+22:null
+28:[["$","title","0",{"children":"Nexora: build it safe, keep it safe"}],["$","meta","1",{"name":"description","content":"Design a safer building for your plot and city, check it against the rules, and see what disasters would cost and which protections are worth it."}],["$","link","2",{"rel":"manifest","href":"/Nexora/site.webmanifest?v=20261222","crossOrigin":"$undefined"}],["$","meta","3",{"property":"og:title","content":"Nexora: build it safe, keep it safe"}],["$","meta","4",{"property":"og:description","content":"Plan a new building against your city’s rules, or see what a flood, storm, earthquake or fire would cost the one you have. Free, for homes, businesses and public buildings in India."}],["$","meta","5",{"property":"og:url","content":"https://techmines.github.io/Nexora"}],["$","meta","6",{"property":"og:site_name","content":"Nexora"}],["$","meta","7",{"property":"og:image","content":"https://techmines.github.io/Nexora/og.png?v=2"}],["$","meta","8",{"property":"og:image:width","content":"1200"}],["$","meta","9",{"property":"og:image:height","content":"630"}],["$","meta","10",{"property":"og:type","content":"website"}],["$","meta","11",{"name":"twitter:card","content":"summary_large_image"}],["$","meta","12",{"name":"twitter:title","content":"Nexora: build it safe, keep it safe"}],["$","meta","13",{"name":"twitter:description","content":"Plan a new building against your city’s rules, or see what a flood, storm, earthquake or fire would cost the one you have. Free, for homes, businesses and public buildings in India."}],["$","meta","14",{"name":"twitter:image","content":"https://techmines.github.io/Nexora/og.png?v=2"}],["$","meta","15",{"name":"twitter:image:width","content":"1200"}],["$","meta","16",{"name":"twitter:image:height","content":"630"}],["$","link","17",{"rel":"icon","href":"/Nexora/logo-mark-light.svg","type":"image/svg+xml"}],["$","link","18",{"rel":"apple-touch-icon","href":"/Nexora/icon-180.png","sizes":"180x180","type":"image/png"}],["$","$L2a","19",{}]]
