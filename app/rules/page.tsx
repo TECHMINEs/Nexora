@@ -1,5 +1,6 @@
 'use client';
 
+import type { JSX } from 'react';
 import React, { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { LengthField, Stepper, Toggle, UnitSwitch } from '@/components/design/Controls';

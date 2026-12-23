@@ -1,5 +1,6 @@
 'use client';
 
+import type { JSX } from 'react';
 import React from 'react';
 import { useFacilityModel } from '@/lib/store';
 import { SectionCard } from '@/components/common/SectionCard';
@@ -18,9 +19,9 @@ import { formatINR, formatScore100 } from '@/lib/format';
 export default function FacilityOverviewPage({
   params,
 }: {
-  params: { id: string };
+  params: Promise<{ id: string }>;
 }): JSX.Element {
-  const facilityId = params.id as FacilityId;
+  const facilityId = React.use(params).id as FacilityId;
   const model = useFacilityModel(facilityId);
   const { facility, completeness, preparedness, topRisk, contributionPerDay } = model;
 

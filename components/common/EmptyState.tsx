@@ -1,3 +1,4 @@
+import type { JSX } from 'react';
 import React from 'react';
 import type { EmptyStateProps } from '@/lib/types';
 import { AlertCircle } from 'lucide-react';

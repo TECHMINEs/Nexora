@@ -1,5 +1,6 @@
 'use client';
 
+import type { JSX } from 'react';
 import React, { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useTr } from '@/lib/i18n';

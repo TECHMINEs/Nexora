@@ -1,5 +1,6 @@
 'use client';
 
+import type { JSX } from 'react';
 import React, { useEffect, useRef, useState } from 'react';
 import { PlacePicker } from './PlacePicker';
 import { suggestLevels, summariseClimate } from '@/lib/engines/climate';

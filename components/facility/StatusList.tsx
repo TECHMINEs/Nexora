@@ -1,5 +1,6 @@
 'use client';
 
+import type { JSX } from 'react';
 import React from 'react';
 import { BandBadge } from '@/components/common/BandBadge';
 import { Badge } from '@/components/ui/badge';

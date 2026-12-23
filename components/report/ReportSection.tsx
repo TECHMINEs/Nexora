@@ -1,5 +1,6 @@
 'use client';
 
+import type { JSX } from 'react';
 import React from 'react';
 import type { ReportSectionProps } from '@/lib/types';
 

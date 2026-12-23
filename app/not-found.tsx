@@ -1,5 +1,6 @@
 'use client';
 
+import type { JSX } from 'react';
 import React from 'react';
 import { HomeLink } from '@/components/shell/HomeLink';
 import Link from 'next/link';

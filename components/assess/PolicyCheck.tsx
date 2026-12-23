@@ -1,5 +1,6 @@
 'use client';
 
+import type { JSX } from 'react';
 import React from 'react';
 import { checkPolicy, type AssessmentInput } from '@/lib/engines/assessment';
 import { profileOf } from '@/lib/engines/uses';

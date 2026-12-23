@@ -1,5 +1,6 @@
 'use client';
 
+import type { JSX } from 'react';
 import React, { useRef, useState } from 'react';
 import { RotateCcw, RotateCw } from 'lucide-react';
 import { buildD, buildW, heightOf, WINDOW_GAP, type Design, type LevelKey } from '@/lib/engines/design';

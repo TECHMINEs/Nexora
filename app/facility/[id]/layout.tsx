@@ -11,18 +11,19 @@ export function generateStaticParams() {
   return [{ id: 'fac-wb-metal' }, { id: 'fac-vz-polymer' }];
 }
 
-export default function FacilityLayout({
+export default async function FacilityLayout({
   children,
   params,
 }: {
   children: React.ReactNode;
-  params: { id: string };
+  params: Promise<{ id: string }>;
 }) {
-  if (!isFacilityId(params.id)) {
+  const { id } = await params;
+  if (!isFacilityId(id)) {
     notFound();
   }
 
-  const facility = getFacility(params.id as FacilityId);
+  const facility = getFacility(id as FacilityId);
 
   return (
     <div className="space-y-6">

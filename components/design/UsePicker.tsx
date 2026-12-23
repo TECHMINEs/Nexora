@@ -1,5 +1,6 @@
 'use client';
 
+import type { JSX } from 'react';
 import React from 'react';
 import { GROUPS, USES, profileOf, type BuildingGroup, type BuildingUse } from '@/lib/engines/uses';
 import { useTr } from '@/lib/i18n';

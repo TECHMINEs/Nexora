@@ -1,5 +1,6 @@
 'use client';
 
+import type { JSX } from 'react';
 import React, { useEffect, useMemo, useState } from 'react';
 import { Shield } from 'lucide-react';
 import { byFacility, dependencyEdges, dependencyNodes } from '@/data';

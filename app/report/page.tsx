@@ -1,5 +1,6 @@
 'use client';
 
+import type { JSX } from 'react';
 import React, { useMemo } from 'react';
 import { Printer } from 'lucide-react';
 import { PolicyCheck } from '@/components/assess/PolicyCheck';

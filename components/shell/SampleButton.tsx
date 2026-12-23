@@ -1,5 +1,6 @@
 'use client';
 
+import type { JSX } from 'react';
 import React from 'react';
 import { MAX_BUILDINGS, useBuilding } from '@/lib/buildings';
 import { SAMPLE_ID, sampleBuilding } from '@/lib/sample';

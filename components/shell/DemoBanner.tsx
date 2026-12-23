@@ -1,5 +1,6 @@
 'use client';
 
+import type { JSX } from 'react';
 import { useLang, useTr } from '@/lib/i18n';
 import React from 'react';
 import { usePathname } from 'next/navigation';

@@ -1,5 +1,6 @@
 'use client';
 
+import type { JSX } from 'react';
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { EXAMPLE_INPUT, sanitizeInput, type AssessmentInput } from './engines/assessment';
 import type { ActionItem, ActionStatus } from './engines/actions';

@@ -1,5 +1,6 @@
 'use client';
 
+import type { JSX } from 'react';
 import React, { useRef } from 'react';
 import { buildD, buildW, refit, requiredSetbacks, sideNeeds, type Design, type Gaps } from '@/lib/engines/design';
 import { useTr } from '@/lib/i18n';

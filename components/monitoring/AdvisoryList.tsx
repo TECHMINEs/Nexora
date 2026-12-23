@@ -1,5 +1,6 @@
 'use client';
 
+import type { JSX } from 'react';
 import React from 'react';
 import { Badge } from '@/components/ui/badge';
 import { windowLabel } from '@/lib/format';

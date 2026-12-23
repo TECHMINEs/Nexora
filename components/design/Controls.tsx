@@ -1,5 +1,6 @@
 'use client';
 
+import type { JSX } from 'react';
 import React, { useEffect, useId, useState } from 'react';
 import { Minus, Plus } from 'lucide-react';
 import { Input } from '@/components/ui/input';

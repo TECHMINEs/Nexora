@@ -1,5 +1,6 @@
 'use client';
 
+import type { JSX } from 'react';
 import React, { useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { blankBuilding, isoDay, MAX_BUILDINGS, newId, parseSaved, saveFile, useBuilding } from '@/lib/buildings';

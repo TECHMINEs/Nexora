@@ -1,5 +1,6 @@
 'use client';
 
+import type { JSX } from 'react';
 import React from 'react';
 import type { LedgerHistoryProps } from '@/lib/types';
 import { formatDateIST } from '@/lib/format';

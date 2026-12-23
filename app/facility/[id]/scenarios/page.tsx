@@ -1,5 +1,6 @@
 'use client';
 
+import type { JSX } from 'react';
 import React from 'react';
 import { useFacilityModel, useDemoStore } from '@/lib/store';
 import { SectionCard } from '@/components/common/SectionCard';
@@ -17,9 +18,9 @@ import { formatINR } from '@/lib/format';
 export default function ScenarioStudioPage({
   params,
 }: {
-  params: { id: string };
+  params: Promise<{ id: string }>;
 }): JSX.Element {
-  const facilityId = params.id as FacilityId;
+  const facilityId = React.use(params).id as FacilityId;
   const model = useFacilityModel(facilityId);
   const { scenarios, selectedScenarioId, cascade } = model;
   const { selectScenario, setScenarioOverride, clearScenarioOverride } = useDemoStore();

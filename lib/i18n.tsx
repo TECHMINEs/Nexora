@@ -1,5 +1,6 @@
 'use client';
 
+import type { JSX } from 'react';
 import React, { createContext, useContext, useEffect, useState } from 'react';
 import { HINDI } from './hindi';
 

@@ -1,5 +1,6 @@
 'use client';
 
+import type { JSX } from 'react';
 import React, { useMemo } from 'react';
 import Link from 'next/link';
 import { checkDesign } from '@/lib/engines/design';

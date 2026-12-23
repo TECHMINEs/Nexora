@@ -1,5 +1,6 @@
 'use client';
 
+import type { JSX } from 'react';
 import React from 'react';
 import { EVENT_STATE_ORDER, OWNER_BY_STATE } from '@/lib/constants';
 import type { StateMachineDiagramProps } from '@/lib/types';

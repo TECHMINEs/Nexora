@@ -1,3 +1,4 @@
+import type { JSX } from 'react';
 import React from 'react';
 import type { BandBadgeProps } from '@/lib/types';
 import { cn } from '@/lib/utils';

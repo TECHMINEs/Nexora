@@ -668,7 +668,7 @@ approx('E-PF-7-meanPrepConf', portfolio.meanPreparedness.confidence, 0.6375);
 
 // Interaction expectations (E-IX-1 .. E-IX-6)
 // E-IX-1: m-a-04 implemented -> verified (document, verifier set)
-let state1 = structuredClone(demoState);
+const state1 = structuredClone(demoState);
 const entryMa04 = state1.ledger.find((e) => e.id === 'm-a-04')!;
 state1.ledger = state1.ledger.map((e) =>
   e.id === 'm-a-04'
@@ -702,7 +702,7 @@ approxRupees('E-IX-1-sa3-gap', gapSa3_ix1.totals.gap.value, 21_20_000);
 assert('E-IX-1-leaves-queue', !modelA_ix1.priorities.some((p) => p.entryId === 'm-a-04'));
 
 // E-IX-2: m-a-01 accepted -> implemented -> verified
-let state2 = structuredClone(demoState);
+const state2 = structuredClone(demoState);
 let e01 = state2.ledger.find((e) => e.id === 'm-a-01')!;
 e01 = applyTransition(
   e01,
@@ -765,7 +765,7 @@ const check_ix3 = canTransition(entryMa04, 'verified', {
 assert('E-IX-3-blocked', check_ix3.ok === false);
 
 // E-IX-4: c-a-07 drift_detected -> verified (document)
-let state4 = structuredClone(demoState);
+const state4 = structuredClone(demoState);
 let ca07 = state4.ledger.find((e) => e.id === 'c-a-07')!;
 ca07 = applyTransition(
   ca07,
@@ -787,7 +787,7 @@ approx('E-IX-4-prep', modelA_ix4.preparedness.value, 0.74);
 approx('E-IX-4-conf', modelA_ix4.preparedness.confidence, 0.6875);
 
 // E-IX-5: sa1 override downtime 7
-let state5 = structuredClone(demoState);
+const state5 = structuredClone(demoState);
 state5.scenarioOverrides['sa1-rainfall'] = { downtimeDays: 7 };
 const modelA_ix5 = buildFacilityModel('fac-wb-metal', state5);
 const sa1_ix5 = modelA_ix5.scenarios.find((s) => s.scenario.id === 'sa1-rainfall')!;
@@ -795,7 +795,7 @@ approxRupees('E-IX-5-res', sa1_ix5.residual.total.value, 1_17_00_000);
 approxRupees('E-IX-5-gross', sa1_ix5.gross.total.value, 77_00_000);
 
 // E-IX-6: m-b-01 accepted -> implemented -> verified (physical_inspection)
-let state6 = structuredClone(demoState);
+const state6 = structuredClone(demoState);
 let mb01 = state6.ledger.find((e) => e.id === 'm-b-01')!;
 mb01 = applyTransition(
   mb01,

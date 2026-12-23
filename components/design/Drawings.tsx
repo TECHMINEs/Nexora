@@ -1,5 +1,6 @@
 'use client';
 
+import type { JSX } from 'react';
 import React from 'react';
 import { buildD, buildW, doors, levelName, levelsOf, ROOM, type Design } from '@/lib/engines/design';
 import { useTr } from '@/lib/i18n';

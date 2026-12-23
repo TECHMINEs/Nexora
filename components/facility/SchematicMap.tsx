@@ -1,5 +1,6 @@
 'use client';
 
+import type { JSX } from 'react';
 import React from 'react';
 import type { SchematicMapProps } from '@/lib/types';
 import { hazardLabel } from '@/lib/format';

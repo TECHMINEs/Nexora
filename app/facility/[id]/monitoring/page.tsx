@@ -1,5 +1,6 @@
 'use client';
 
+import type { JSX } from 'react';
 import React from 'react';
 import Link from 'next/link';
 import { useFacilityModel } from '@/lib/store';
@@ -15,9 +16,9 @@ import { PlayCircle } from 'lucide-react';
 export default function MonitoringPage({
   params,
 }: {
-  params: { id: string };
+  params: Promise<{ id: string }>;
 }): JSX.Element {
-  const facilityId = params.id as FacilityId;
+  const facilityId = React.use(params).id as FacilityId;
   const model = useFacilityModel(facilityId);
   const { thresholds, advisories, replayStatus, replayCase, ledger } = model;
 

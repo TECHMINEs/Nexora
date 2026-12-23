@@ -1,5 +1,6 @@
 'use client';
 
+import type { JSX } from 'react';
 import React from 'react';
 import { Check as Tick, HelpCircle, X } from 'lucide-react';
 import type { Check, CheckTopic, Design } from '@/lib/engines/design';

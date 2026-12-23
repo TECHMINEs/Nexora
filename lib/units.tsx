@@ -1,5 +1,6 @@
 'use client';
 
+import type { JSX } from 'react';
 import React, { createContext, useContext, useEffect, useMemo, useState } from 'react';
 import { useTr } from './i18n';
 

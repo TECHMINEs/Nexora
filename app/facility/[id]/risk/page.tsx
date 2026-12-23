@@ -1,5 +1,6 @@
 'use client';
 
+import type { JSX } from 'react';
 import React, { useState } from 'react';
 import { useFacilityModel } from '@/lib/store';
 import { SectionCard } from '@/components/common/SectionCard';
@@ -19,9 +20,9 @@ import { formatScore100 } from '@/lib/format';
 export default function RiskExplorerPage({
   params,
 }: {
-  params: { id: string };
+  params: Promise<{ id: string }>;
 }): JSX.Element {
-  const facilityId = params.id as FacilityId;
+  const facilityId = React.use(params).id as FacilityId;
   const model = useFacilityModel(facilityId);
   const { facility, risks, assets } = model;
 

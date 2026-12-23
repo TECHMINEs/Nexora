@@ -1,5 +1,6 @@
 'use client';
 
+import type { JSX } from 'react';
 import React, { useEffect, useRef, useState } from 'react';
 import { Copy, Plus, Trash2, Undo2, Wand2 } from 'lucide-react';
 import { LengthField } from './Controls';

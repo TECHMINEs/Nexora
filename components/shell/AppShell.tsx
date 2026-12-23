@@ -1,5 +1,6 @@
 'use client';
 
+import type { JSX } from 'react';
 import React, { useEffect, useState } from 'react';
 import { usePathname } from 'next/navigation';
 import { DemoBanner } from './DemoBanner';

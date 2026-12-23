@@ -1,5 +1,6 @@
 'use client';
 
+import type { JSX } from 'react';
 import React from 'react';
 import { useFacilityModel, useDemoStore } from '@/lib/store';
 import { SectionCard } from '@/components/common/SectionCard';
@@ -16,9 +17,9 @@ import type { FacilityId } from '@/lib/types';
 export default function EmergencyAccessibilityPage({
   params,
 }: {
-  params: { id: string };
+  params: Promise<{ id: string }>;
 }): JSX.Element {
-  const facilityId = params.id as FacilityId;
+  const facilityId = React.use(params).id as FacilityId;
   const model = useFacilityModel(facilityId);
   const { accessibility, facility, incidentType } = model;
   const { setIncidentType } = useDemoStore();

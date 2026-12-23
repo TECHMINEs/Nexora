@@ -8,8 +8,8 @@
 
 [![Nexora CI](https://github.com/TECHMINEs/Nexora/actions/workflows/ci.yml/badge.svg)](https://github.com/TECHMINEs/Nexora/actions/workflows/ci.yml)
 ![TypeScript](https://img.shields.io/badge/TypeScript-5_strict-3178C6?logo=typescript&logoColor=white)
-![Next.js](https://img.shields.io/badge/Next.js-14-000000?logo=nextdotjs)
-![React](https://img.shields.io/badge/React-18-61DAFB?logo=react&logoColor=black)
+![Next.js](https://img.shields.io/badge/Next.js-16-000000?logo=nextdotjs)
+![React](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=black)
 ![Tailwind CSS](https://img.shields.io/badge/Tailwind-3-06B6D4?logo=tailwindcss&logoColor=white)
 ![Radix UI](https://img.shields.io/badge/Radix_UI-primitives-161618?logo=radixui)
 ![Golden tests](https://img.shields.io/badge/golden_tests-610%2F610-39FF14)
@@ -67,7 +67,7 @@ Nexora has no backend. All calculation runs in the browser. Only a town name and
 
 ## Tech Stack
 
-- **Framework:** Next.js 14 (App Router), React 18, TypeScript (strict)
+- **Framework:** Next.js 16 (App Router), React 19, TypeScript (strict)
 - **Themes:** light by default, dark on a switch; every colour is a CSS token in `app/globals.css`
 - **UI:** Tailwind CSS 3, Radix UI primitives (dialog, select, slider, tabs and label), class-variance-authority, lucide-react
 - **Charts:** Recharts (stacked loss decomposition, tornado sensitivity, signal timelines) and custom SVG schematics

@@ -1,3 +1,4 @@
+import type { JSX } from 'react';
 import React from 'react';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { INSURANCE_DISCLAIMER, OFFICIAL_SOURCE_NOTICE, BANNER_TEXT } from '@/lib/constants';

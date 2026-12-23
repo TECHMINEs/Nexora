@@ -1,5 +1,6 @@
 'use client';
 
+import type { JSX } from 'react';
 import React from 'react';
 import { usePathname, useRouter } from 'next/navigation';
 import { facilities, FACILITY_IDS } from '@/data';

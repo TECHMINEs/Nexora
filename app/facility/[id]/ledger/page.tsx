@@ -1,5 +1,6 @@
 'use client';
 
+import type { JSX } from 'react';
 import React, { useState, Suspense } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { useFacilityModel, useDemoStore } from '@/lib/store';
@@ -227,9 +228,9 @@ function LedgerContent({ facilityId }: { facilityId: FacilityId }): JSX.Element 
 export default function ResilienceLedgerPage({
   params,
 }: {
-  params: { id: string };
+  params: Promise<{ id: string }>;
 }): JSX.Element {
-  const facilityId = params.id as FacilityId;
+  const facilityId = React.use(params).id as FacilityId;
   return (
     <Suspense fallback={<div className="p-4 text-xs text-muted-foreground">Loading…</div>}>
       <LedgerContent facilityId={facilityId} />

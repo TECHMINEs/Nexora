@@ -1,5 +1,6 @@
 'use client';
 
+import type { JSX } from 'react';
 import { useTr } from '@/lib/i18n';
 import React, { useEffect, useId, useState } from 'react';
 import { Input } from '@/components/ui/input';

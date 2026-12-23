@@ -1,5 +1,6 @@
 'use client';
 
+import type { JSX } from 'react';
 import React, { useMemo, useState } from 'react';
 import Link from 'next/link';
 import { CalendarPlus, Printer, Trash2 } from 'lucide-react';
